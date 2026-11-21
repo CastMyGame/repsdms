@@ -30,7 +30,13 @@ public class WorkflowAccessService {
     @org.springframework.beans.factory.annotation.Autowired(required=false)
     public void setCanonicalWorkflowAccess(com.reps.demogcloud.services.tenancy.CanonicalWorkflowAccess value){canonical=value;}
     public com.reps.demogcloud.services.tenancy.CanonicalWorkflowAccess canonical(){return canonical;}
-    public boolean sameTenant(Object record){return canonical!=null?canonical.owns(record):sameSchool(record instanceof com.reps.demogcloud.models.school.School school?school.getSchoolName():(String)new org.springframework.beans.BeanWrapperImpl(record).getPropertyValue("school"));}
+    public boolean sameTenant(Object record){return canonical!=null?canonical.owns(record):LegacySchoolIdentity.matches(schools, actor(), actorProfile(), record);}
+
+    private Object actorProfile() {
+        var user = actor();
+        return role(user, "STUDENT") ? students.findByStudentEmailIgnoreCase(user.getUsername())
+                : employees.findByEmailIgnoreCase(user.getUsername());
+    }
 
     private UserModel actor() {
         if(canonical!=null)return canonical.account();
@@ -75,6 +81,7 @@ public class WorkflowAccessService {
         var student = students.findByStudentEmailIgnoreCase(email);
         if (student == null || student.isArchived() || !same(student.getStudentEmail(), email)
                 || !same(user.getSchool(), student.getSchool())) return false;
+        if (!LegacySchoolIdentity.matches(schools, user, actorProfile(), student)) return false;
         if (role(user, "STUDENT")) return same(user.getUsername(), student.getStudentEmail());
         requireStaff();
         return userContext.hasIndependentStudentAccess(user.getUsername(), student);
@@ -87,6 +94,7 @@ public class WorkflowAccessService {
         var student = students.findByStudentEmailIgnoreCase(punishment.getStudentEmail());
         if (student == null || !same(punishment.getSchool(), student.getSchool())
                 || !same(user.getSchool(), student.getSchool())) return false;
+        if (!LegacySchoolIdentity.matches(schools, user, actorProfile(), student, punishment)) return false;
         if (canReadStudent(student.getStudentEmail())) return true;
         if (role(user, "STUDENT")) return false;
         requireStaff();
@@ -105,6 +113,7 @@ public class WorkflowAccessService {
         if(canonical!=null)return canonical.canReadRecord(referral,com.reps.demogcloud.services.tenancy.CanonicalCoreWorkflows.Kind.OFFICE);
         if(referral==null) return false;
         var scope=new Punishment();scope.setStudentEmail(referral.getStudentEmail());scope.setSchool(referral.getSchool());
+        scope.setTenantSchoolId(referral.getTenantSchoolId());
         scope.setTeacherEmail(referral.getTeacherEmail());scope.setOriginalAuthorEmail(referral.getOriginalAuthorEmail());
         scope.setResponsibleStaffEmail(referral.getResponsibleStaffEmail());
         return canReadCase(scope);
@@ -225,7 +234,8 @@ public class WorkflowAccessService {
         return dto;
     }
 
-    public boolean sameSchool(String school) { return canonical==null && same(actor().getSchool(), school); }
+    public boolean sameSchool(String school) { return canonical==null && same(actor().getSchool(), school)
+            && LegacySchoolIdentity.matchesLabel(schools, school, actor(), actorProfile()); }
 
     /** Legacy assignments are global and have no tenant/owner; no school role may mutate them. */
     public void denyLegacyWrite() { denied(); }

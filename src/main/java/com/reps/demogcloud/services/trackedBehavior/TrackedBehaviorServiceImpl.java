@@ -48,7 +48,7 @@ public class TrackedBehaviorServiceImpl implements TrackedBehaviorService {
                 throw new IllegalArgumentException("Student required");
             if(canonical==null)access.requireStudentAccess(request.getStudentEmail());
             var student=canonical==null?students.findByStudentEmailIgnoreCase(request.getStudentEmail()):canonical.student(request.getStudentEmail(),true);
-            if(student==null || student.isArchived() || canonical==null && !access.sameSchool(student.getSchool()))denied();
+            if(student==null || student.isArchived() || canonical==null && !access.sameTenant(student))denied();
             if(canonical!=null && request.getSchool()!=null)denied();
             if((request.getTeacherEmail()!=null && !request.getTeacherEmail().isBlank() && !actor.equalsIgnoreCase(request.getTeacherEmail()))
                     || (request.getSchool()!=null && !request.getSchool().isBlank() && !student.getSchool().equalsIgnoreCase(request.getSchool()))) denied();
@@ -185,11 +185,11 @@ public class TrackedBehaviorServiceImpl implements TrackedBehaviorService {
         if(access.hasCurrentRole("ADMIN")) {
             access.requireStaff();
             var student=students.findByStudentEmailIgnoreCase(email);
-            if(student==null || !access.sameSchool(student.getSchool()))denied();
+            if(student==null || !access.sameTenant(student))denied();
         } else access.requireStudentAccess(email);
     }
     private List<TrackedBehaviorEvent> visible(List<TrackedBehaviorEvent> events,List<String> emails) {
-        return events.stream().filter(e -> canonical!=null?canonical.actor().tenantSchoolId().equals(e.getTenantSchoolId()):e.getSchool()!=null && access.sameSchool(e.getSchool())
+        return events.stream().filter(e -> canonical!=null?canonical.actor().tenantSchoolId().equals(e.getTenantSchoolId()):e.getSchool()!=null && access.sameTenant(e)
                 && e.getStudentEmail()!=null && emails.stream().anyMatch(e.getStudentEmail()::equalsIgnoreCase)).toList();
     }
     private String consequenceName(String code) {

@@ -58,6 +58,9 @@ class GuidanceBehaviorSecurityTest {
     UserModel account; Employee employee; Student child,other; com.reps.demogcloud.models.guidance.GuidanceReferral referral; MockMvc mvc;
     static final String STAFF="staff@example.test",CHILD="child@example.test",OTHER="other@example.test";
     @BeforeEach void setup(){
+        var identitySchool=new com.reps.demogcloud.models.school.School(); identitySchool.setSchoolIdNumber("legacy-school"); identitySchool.setSchoolName("Testing");
+        when(schools.findBySchoolNameIgnoreCase("Testing")).thenReturn(Optional.of(identitySchool));
+        when(schools.findById("legacy-school")).thenReturn(Optional.of(identitySchool));
         mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         account=new UserModel();account.setUsername(STAFF);account.setSchool("Testing");role("TEACHER");
         employee=new Employee();employee.setEmail(STAFF);employee.setSchool("Testing");var roster=new Employee.ClassRoster();roster.setClassRoster(List.of(CHILD));employee.setClasses(List.of(roster));
@@ -71,6 +74,16 @@ class GuidanceBehaviorSecurityTest {
     }
     Student student(String email){var s=new Student();s.setStudentEmail(email);s.setSchool("Testing");s.setSpotters(List.of(STAFF));return s;}
     void role(String name){account.setRoles(Set.of(new RoleModel(null,name)));}
+
+    @Test void sameNameForeignGuidanceOwnerCannotUseAdministratorOrHistoricalAuthorFallback() throws Exception {
+        role("ADMIN"); account.setTenantSchoolId("legacy-school"); employee.setTenantSchoolId("legacy-school"); child.setTenantSchoolId("legacy-school");
+        referral.setTenantSchoolId("other-school");
+        var foreign = new com.reps.demogcloud.models.school.School(); foreign.setSchoolName("Testing"); foreign.setSchoolIdNumber("other-school");
+        when(schools.findById("other-school")).thenReturn(Optional.of(foreign));
+        mvc.perform(read("/guidance/v1/referrals")).andExpect(jsonPath("$",org.hamcrest.Matchers.hasSize(0)));
+        mvc.perform(write("/guidance/v1/guidance/notes/case",note())).andExpect(status().isForbidden());
+        verifyNoInteractions(email);
+    }
     void guidance(){role("GUIDANCE");child.setGuidanceEmail(STAFF);}
     org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder read(String path){return get(path).accept(MediaType.APPLICATION_JSON).with(user(STAFF).roles("ADMIN"));}
     org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder write(String path,String body){return put(path).accept(MediaType.APPLICATION_JSON).with(user(STAFF).roles("ADMIN")).contentType(MediaType.APPLICATION_JSON).content(body);}

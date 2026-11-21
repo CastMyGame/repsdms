@@ -94,7 +94,7 @@ public class GuidanceService {
             canonical.prepareGuidance(student);
         }else{
             access.requireStudentAccess(input.getStudentEmail());student=studentRepository.findByStudentEmailIgnoreCase(input.getStudentEmail());
-            if(student==null || student.isArchived() || !access.sameSchool(student.getSchool()))denied();
+            if(student==null || student.isArchived() || !access.sameTenant(student))denied();
             actor=users.getCurrentUsername();studentActor=access.isStudentActor();if(studentActor)access.requireStudent();else access.requireStaff();
             if(input.getSchool()!=null && !input.getSchool().isBlank() && !input.getSchool().equalsIgnoreCase(student.getSchool())
                     || input.getTeacherEmail()!=null && !input.getTeacherEmail().isBlank() && !input.getTeacherEmail().equalsIgnoreCase(actor))denied();

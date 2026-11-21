@@ -34,7 +34,7 @@ public class StudentQueryService {
     @org.springframework.beans.factory.annotation.Autowired(required=false) private org.springframework.data.mongodb.core.MongoTemplate mongo;
     private org.springframework.data.mongodb.core.query.Criteria field(String name,Object value){return org.springframework.data.mongodb.core.query.Criteria.where(name).is(value);}
     private List<Student> scoped(org.springframework.data.mongodb.core.query.Criteria criteria){return mongo.find(canonical.query().addCriteria(criteria),Student.class);}
-    private boolean inSchool(Student student){return canonical==null?access.sameSchool(student.getSchool()):canonical.owns(student);}
+    private boolean inSchool(Student student){return canonical==null?access.sameTenant(student):canonical.owns(student);}
     private Student email(String email){return canonical==null?studentRepository.findByStudentEmailIgnoreCase(email):canonical.student(email);}
     public List<PunishmentDTO> getIssList(String schoolName) {
         requireSchoolStaff(schoolName);
@@ -46,7 +46,7 @@ public class StudentQueryService {
         LocalDate today = LocalDate.now();
 
         for (Punishment punishment : punishments) {
-            if (!access.canReadStudent(punishment.getStudentEmail())) continue;
+            if (!access.canReadStudent(punishment.getStudentEmail()) || !access.canReadCase(punishment)) continue;
             if (!"OPEN".equalsIgnoreCase(punishment.getStatus())) {
                 continue;
             }
@@ -86,7 +86,7 @@ public class StudentQueryService {
         List<PunishmentDTO> punishedStudents = new ArrayList<>();
 
         for (Punishment punishment : punishments) {
-            if (!access.canReadStudent(punishment.getStudentEmail()) || canonical!=null && !access.canReadCase(punishment)) continue;
+            if (!access.canReadStudent(punishment.getStudentEmail()) || !access.canReadCase(punishment)) continue;
             if (punishment.getStatus().equals("OPEN")) {
                 PunishmentDTO dto = new PunishmentDTO();
                 LocalDate today = LocalDate.now();

@@ -90,6 +90,7 @@ class WorkflowSecurityTest {
         when(students.findByStudentEmailIgnoreCase(CHILD)).thenReturn(student);
         var school = new School(); school.setSchoolName(SCHOOL); school.setSchoolIdNumber("school-id");
         when(schools.findBySchoolNameIgnoreCase(SCHOOL)).thenReturn(Optional.of(school));
+        when(schools.findById("school-id")).thenReturn(Optional.of(school));
         own = template("own", ACTOR, SCHOOL); foreign = template("foreign", "other@example.test", "Other school");
         system = new AssignmentTemplate(); system.setId("system"); system.setCreatedBySystem(true);
         for (var t : List.of(own, foreign, system)) when(templates.findById(t.getId())).thenReturn(Optional.of(t));
@@ -112,6 +113,23 @@ class WorkflowSecurityTest {
     }
     void role(String role) { account.setRoles(Set.of(new RoleModel(null, role))); }
     void asStudent() { role("STUDENT"); account.setUsername(CHILD); }
+
+    @Test void sameNameDistinctSchoolIdsDenyStudentAndInheritedCaseRoutes() throws Exception {
+        role("ADMIN"); account.setTenantSchoolId("school-A"); employee.setTenantSchoolId("school-A"); student.setTenantSchoolId("school-B");
+        for (String id : List.of("school-A", "school-B")) {
+            var school = new School(); school.setSchoolName(SCHOOL); school.setSchoolIdNumber(id);
+            when(schools.findById(id)).thenReturn(Optional.of(school));
+        }
+        mvc.perform(get("/DTO/v1/StudentOverviewData/"+CHILD).with(user(ACTOR).roles("ADMIN"))).andExpect(status().isForbidden());
+        mvc.perform(get("/assignments/v1/by-punishment/case").with(user(ACTOR).roles("ADMIN"))).andExpect(status().isForbidden());
+    }
+
+    @Test void ambiguousLegacySchoolDeniesRatherThanTrustingRequestRoleOrName() throws Exception {
+        role("ADMIN");
+        when(schools.findBySchoolNameIgnoreCase(SCHOOL)).thenThrow(new org.springframework.dao.IncorrectResultSizeDataAccessException(1, 2));
+        mvc.perform(get("/DTO/v1/StudentOverviewData/"+CHILD).with(user(ACTOR).roles("ADMIN"))).andExpect(status().isForbidden());
+        mvc.perform(get("/assignments/v1/by-punishment/case").with(user(ACTOR).roles("ADMIN"))).andExpect(status().isForbidden());
+    }
     void assertDenied(ResultActions result) throws Exception {
         int code = result.andReturn().getResponse().getStatus();
         assertTrue(code == 401 || code == 403 || code == 302, "Unauthorized status: " + code);

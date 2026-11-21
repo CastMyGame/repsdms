@@ -45,7 +45,8 @@ class LegacyStaffIdentityTest {
     final UserRepository users = mock(UserRepository.class);
     final EmployeeRepository employees = mock(EmployeeRepository.class);
     final StudentRepository students = mock(StudentRepository.class);
-    final UserContextService identity = new UserContextService(users, students, employees);
+    final SchoolRepository schools = mock(SchoolRepository.class);
+    final UserContextService identity = new UserContextService(users, students, employees, schools);
     MappingMongoConverter converter;
     Document legacy;
     UserModel user;
@@ -61,6 +62,8 @@ class LegacyStaffIdentityTest {
                 .append("schoolName", "Testing").append("roles", List.of(new Document("role", "TEACHER")));
         user = converter.read(UserModel.class, legacy);
         employee = new Employee(); employee.setEmail(EMAIL); employee.setSchool("Testing");
+        var school = new School(); school.setSchoolName("Testing"); school.setSchoolIdNumber("school-id");
+        when(schools.findBySchoolNameIgnoreCase("Testing")).thenReturn(Optional.of(school));
         bind();
         SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(EMAIL, "unused", "ROLE_TEACHER"));
     }
@@ -104,6 +107,8 @@ class LegacyStaffIdentityTest {
             case "principal" -> SecurityContextHolder.getContext().setAuthentication(
                     new TestingAuthenticationToken("attacker@example.test", "unused", "ROLE_TEACHER"));
         }
+        var school = new School(); school.setSchoolName("Testing"); school.setSchoolIdNumber("school-id");
+        when(schools.findBySchoolNameIgnoreCase("Testing")).thenReturn(Optional.of(school));
         bind(); assertThrows(AccessDeniedException.class, identity::getCurrentStaffEmail);
     }
 

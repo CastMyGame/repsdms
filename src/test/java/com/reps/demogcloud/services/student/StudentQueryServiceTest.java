@@ -49,9 +49,20 @@ class StudentQueryServiceTest {
     @org.junit.jupiter.api.BeforeEach void authorizeMappingFixture() {
         lenient().when(access.canReadStudent(org.mockito.ArgumentMatchers.any())).thenReturn(true);
         lenient().when(access.sameSchool(org.mockito.ArgumentMatchers.any())).thenReturn(true);
+        lenient().when(access.sameTenant(org.mockito.ArgumentMatchers.any())).thenReturn(true);
+        lenient().when(access.canReadCase(org.mockito.ArgumentMatchers.any())).thenReturn(true);
     }
     @InjectMocks
     private StudentQueryService studentQueryService;
+
+    @Test void studentAccessCannotExposeAnUnownedCaseInEitherAttendanceReport() {
+        var record = new Punishment(); record.setStudentEmail("child@example.test"); record.setStatus("OPEN");
+        when(punishRepository.findAllBySchoolAndArchived("Testing", false)).thenReturn(List.of(record));
+        when(access.canReadCase(record)).thenReturn(false);
+        assertTrue(studentQueryService.getIssList("Testing").isEmpty());
+        assertTrue(studentQueryService.getDetentionList("Testing").isEmpty());
+        verifyNoInteractions(studentUtils, studentRepository);
+    }
 
     @AfterEach
     void tearDown() {

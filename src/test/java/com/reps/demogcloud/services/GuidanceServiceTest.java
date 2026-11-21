@@ -18,7 +18,7 @@ class GuidanceServiceTest {
         child=new Student();child.setStudentEmail("child@example.test");child.setSchool("Testing");child.setGuidanceEmail("counselor@example.test");child.setFirstName("<Synthetic>");child.setLastName("Child");
         record=new GuidanceReferral();record.setGuidanceId("case");record.setStudentEmail(child.getStudentEmail());record.setSchool("Testing");record.setTeacherEmail("teacher@example.test");record.setStatus("OPEN");record.setNotesArray(new ArrayList<>());
         when(students.findByStudentEmailIgnoreCase(child.getStudentEmail())).thenReturn(child);when(records.findById("case")).thenReturn(Optional.of(record));when(records.save(any())).thenAnswer(i->i.getArgument(0));
-        when(users.getCurrentUsername()).thenReturn("teacher@example.test");when(users.getCurrentStaffEmail()).thenReturn("teacher@example.test");when(access.sameSchool("Testing")).thenReturn(true);
+        when(users.getCurrentUsername()).thenReturn("teacher@example.test");when(users.getCurrentStaffEmail()).thenReturn("teacher@example.test");when(access.sameTenant(any())).thenAnswer(i -> "Testing".equals(new org.springframework.beans.BeanWrapperImpl((Object)i.getArgument(0)).getPropertyValue("school")));
     }
     GuidanceRequest request(){var input=new GuidanceReferral();input.setStudentEmail(child.getStudentEmail());input.setReferralDescription(List.of("Synthetic request"));return new GuidanceRequest(input);}
     ResourceUpdateRequest resources(String url){var request=new ResourceUpdateRequest();var item=new ResourceOption();item.setUrl(url);item.setLabel("<Resource>");request.setResourceOptionList(List.of(item));return request;}

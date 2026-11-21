@@ -71,6 +71,9 @@ class StudentApiSecurityTest {
     UserModel account; Employee employee; Student child,other; MockMvc mvc;
     static final String STAFF="teacher@example.test",CHILD="child@example.test",OTHER="other@example.test";
     @BeforeEach void setup() {
+        var identitySchool=new com.reps.demogcloud.models.school.School(); identitySchool.setSchoolIdNumber("legacy-school"); identitySchool.setSchoolName("Testing");
+        when(schools.findBySchoolNameIgnoreCase("Testing")).thenReturn(Optional.of(identitySchool));
+        when(schools.findById("legacy-school")).thenReturn(Optional.of(identitySchool));
         mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         account=new UserModel();account.setId("staff-id");account.setUsername(STAFF);account.setSchool("Testing");role("TEACHER");
         employee=new Employee();employee.setEmployeeId("staff");employee.setEmail(STAFF);employee.setSchool("Testing");
@@ -88,6 +91,20 @@ class StudentApiSecurityTest {
     }
     Student child(String id,String email) { var s=new Student();s.setStudentIdNumber(id);s.setStudentEmail(email);s.setSchool("Testing");s.setFirstName("Synthetic");s.setLastName("Student");s.setCurrency(10);s.setPoints(9);s.setSpotters(List.of(STAFF));return s; }
     void role(String name){account.setRoles(Set.of(new RoleModel(null,name)));}
+
+    @Test void administratorCannotReadDistinctCanonicalSchoolWithIdenticalLabel() throws Exception {
+        role("ADMIN"); account.setTenantSchoolId("legacy-school"); employee.setTenantSchoolId("legacy-school"); child.setTenantSchoolId("other-school");
+        var foreign = new com.reps.demogcloud.models.school.School(); foreign.setSchoolName("Testing"); foreign.setSchoolIdNumber("other-school");
+        when(schools.findById("other-school")).thenReturn(Optional.of(foreign));
+        mvc.perform(read("/student/v1/email/"+CHILD)).andExpect(status().isForbidden());
+        verify(students, never()).save(any());
+    }
+
+    @Test void missingIndependentSchoolEvidenceDeniesLegacyStudentRead() throws Exception {
+        when(schools.findBySchoolNameIgnoreCase("Testing")).thenReturn(Optional.empty());
+        mvc.perform(read("/student/v1/email/"+CHILD)).andExpect(status().isForbidden());
+        verify(students, never()).save(any());
+    }
     org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder read(String path){return get(path).accept(MediaType.APPLICATION_JSON).with(user(STAFF).roles("ADMIN"));}
     org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder write(String path,String body){return put(path).accept(MediaType.APPLICATION_JSON).with(user(STAFF).roles("ADMIN")).contentType(MediaType.APPLICATION_JSON).content(body);}
     String spotter(String student,String staff){return "{\"studentEmail\":[\""+student+"\"],\"spotters\":[\""+staff+"\"]}";}

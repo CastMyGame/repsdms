@@ -71,7 +71,7 @@ class CurrencyMongoIntegrationTest {
         student("child",CHILD);student("second",CHILD2);
         var school=new School();school.setSchoolIdNumber("school");school.setSchoolName(SCHOOL);mongo.insert(school);
         mongo.insert(new Infraction("positive",InfractionType.POSITIVE.getLabel(),"1"));
-        users=new UserContextService(accounts,students,employees);
+        users=new UserContextService(accounts,students,employees,context.getBean(SchoolRepository.class));
         access=new WorkflowAccessService(accounts,employees,students,context.getBean(SchoolRepository.class),cases,context.getBean(AssignmentTemplateRepository.class),users);
         var router=mock(EmailRoutingService.class);
         notifications=spy(new RequiredNotificationService(mongo,new MockEnvironment(),students,users,router,mock(EmailTemplateBuilderService.class)));

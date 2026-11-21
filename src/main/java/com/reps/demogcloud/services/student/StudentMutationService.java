@@ -79,11 +79,11 @@ public class StudentMutationService {
     public Student archiveRecord(String studentId) {
         access.requireAdmin();
         Student student=canonical==null?studentRepository.findByStudentIdNumber(studentId):canonical.one(studentId,Student.class);
-        if(student==null || !(canonical==null?access.sameSchool(student.getSchool()):canonical.owns(student)))
+        if(student==null || !(canonical==null?access.sameTenant(student):canonical.owns(student)))
             throw new org.springframework.security.access.AccessDeniedException("Access denied");
         UserModel account=userRepository.findByUsernameIgnoreCase(student.getStudentEmail());
         if(account!=null) {
-            if(!(canonical==null?access.sameSchool(account.getSchool()):canonical.owns(account)) || account.getRoles()==null
+            if(!(canonical==null?access.sameTenant(account):canonical.owns(account)) || account.getRoles()==null
                     || account.getRoles().size()!=1 || account.getRoles().stream().noneMatch(r -> r!=null && "STUDENT".equalsIgnoreCase(r.getRole())))
                 throw new org.springframework.security.access.AccessDeniedException("Access denied");
             // Existing deactivation revokes account tickets/sessions first. Fail closed on a later archive failure.
