@@ -32,6 +32,19 @@ public class WorkflowAccessService {
     public com.reps.demogcloud.services.tenancy.CanonicalWorkflowAccess canonical(){return canonical;}
     public boolean sameTenant(Object record){return canonical!=null?canonical.owns(record):LegacySchoolIdentity.matches(schools, actor(), actorProfile(), record);}
 
+    /** Account administration/setup requires independently persisted target account and profile evidence. */
+    public boolean sameAccountSchool(UserModel target) {
+        if(canonical!=null)return canonical.owns(target);
+        if(target==null || !text(target.getUsername()))return false;
+        try {
+            var unique=users.findByUsernameIgnoreCase(target.getUsername());
+            if(unique==null || !java.util.Objects.equals(unique.getId(),target.getId()))return false;
+            Object profile=role(target,"STUDENT")?students.findByStudentEmailIgnoreCase(target.getUsername())
+                    :employees.findByEmailIgnoreCase(target.getUsername());
+            return LegacySchoolIdentity.matches(schools,actor(),actorProfile(),target,profile);
+        } catch(org.springframework.dao.IncorrectResultSizeDataAccessException ambiguous){return false;}
+    }
+
     private Object actorProfile() {
         var user = actor();
         return role(user, "STUDENT") ? students.findByStudentEmailIgnoreCase(user.getUsername())

@@ -31,7 +31,7 @@ public class UserAdministrationService {
     public void setCanonicalWorkflowAccess(com.reps.demogcloud.services.tenancy.CanonicalWorkflowAccess value){canonical=value;}
     @org.springframework.beans.factory.annotation.Autowired(required=false) private org.springframework.data.mongodb.core.MongoTemplate mongo;
     private Employee employee(String email){
-        if(canonical==null)return employees.findByEmailIgnoreCase(email);
+        if(canonical==null){try{return employees.findByEmailIgnoreCase(email);}catch(org.springframework.dao.IncorrectResultSizeDataAccessException ambiguous){throw new AccessDeniedException("Access denied");}}
         var rows=mongo.find(canonical.query().addCriteria(org.springframework.data.mongodb.core.query.Criteria.where("email").regex(com.reps.demogcloud.services.tenancy.CanonicalWorkflowAccess.exact(email))).limit(2),Employee.class);
         if(rows.size()>1)denied();return rows.isEmpty()?null:rows.get(0);
     }
@@ -48,24 +48,25 @@ public class UserAdministrationService {
         if(canonical!=null){canonical.admin();if(requestedSchool!=null)canonical.label(requestedSchool);return canonical.school().getSchoolName();}
         access.requireAdmin();
         String school = staff().getSchool();
-        if (requestedSchool != null && !same(school, requestedSchool)) denied();
+        // Label-addressed bulk operations cannot choose among same-named Schools.
+        if (requestedSchool != null && (!same(school, requestedSchool) || !access.sameSchool(requestedSchool))) denied();
         return school;
     }
     public List<UserModel> listUsers() {
-        String school = requireSchoolAdmin(null);
+        requireSchoolAdmin(null);
         // getSchool() preserves older documents containing schoolName rather than school.
-        return canonical==null?users.findAll().stream().filter(u -> same(school, u.getSchool())).toList():mongo.find(canonical.query(),UserModel.class);
+        return canonical==null?users.findAll().stream().filter(this::legacyUserMatches).toList():mongo.find(canonical.query(),UserModel.class);
     }
     public UserModel requireUser(String id) {
         if(canonical!=null){canonical.admin();return canonical.one(id,UserModel.class);}
-        String school = requireSchoolAdmin(null);
+        requireSchoolAdmin(null);
         var user = users.findById(id).orElseThrow(() -> new ResourceNotFoundException("Account not found"));
-        if (!same(school, user.getSchool())) denied();
+        if (!legacyUserMatches(user)) denied();
         return user;
     }
     private Employee linkedEmployee(UserModel user) {
         var employee = employee(user.getUsername());
-        if (employee != null && (canonical!=null?(!canonical.owns(employee) || !canonical.owns(user)):(!same(employee.getSchool(), user.getSchool())
+        if (employee != null && (canonical!=null?(!canonical.owns(employee) || !canonical.owns(user)):(!access.sameTenant(employee) || !access.sameTenant(user)
                 || !same(employee.getEmail(), user.getUsername())))) denied();
         return employee;
     }
@@ -80,7 +81,7 @@ public class UserAdministrationService {
         boolean student = hasRole(user.getRoles(), "STUDENT");
         if (student) {
             var profile = students.findByStudentEmailIgnoreCase(user.getUsername());
-            if (profile != null && (canonical!=null?!canonical.owns(profile):!same(profile.getSchool(), user.getSchool()))) denied();
+            if (profile != null && (canonical!=null?!canonical.owns(profile):!access.sameTenant(profile))) denied();
         }
         if (student != hasRole(roles, "STUDENT") || (!student && employee == null)
                 || (student && employee != null)) conflict();
@@ -93,21 +94,36 @@ public class UserAdministrationService {
     public Employee updateEmployeeRoles(String id, Set<RoleModel> roles) {
         var employee = requireEmployeeAdmin(id);
         var user = employeeAccount(employee.getEmail());
-        if (user == null || (canonical!=null?(!canonical.owns(user) || !canonical.owns(employee)):!same(user.getSchool(), employee.getSchool()))) conflict();
+        if (user == null || (canonical!=null?(!canonical.owns(user) || !canonical.owns(employee)):!legacyUserMatches(user))) conflict();
         var updated = updateUserRoles(user.getId(), roles);
         employee.setRoles(updated.getRoles());
         return employee;
     }
     public Employee requireEmployeeAdmin(String id) {
         if(canonical!=null){canonical.admin();return canonical.one(id,Employee.class);}
-        String school = requireSchoolAdmin(null);
+        requireSchoolAdmin(null);
         var employee = employees.findById(id).orElseThrow(() -> new ResourceNotFoundException("Employee not found"));
-        if (canonical==null && !same(school, employee.getSchool())) denied();
+        if (!legacyEmployeeMatches(employee)) denied();
         return employee;
     }
     private UserModel employeeAccount(String email) {
-        var user = users.findByUsername(email);
-        return user != null || email == null ? user : users.findByUsername(email.toLowerCase(Locale.ROOT));
+        if(email==null)return null;
+        if(canonical!=null){var user=users.findByUsername(email);return user!=null?user:users.findByUsername(email.toLowerCase(Locale.ROOT));}
+        try{return users.findByUsernameIgnoreCase(email);}catch(org.springframework.dao.IncorrectResultSizeDataAccessException ambiguous){throw new AccessDeniedException("Access denied");}
+    }
+    private boolean legacyUserMatches(UserModel user) {
+        try {
+            if(!access.sameAccountSchool(user))return false;
+            var linked=employee(user.getUsername());
+            return linked==null || access.sameTenant(linked) && same(linked.getEmail(),user.getUsername());
+        }catch(AccessDeniedException | org.springframework.dao.IncorrectResultSizeDataAccessException denied){return false;}
+    }
+    private boolean legacyEmployeeMatches(Employee employee) {
+        try {
+            if(employee==null || !access.sameTenant(employee))return false;
+            var user=employeeAccount(employee.getEmail());
+            return user==null || same(user.getUsername(),employee.getEmail()) && legacyUserMatches(user);
+        }catch(AccessDeniedException | org.springframework.dao.IncorrectResultSizeDataAccessException denied){return false;}
     }
     public void setEnabled(String id, boolean enabled) {
         var user = requireUser(id);
@@ -116,7 +132,7 @@ public class UserAdministrationService {
         boolean studentAccount = hasRole(user.getRoles(), "STUDENT");
         if (studentAccount) {
             var student = students.findByStudentEmailIgnoreCase(user.getUsername());
-            if (student != null && (canonical!=null?!canonical.owns(student):!same(student.getSchool(), user.getSchool()))) denied();
+            if (student != null && (canonical!=null?!canonical.owns(student):!access.sameTenant(student))) denied();
             if (employee != null || (enabled && (student == null || student.isArchived()))) conflict();
         }
         if (enabled) {
@@ -143,7 +159,7 @@ public class UserAdministrationService {
         if (same(employee.getEmail(), staff().getUsername())) denied();
         var user = employeeAccount(employee.getEmail());
         if (user != null) {
-            if (canonical!=null?(!canonical.owns(user) || !canonical.owns(employee)):!same(user.getSchool(), employee.getSchool())) denied();
+            if (canonical!=null?(!canonical.owns(user) || !canonical.owns(employee)):!legacyUserMatches(user)) denied();
             setEnabled(user.getId(), false);
         } else {
             if(canonical==null)employees.updateArchivedInSchool(id, employee.getSchool(), true);else tenantSet(Employee.class,id,"archived",true);
@@ -152,20 +168,20 @@ public class UserAdministrationService {
     public List<Employee> visibleEmployees(List<Employee> records) {
         var actor = staff();
         boolean directory = hasRole(actor.getRoles(), "ADMIN") || hasRole(actor.getRoles(), "GUIDANCE");
-        return records.stream().filter(e -> (canonical!=null?canonical.owns(e):same(e.getSchool(), actor.getSchool()))
+        return records.stream().filter(e -> (canonical!=null?canonical.owns(e):legacyEmployeeMatches(e))
                 && (directory || same(e.getEmail(), actor.getUsername()))).toList();
     }
     public void requireEmployeeRead(String email) {
         var actor = staff();
         var target = employee(email);
-        if (target == null || (canonical!=null?!canonical.owns(target):!same(target.getSchool(), actor.getSchool()))
+        if (target == null || (canonical!=null?!canonical.owns(target):!legacyEmployeeMatches(target))
                 || (!same(email, actor.getUsername()) && !hasRole(actor.getRoles(), "ADMIN")
                 && !hasRole(actor.getRoles(), "GUIDANCE"))) denied();
     }
     public void requireEmployeeEdit(String email) {
         var actor = staff();
         var target = employee(email);
-        if (target == null || target.isArchived() || (canonical!=null?!canonical.owns(target):!same(target.getSchool(), actor.getSchool()))
+        if (target == null || target.isArchived() || (canonical!=null?!canonical.owns(target):!legacyEmployeeMatches(target))
                 || (!same(email, actor.getUsername()) && !hasRole(actor.getRoles(), "ADMIN"))) denied();
     }
     public void requireClassEdit(String email, ClassRequest request) {
@@ -176,12 +192,13 @@ public class UserAdministrationService {
             if (studentEmail == null || studentEmail.isBlank()) throw new IllegalArgumentException("Student identifier is required");
             studentEmail = studentEmail.trim().toLowerCase(Locale.ROOT);
             var student = canonical==null?students.findByStudentEmailIgnoreCase(studentEmail):canonical.lookupStudent(studentEmail);
-            if (student == null || student.isArchived() || (canonical!=null?!canonical.owns(student):!same(staff().getSchool(), student.getSchool()))) denied();
+            if (student == null || student.isArchived() || (canonical!=null?!canonical.owns(student):!access.sameTenant(student))) denied();
         }
     }
     public com.reps.demogcloud.models.student.Student prepareStudentCreation(com.reps.demogcloud.models.student.Student input) {
         var actor = staff();
         if (input == null) throw new IllegalArgumentException("Student is required");
+        if(canonical==null && !access.sameSchool(actor.getSchool()))denied();
         if (input.getSchool() != null && !input.getSchool().isBlank()){if(canonical==null){if(!same(input.getSchool(),actor.getSchool()))denied();}else canonical.label(input.getSchool());}
         if(canonical!=null)canonical.bindNew(input);
         input.setSchool(actor.getSchool());
@@ -196,11 +213,12 @@ public class UserAdministrationService {
         var account = users.findByUsername(normalized);
         var employee = employees.findByEmailIgnoreCase(normalized);
         if (account == null || !account.isEnabled() || !same(account.getSchool(), school) || !hasRole(account.getRoles(), role)
-                || employee == null || employee.isArchived() || !same(employee.getSchool(), school)) denied();
+                || employee == null || employee.isArchived() || !legacyUserMatches(account)) denied();
         return normalized;
     }
     public Employee prepareEmployee(Employee input) {
         String school = requireSchoolAdmin(input.getSchool());
+        if(canonical==null && !access.sameSchool(school))denied();
         if (input.getEmployeeId() != null) denied();
         String email = input.getEmail() == null ? "" : input.getEmail().trim().toLowerCase(Locale.ROOT);
         try {
@@ -230,6 +248,13 @@ public class UserAdministrationService {
         return prepared;
     }
     public void requireStaff() { staff(); }
+    public void requireStudentAccountProvisioning(com.reps.demogcloud.models.student.Student student) {
+        requireSchoolAdmin(null);
+        if(canonical!=null){if(!canonical.owns(student))denied();return;}
+        if(student==null || !access.sameTenant(student))denied();
+        var existing=employeeAccount(student.getStudentEmail());
+        if(existing!=null && !legacyUserMatches(existing))denied();
+    }
     public void requireStudentAccess(String email) { requireStaff(); access.requireStudentAccess(email); }
     public void denyMaintenance() { denied(); }
 

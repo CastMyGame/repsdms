@@ -335,7 +335,7 @@ class UserAdministrationSecurityTest {
                 .andExpect(status().isForbidden());
         when(students.findByStudentEmailIgnoreCase(CHILD)).thenReturn(null);
         mvc.perform(json(put("/users/v1/users/"+CHILD+"/enabled"),ADMIN,"{\"enabled\":true}"))
-                .andExpect(status().isConflict());
+                .andExpect(status().isForbidden()); // Missing independent target identity fails before mutation.
         verify(users,never()).updateEnabledInSchool(any(),any(),anyBoolean());
     }
     @Test void missingTargetReturns404OnlyAfterAdministratorAuthorization() throws Exception {
