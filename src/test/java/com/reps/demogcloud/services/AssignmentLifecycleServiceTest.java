@@ -31,8 +31,8 @@ class AssignmentLifecycleServiceTest {
         stored.setAssignmentTemplateId("original");stored.setAssignmentWork(AssignmentWork.assigned(template));
         when(access.requireCase("case")).thenAnswer(i -> snapshot());
         when(access.requireTemplate("original")).thenReturn(template);
-        when(resolver.belongs(any(AssignmentTemplate.class),eq("School"))).thenReturn(true);
-        when(resolver.pinned("original","School")).thenReturn(template);
+        when(resolver.belongs(any(AssignmentTemplate.class),any(Punishment.class))).thenReturn(true);
+        when(resolver.pinned("original",stored)).thenReturn(template);
         when(users.getCurrentStaffEmail()).thenReturn("teacher@example.test");
         when(repository.findById("case")).thenAnswer(i -> Optional.of(snapshot()));
         when(mongo.findAndModify(any(Query.class),any(Update.class),any(FindAndModifyOptions.class),eq(Punishment.class))).thenAnswer(i -> {
@@ -121,7 +121,7 @@ class AssignmentLifecycleServiceTest {
         assertEquals("What happened?",service.view("case").work().getTemplate().getQuestions().get(0).getPrompt());
     }
     @Test void missingOrInactiveOriginalCannotTriggerReplacement() {
-        when(resolver.pinned("original","School")).thenThrow(new IllegalArgumentException("Assigned template unavailable"));
+        when(resolver.pinned("original",stored)).thenThrow(new IllegalArgumentException("Assigned template unavailable"));
         assertFalse(service.view("case").available());assertThrows(IllegalArgumentException.class,()->service.change("case","save",command(0,"Saved")));
         verify(resolver,never()).resolve(any(),any(),any(),anyInt());
     }
@@ -143,7 +143,7 @@ class AssignmentLifecycleServiceTest {
     }
     @Test void legacyMissingOriginalCanBeExplicitlyRecoveredWithoutChangingTheCatalog() {
         stored.setAssignmentWork(null);stored.setAssignmentTemplateId("removed");
-        when(resolver.pinned("removed","School")).thenThrow(new IllegalArgumentException("Original removed"));
+        when(resolver.pinned("removed",stored)).thenThrow(new IllegalArgumentException("Original removed"));
         var c=command(0,"unused");c.setTemplateId("original");c.setConfirmRestart(true);
         service.change("case","bind",c);
         assertEquals("original",stored.getAssignmentTemplateId());
@@ -152,7 +152,7 @@ class AssignmentLifecycleServiceTest {
     }
     @Test void submittedWorkRemainsReviewableFromItsSnapshotAfterCatalogRetirement() {
         service.change("case","submit",command(0,"An original response"));
-        when(resolver.pinned("original","School")).thenThrow(new IllegalArgumentException("Catalog entry retired"));
+        when(resolver.pinned("original",stored)).thenThrow(new IllegalArgumentException("Catalog entry retired"));
         assertTrue(service.view("case").available());
         var review=command(1,"unused");review.setDecision("ACCEPT");service.change("case","review",review);
         assertEquals("CLOSED",stored.getStatus());assertEquals("What happened?",stored.getAssignmentWork().getSubmissions().get(0).getTemplate().getQuestions().get(0).getPrompt());

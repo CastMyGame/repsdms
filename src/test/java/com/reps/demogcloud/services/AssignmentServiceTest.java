@@ -569,7 +569,7 @@ class AssignmentServiceTest {
         var punishment=new Punishment();punishment.setAssignmentTemplateId("original");punishment.setSchool("School");
         var template=new AssignmentTemplate();
         when(punishRepository.findById("case")).thenReturn(Optional.of(punishment));
-        when(resolver.pinned("original","School")).thenReturn(template);
+        when(resolver.pinned("original",punishment)).thenReturn(template);
         assertSame(template,service.buildAssignmentForPunishment("case"));
         verifyNoInteractions(bindingRepository);
     }

@@ -120,22 +120,17 @@ public class WorkflowAccessService {
     }
 
     private boolean system(AssignmentTemplate template) {
-        return template.isCreatedBySystem() && !text(template.getCreatedByUserId())
-                && !text(template.getSchoolId()) && template.getScope() == AssignmentTemplate.Scope.SYSTEM_DEFAULT;
+        return LegacyTemplateIdentity.global(template);
     }
 
-    private boolean schoolMatches(String id, String name) {
-        if (same(id, name)) return true;
-        return schools.findBySchoolNameIgnoreCase(name)
-                .map(s -> same(id, s.getSchoolIdNumber())).orElse(false);
+    private boolean schoolMatches(String id) {
+        try { return LegacySchoolIdentity.matches(schools, actor(), actorProfile(),
+                LegacyTemplateIdentity.reference(schools, null, id)); }
+        catch (AccessDeniedException | org.springframework.dao.IncorrectResultSizeDataAccessException failure) { return false; }
     }
 
-    private boolean templateInSchool(AssignmentTemplate template, String school) {
-        if (text(template.getSchoolId())) return schoolMatches(template.getSchoolId(), school);
-        // Legacy personal templates omitted schoolId; resolve ownership from trusted staff records.
-        if (!text(template.getCreatedByUserId())) return false;
-        var owner = employees.findByEmailIgnoreCase(template.getCreatedByUserId());
-        return owner != null && !owner.isArchived() && same(owner.getSchool(), school);
+    private boolean templateInSchool(AssignmentTemplate template, Object... records) {
+        return LegacyTemplateIdentity.matches(schools, users, employees, template, records);
     }
 
     public boolean canReadTemplate(AssignmentTemplate template) {
@@ -143,7 +138,7 @@ public class WorkflowAccessService {
         requireStaff();
         if (template == null) return false;
         var user = actor();
-        return system(template) || (templateInSchool(template, user.getSchool())
+        return system(template) || (templateInSchool(template, user, actorProfile())
                 && (same(template.getCreatedByUserId(), user.getUsername()) || role(user, "ADMIN")
                 || template.getVisibility() == AssignmentTemplate.Visibility.SCHOOL
                 || template.getScope() == AssignmentTemplate.Scope.SCHOOL_DEFAULT));
@@ -158,7 +153,7 @@ public class WorkflowAccessService {
     public void requireTemplateWrite(String id) {
         if(canonical!=null){canonical.templateWrite(requireTemplate(id));return;}
         var template = requireTemplate(id);
-        if (system(template) || !templateInSchool(template, actor().getSchool())
+        if (system(template) || !templateInSchool(template, actor(), actorProfile())
                 || (!same(template.getCreatedByUserId(), actor().getUsername()) && !role(actor(), "ADMIN"))) denied();
     }
 
@@ -167,11 +162,13 @@ public class WorkflowAccessService {
         requireStaff();
         var user = actor();
         if ((text(template.getCreatedByUserId()) && !same(template.getCreatedByUserId(), user.getUsername()))
-                || (text(template.getSchoolId()) && !schoolMatches(template.getSchoolId(), user.getSchool()))
-                || template.isCreatedBySystem()) denied();
+                || (text(template.getSchoolId()) && !schoolMatches(template.getSchoolId()))
+                || template.getTenantSchoolId() != null || template.isCreatedBySystem()) denied();
         if (template.getScope() == AssignmentTemplate.Scope.SCHOOL_DEFAULT && !role(user, "ADMIN")) denied();
         template.setCreatedByUserId(user.getUsername());
-        template.setSchoolId(user.getSchool());
+        // New templates retain an existing School ID, never a generated owner or an ambiguous label.
+        template.setSchoolId(LegacyTemplateIdentity.reference(schools, user.getTenantSchoolId(),
+                user.getSchool()).getSchoolIdNumber());
         template.setCreatedBySystem(false);
         if (template.getScope() != AssignmentTemplate.Scope.SCHOOL_DEFAULT)
             template.setScope(AssignmentTemplate.Scope.TEACHER_DEFAULT);
@@ -181,7 +178,8 @@ public class WorkflowAccessService {
         if(canonical!=null){var record=requireCase(caseId);if(template==null || !java.util.Objects.equals(record.getAssignmentTemplateId(),template.getId()) || !canonical.templateOwner(template))denied();return;}
         var punishment = requireCase(caseId);
         // An explicitly linked private template is readable by that case's authorized student/staff.
-        if (template == null || (!system(template) && !templateInSchool(template, punishment.getSchool()))) denied();
+        if (template == null || !java.util.Objects.equals(template.getId(), punishment.getAssignmentTemplateId())
+                || (!system(template) && !templateInSchool(template, actor(), actorProfile(), punishment))) denied();
     }
 
     public void requireOwnBinding(String teacherEmail) {
@@ -191,8 +189,15 @@ public class WorkflowAccessService {
 
     public void requireBindingTemplate(String teacherEmail, String schoolId, String templateId) {
         requireOwnBinding(teacherEmail);
-        if(canonical!=null){if(text(schoolId))canonical.label(schoolId);}else if (text(schoolId) && !schoolMatches(schoolId, actor().getSchool())) denied();
+        if(canonical!=null){if(text(schoolId))canonical.label(schoolId);}else if (schoolId != null && !schoolMatches(schoolId)) denied();
         requireTemplate(templateId);
+    }
+
+    public boolean sameBindingSchool(com.reps.demogcloud.models.assignments.AssignmentTemplateBinding binding) {
+        if(canonical!=null)return canonical.owns(binding);
+        try { return LegacySchoolIdentity.matches(schools, actor(), actorProfile(),
+                LegacyTemplateIdentity.reference(schools,binding.getTenantSchoolId(),binding.getSchoolId())); }
+        catch(AccessDeniedException | org.springframework.dao.IncorrectResultSizeDataAccessException failure){return false;}
     }
 
     public AdminOverviewDTO scopeAdminOverview(AdminOverviewDTO dto) {

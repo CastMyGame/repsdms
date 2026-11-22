@@ -174,7 +174,7 @@ public class AssignmentService {
     public AssignmentTemplate resolveTemplateForPunishment(Punishment punishment) {
         if (punishment.getAssignmentTemplateId()==null)
             throw new IllegalArgumentException("Assignment unavailable; staff must explicitly bind a template to this case");
-        AssignmentTemplate pinned=resolver.pinned(punishment.getAssignmentTemplateId(),punishment.getSchool());
+        AssignmentTemplate pinned=resolver.pinned(punishment.getAssignmentTemplateId(),punishment);
         if(punishment.getAssignmentWork()!=null && punishment.getAssignmentWork().getTemplate()==null)
             throw new IllegalArgumentException("Assignment unavailable; staff must review this case");
         return punishment.getAssignmentWork()!=null && punishment.getAssignmentWork().getTemplate()!=null
@@ -205,6 +205,9 @@ public class AssignmentService {
         // Ensure the template exists
         AssignmentTemplate template = assignmentTemplateRepository.findById(assignmentTemplateId)
                 .orElseThrow(() -> new Exception("AssignmentTemplate with ID " + assignmentTemplateId + " not found"));
+
+        // Preserve optional-label creation without creating an unresolvable new binding.
+        if (schoolId == null) schoolId = resolver.schoolReferenceForTeacher(teacherEmail);
 
         Instant now = Instant.now();
 

@@ -16,13 +16,20 @@ class AssignmentResolverTest {
     AssignmentTemplateBindingRepository bindings=mock(AssignmentTemplateBindingRepository.class);
     SchoolRepository schools=mock(SchoolRepository.class);
     EmployeeRepository employees=mock(EmployeeRepository.class);
-    AssignmentResolver resolver=new AssignmentResolver(templates,bindings,schools,employees);
+    com.reps.demogcloud.security.models.UserRepository users=mock(com.reps.demogcloud.security.models.UserRepository.class);
+    AssignmentResolver resolver=new AssignmentResolver(templates,bindings,schools,employees,users);
     AssignmentTemplate teacher, schoolDefault, system;
     AssignmentTemplateBinding own, schoolBinding;
     @BeforeEach void setup() {
         var school=new School();school.setSchoolName("School");school.setSchoolIdNumber("school-id");
         when(schools.findBySchoolNameIgnoreCase("School")).thenReturn(Optional.of(school));
+        when(schools.findById("school-id")).thenReturn(Optional.of(school));
+        var account=new com.reps.demogcloud.security.models.UserModel();account.setUsername("teacher@example.test");account.setSchool("School");
+        account.setRoles(Set.of(new com.reps.demogcloud.security.models.RoleModel(null,"TEACHER")));
+        when(users.findByUsername("teacher@example.test")).thenReturn(account);
+        when(users.findByUsernameIgnoreCase(anyString())).thenReturn(account);
         var employee=new Employee();employee.setEmail("teacher@example.test");employee.setSchool("School");
+        when(employees.findByEmailIgnoreCase(anyString())).thenReturn(employee);
         when(employees.findByEmailIgnoreCase("teacher@example.test")).thenReturn(employee);
         teacher=template("teacher",AssignmentTemplate.Scope.TEACHER_DEFAULT);teacher.setCreatedByUserId("teacher@example.test");teacher.setSchoolId("school-id");
         schoolDefault=template("school",AssignmentTemplate.Scope.SCHOOL_DEFAULT);schoolDefault.setSchoolId("school-id");

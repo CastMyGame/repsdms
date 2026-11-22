@@ -45,7 +45,7 @@ public class AssignmentLifecycleService {
         if(p.getMapIndex()!=0 || p.getAnswerHistory()!=null && !p.getAnswerHistory().isEmpty())
             return AssignmentWork.unavailable("Legacy progress/submissions need staff-confirmed recovery. Existing history is preserved.");
         if(!text(p.getAssignmentTemplateId())) return AssignmentWork.unavailable("No original template binding was saved. Staff must explicitly attach an assignment.");
-        return AssignmentWork.assigned(resolver.pinned(p.getAssignmentTemplateId(),p.getSchool()));
+        return AssignmentWork.assigned(resolver.pinned(p.getAssignmentTemplateId(),p));
     }
     private com.reps.demogcloud.services.tenancy.CanonicalWorkflowAccess canonical;
     @org.springframework.beans.factory.annotation.Autowired(required=false)
@@ -56,10 +56,10 @@ public class AssignmentLifecycleService {
         try { w=work(p); }
         catch(IllegalArgumentException missing) { w=AssignmentWork.unavailable(missing.getMessage()); }
         boolean available=w.getTemplate()!=null && !"UNAVAILABLE".equals(w.getState());
-        if(available && (!Objects.equals(w.getTemplate().getId(),p.getAssignmentTemplateId()) || !resolver.belongs(w.getTemplate(),p.getSchool())))
+        if(available && (!Objects.equals(w.getTemplate().getId(),p.getAssignmentTemplateId()) || !resolver.belongs(w.getTemplate(),p)))
             throw new org.springframework.security.access.AccessDeniedException("Access denied");
         // Submitted work is reviewed against its original snapshot, even if its catalog entry was retired.
-        if(available && !Set.of("SUBMITTED","COMPLETED").contains(w.getState())) try { resolver.pinned(p.getAssignmentTemplateId(),p.getSchool()); }
+        if(available && !Set.of("SUBMITTED","COMPLETED").contains(w.getState())) try { resolver.pinned(p.getAssignmentTemplateId(),p); }
         catch(IllegalArgumentException missing) { available=false; w.setUnavailableReason(missing.getMessage()); }
         return new View(id,p.getStatus(),available,p.getAssignmentWork()==null && (p.getMapIndex()!=0 || p.getAnswerHistory()!=null && !p.getAnswerHistory().isEmpty()),w,
                 p.getInfractionDescription()==null?List.of():p.getInfractionDescription(),p.getAnswerHistory()==null?Map.of():p.getAnswerHistory());
@@ -108,7 +108,7 @@ public class AssignmentLifecycleService {
             if((p.getMapIndex()!=0 || p.getAnswerHistory()!=null && !p.getAnswerHistory().isEmpty() || "PENDING".equals(p.getStatus())) && !text(c.getFeedback()))
                 throw new IllegalArgumentException("Explain why this legacy work needs recovery");
             var template=access.requireTemplate(c.getTemplateId());
-            if(!template.isActive() || !resolver.belongs(template,p.getSchool())
+            if(!template.isActive() || !resolver.belongs(template,p)
                     || !template.getInfractionName().trim().equalsIgnoreCase(p.getInfractionName().trim())
                     || !String.valueOf(template.getLevel()).equals(p.getInfractionLevel()))
                 throw new IllegalArgumentException("Choose an active template for this case's infraction and level");
@@ -125,9 +125,9 @@ public class AssignmentLifecycleService {
             if("PENDING".equals(p.getStatus())) { p.setStatus("OPEN"); w.setState("REJECTED"); event="REJECTED"; }
         } else {
             if(w.getTemplate()==null) throw new ResponseStatusException(HttpStatus.CONFLICT,w.getUnavailableReason());
-            if(!Objects.equals(w.getTemplate().getId(),p.getAssignmentTemplateId()) || !resolver.belongs(w.getTemplate(),p.getSchool()))
+            if(!Objects.equals(w.getTemplate().getId(),p.getAssignmentTemplateId()) || !resolver.belongs(w.getTemplate(),p))
                 throw new org.springframework.security.access.AccessDeniedException("Access denied");
-            if(!"review".equals(operation)) resolver.pinned(p.getAssignmentTemplateId(),p.getSchool()); // Never substitute for an unavailable original.
+            if(!"review".equals(operation)) resolver.pinned(p.getAssignmentTemplateId(),p); // Never substitute for an unavailable original.
             if("save".equals(operation) || "submit".equals(operation)) {
                 if(!Set.of("ASSIGNED","IN_PROGRESS","REJECTED").contains(w.getState()) || !"OPEN".equals(p.getStatus())) throw conflict();
                 validate(w.getTemplate(),c.getAnswers(),"submit".equals(operation));
