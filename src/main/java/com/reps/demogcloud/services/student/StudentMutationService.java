@@ -28,15 +28,11 @@ public class StudentMutationService {
     @org.springframework.beans.factory.annotation.Autowired(required=false)
     public void setCanonicalWorkflowAccess(com.reps.demogcloud.services.tenancy.CanonicalWorkflowAccess value){canonical=value;}
     public StudentResponse createNewStudent(Student input) {
-        if(canonical!=null){canonical.staff();if(input==null)throw new IllegalArgumentException("Student required");canonical.label(input.getSchool());if(input.getTenantSchoolId()!=null && !canonical.owns(input))throw new org.springframework.security.access.AccessDeniedException("Access denied");}
-        if (input == null || input.getStudentEmail() == null || input.getStudentEmail().isBlank()
-                || input.getFirstName() == null || input.getFirstName().isBlank()
-                || input.getLastName() == null || input.getLastName().isBlank()
-                || input.getSchool() == null || input.getSchool().isBlank())
-            throw new IllegalArgumentException("Student identifier, name and school are required");
+        validateInput(input);
         String email = input.getStudentEmail().trim().toLowerCase(Locale.ROOT);
-        var existing = studentRepository.findByStudentEmailIgnoreCase(email);
+        var existing = existingStudent(email);
         if (existing != null) return compatible(existing, input);
+        requireExistingAccountSchool(email, false);
         var request = new AuthenticationRequest();
         request.setUsername(email); request.setFirstName(input.getFirstName().trim()); request.setLastName(input.getLastName().trim());
         request.setSchool(input.getSchool()); request.setRoles(Set.of(new RoleModel(null, "STUDENT")));
@@ -53,17 +49,51 @@ public class StudentMutationService {
         if(canonical!=null)canonical.bindNew(student);
         try { return new StudentResponse("", studentRepository.insert(student)); }
         catch (DuplicateKeyException race) {
-            return compatible(studentRepository.findByStudentEmailIgnoreCase(email), input);
+            return compatible(existingStudent(email), input);
         }
     }
 
+    /** Read-only batch preflight: an unsafe later retry must not follow earlier creation writes. */
+    public void preflightCreation(Student input) {
+        validateInput(input);
+        String email=input.getStudentEmail().trim().toLowerCase(Locale.ROOT);
+        var existing=existingStudent(email);
+        if(existing!=null)compatible(existing,input);else requireExistingAccountSchool(email,false);
+    }
+    private void validateInput(Student input) {
+        if(canonical!=null){canonical.staff();if(input==null)throw new IllegalArgumentException("Student required");canonical.label(input.getSchool());if(input.getTenantSchoolId()!=null && !canonical.owns(input))throw new org.springframework.security.access.AccessDeniedException("Access denied");}
+        if (input == null || input.getStudentEmail() == null || input.getStudentEmail().isBlank()
+                || input.getFirstName() == null || input.getFirstName().isBlank()
+                || input.getLastName() == null || input.getLastName().isBlank()
+                || input.getSchool() == null || input.getSchool().isBlank())
+            throw new IllegalArgumentException("Student identifier, name and school are required");
+    }
+    private Student existingStudent(String email) {
+        try{return studentRepository.findByStudentEmailIgnoreCase(email);}
+        catch(org.springframework.dao.IncorrectResultSizeDataAccessException ambiguous){throw denied();}
+    }
+    private void requireExistingAccountSchool(String email,boolean hasProfile) {
+        if(canonical!=null)return;
+        try {
+            var account=userRepository.findByUsernameIgnoreCase(email);
+            // A failed profile insert may leave a valid account: check its independent
+            // identity without demanding the missing profile or adopting new ownership.
+            if(account!=null && !(hasProfile?access.sameAccountSchool(account):access.sameTenant(account)))throw denied();
+        }catch(org.springframework.dao.IncorrectResultSizeDataAccessException ambiguous){throw denied();}
+    }
+
     private StudentResponse compatible(Student existing, Student input) {
+        if(canonical==null && existing!=null){
+            access.requireStaff();
+            if(!access.sameTenant(existing))throw denied();
+            requireExistingAccountSchool(existing.getStudentEmail(),true);
+        }
         if(canonical!=null && existing!=null && !canonical.owns(existing))throw new org.springframework.security.access.AccessDeniedException("Access denied");
         if (existing == null || existing.isArchived() || canonical==null && !input.getSchool().equalsIgnoreCase(existing.getSchool())
                 || !input.getFirstName().trim().equalsIgnoreCase(existing.getFirstName())
                 || !input.getLastName().trim().equalsIgnoreCase(existing.getLastName()))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Student already exists; use existing-student enrollment or request administrator review");
-        if(canonical!=null && !canonical.independent(canonical.email(),existing)){
+        if(canonical==null?!access.canReadStudent(existing.getStudentEmail()):!canonical.independent(canonical.email(),existing)){
             // Enrollment-directory visibility is not permission to read an unrelated student's profile.
             var directory=new Student();directory.setStudentIdNumber(existing.getStudentIdNumber());directory.setStudentEmail(existing.getStudentEmail());
             directory.setFirstName(existing.getFirstName());directory.setLastName(existing.getLastName());directory.setSchool(existing.getSchool());directory.setTenantSchoolId(existing.getTenantSchoolId());
@@ -72,6 +102,7 @@ public class StudentMutationService {
         // Existing profile/account state is never overwritten by a creation retry.
         return new StudentResponse("", existing);
     }
+    private static org.springframework.security.access.AccessDeniedException denied(){return new org.springframework.security.access.AccessDeniedException("Access denied");}
 
     public String deleteStudent(StudentRequest request) {
         throw new ResponseStatusException(HttpStatus.GONE, "Destructive deletion is retired; an administrator may archive the student");

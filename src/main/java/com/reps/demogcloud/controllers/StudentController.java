@@ -137,6 +137,7 @@ public class StudentController {
     public ResponseEntity<List<StudentResponse>> addAllStudents(@RequestBody List<Student> students) {
         List<StudentResponse> processedStudents = new ArrayList<>();
         students.forEach(administration::prepareStudentCreation);
+        students.forEach(studentService::preflightStudentCreation);
         for(Student student: students) {
             processedStudents.add(studentService.createNewStudent(student));
         }
