@@ -78,10 +78,11 @@ class StudentMutationServiceTest {
         verify(authService,times(2)).provisionStudent(any()); verify(studentRepository,never()).save(any());
     }
     @Test void concurrentDuplicateInsertReturnsMatchingSavedProfile() {
-        var saved=input();when(access.sameTenant(saved)).thenReturn(true);
+        var saved=input();saved.setStudentIdNumber("saved-race");when(access.sameTenant(saved)).thenReturn(true);
         when(studentRepository.findByStudentEmailIgnoreCase("student@example.test")).thenReturn(null,saved);
         when(studentRepository.insert(any(Student.class))).thenThrow(new org.springframework.dao.DuplicateKeyException("synthetic race"));
-        assertNotNull(studentMutationService.createNewStudent(input()).getStudent());
+        var response=studentMutationService.createNewStudent(input());
+        assertEquals("",response.getError());assertEquals("saved-race",response.getStudent().getStudentIdNumber());
     }
     @Test void concurrentDuplicateInsertCannotReturnForeignProfile() {
         var foreign=input();foreign.setTenantSchoolId("foreign-owner");
@@ -91,11 +92,16 @@ class StudentMutationServiceTest {
         verify(studentRepository,never()).save(any());verify(access).sameTenant(foreign);
     }
     @Test void compatibleUnrelatedStudentReturnsOnlyEnrollmentIdentity() {
-        var saved=input();saved.setStudentIdNumber("saved");saved.setCurrency(45);saved.setParentEmail("private@example.test");
+        var saved=input();saved.setStudentIdNumber("saved");saved.setTenantSchoolId("same-school");saved.setCurrency(45);saved.setParentEmail("private@example.test");
         when(studentRepository.findByStudentEmailIgnoreCase("student@example.test")).thenReturn(saved);when(access.sameTenant(saved)).thenReturn(true);
-        var result=studentMutationService.createNewStudent(input()).getStudent();
+        var response=studentMutationService.createNewStudent(input());
+        var result=response.getStudent();
+        assertEquals("",response.getError());
+        assertEquals(saved.getStudentEmail(),result.getStudentEmail());assertEquals(saved.getFirstName(),result.getFirstName());
+        assertEquals(saved.getLastName(),result.getLastName());assertEquals(saved.getSchool(),result.getSchool());assertEquals(saved.getTenantSchoolId(),result.getTenantSchoolId());
         assertNotSame(saved,result);assertEquals("saved",result.getStudentIdNumber());assertNull(result.getParentEmail());assertNull(result.getCurrency());
         verifyNoInteractions(authService);
+        verify(studentRepository,never()).insert(any(Student.class));verify(studentRepository,never()).save(any());
     }
     @Test void missingRequiredIdentityIsRejectedBeforeWrites() {
         var s=input();s.setFirstName("");assertThrows(IllegalArgumentException.class,()->studentMutationService.createNewStudent(s));verifyNoInteractions(authService,studentRepository);

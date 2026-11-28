@@ -97,7 +97,7 @@ public class StudentMutationService {
             // Enrollment-directory visibility is not permission to read an unrelated student's profile.
             var directory=new Student();directory.setStudentIdNumber(existing.getStudentIdNumber());directory.setStudentEmail(existing.getStudentEmail());
             directory.setFirstName(existing.getFirstName());directory.setLastName(existing.getLastName());directory.setSchool(existing.getSchool());directory.setTenantSchoolId(existing.getTenantSchoolId());
-            return new StudentResponse("Existing student available for enrollment",directory);
+            return new StudentResponse("",directory);
         }
         // Existing profile/account state is never overwritten by a creation retry.
         return new StudentResponse("", existing);
