@@ -60,7 +60,7 @@ public class StudentAdminService {
             if (input == null || input.getStudentIdNumber() == null || !ids.add(input.getStudentIdNumber()))
                 throw new IllegalArgumentException("Unique student IDs required");
             Student old = canonical==null?studentRepository.findById(input.getStudentIdNumber()).orElseThrow(() -> new IllegalArgumentException("Student not found")):canonical.studentId(input.getStudentIdNumber());
-            if (canonical==null && !access.sameSchool(old.getSchool())) throw new org.springframework.security.access.AccessDeniedException("Access denied");
+            if (canonical==null && !access.sameTenant(old)) throw new org.springframework.security.access.AccessDeniedException("Access denied");
             staffStudent(old.getStudentEmail());
             if(input.getTenantSchoolId()!=null && !Objects.equals(input.getTenantSchoolId(),old.getTenantSchoolId()))throw new org.springframework.security.access.AccessDeniedException("Access denied");
             if ((input.getCurrency()!=null && !Objects.equals(input.getCurrency(),old.getCurrency()))
@@ -105,7 +105,7 @@ public class StudentAdminService {
         if(canonical!=null)student=canonical.studentId(id);
         else {
             access.requireStaff();student=studentRepository.findById(id).orElseThrow(() -> new org.springframework.security.access.AccessDeniedException("Access denied"));
-            if(!access.sameSchool(student.getSchool()))throw new org.springframework.security.access.AccessDeniedException("Access denied");
+            if(!access.sameTenant(student))throw new org.springframework.security.access.AccessDeniedException("Access denied");
             staffStudent(student.getStudentEmail());
         }
         if(input==null || input.getContent()==null || input.getContent().isBlank() || input.getContent().length()>10000

@@ -82,6 +82,7 @@ class WorkflowSecurityTest {
         account = new UserModel(); account.setUsername(ACTOR); account.setSchool(SCHOOL);
         account.setRoles(Set.of(new RoleModel(null, "TEACHER")));
         when(users.findByUsername(anyString())).thenAnswer(i -> i.getArgument(0).equals(account.getUsername()) ? account : null);
+        when(users.findByUsernameIgnoreCase(anyString())).thenAnswer(i -> users.findByUsername(i.getArgument(0)));
         employee = new Employee(); employee.setEmail(ACTOR); employee.setSchool(SCHOOL);
         employee.setRoles(account.getRoles());
         var roster = new Employee.ClassRoster(); roster.setClassRoster(List.of(CHILD)); employee.setClasses(List.of(roster));
@@ -90,6 +91,7 @@ class WorkflowSecurityTest {
         when(students.findByStudentEmailIgnoreCase(CHILD)).thenReturn(student);
         var school = new School(); school.setSchoolName(SCHOOL); school.setSchoolIdNumber("school-id");
         when(schools.findBySchoolNameIgnoreCase(SCHOOL)).thenReturn(Optional.of(school));
+        when(schools.findById("school-id")).thenReturn(Optional.of(school));
         own = template("own", ACTOR, SCHOOL); foreign = template("foreign", "other@example.test", "Other school");
         system = new AssignmentTemplate(); system.setId("system"); system.setCreatedBySystem(true);
         for (var t : List.of(own, foreign, system)) when(templates.findById(t.getId())).thenReturn(Optional.of(t));
@@ -111,7 +113,37 @@ class WorkflowSecurityTest {
         t.setScope(AssignmentTemplate.Scope.TEACHER_DEFAULT); return t;
     }
     void role(String role) { account.setRoles(Set.of(new RoleModel(null, role))); }
-    void asStudent() { role("STUDENT"); account.setUsername(CHILD); }
+    void asStudent() {
+        // Changing the request actor must not erase the independently persisted template creator.
+        var creator = new UserModel(); creator.setUsername(ACTOR); creator.setSchool(SCHOOL);
+        creator.setRoles(Set.of(new RoleModel(null,"TEACHER")));
+        when(users.findByUsername(ACTOR)).thenAnswer(i -> ACTOR.equals(account.getUsername()) ? account : creator);
+        role("STUDENT"); account.setUsername(CHILD);
+    }
+    void colleague() {
+        var user = new UserModel(); user.setUsername("colleague@example.test"); user.setSchool(SCHOOL);
+        user.setRoles(Set.of(new RoleModel(null,"TEACHER")));
+        var profile = new Employee(); profile.setEmail(user.getUsername()); profile.setSchool(SCHOOL);
+        when(users.findByUsername(user.getUsername())).thenReturn(user);
+        when(employees.findByEmailIgnoreCase(user.getUsername())).thenReturn(profile);
+    }
+
+    @Test void sameNameDistinctSchoolIdsDenyStudentAndInheritedCaseRoutes() throws Exception {
+        role("ADMIN"); account.setTenantSchoolId("school-A"); employee.setTenantSchoolId("school-A"); student.setTenantSchoolId("school-B");
+        for (String id : List.of("school-A", "school-B")) {
+            var school = new School(); school.setSchoolName(SCHOOL); school.setSchoolIdNumber(id);
+            when(schools.findById(id)).thenReturn(Optional.of(school));
+        }
+        mvc.perform(get("/DTO/v1/StudentOverviewData/"+CHILD).with(user(ACTOR).roles("ADMIN"))).andExpect(status().isForbidden());
+        mvc.perform(get("/assignments/v1/by-punishment/case").with(user(ACTOR).roles("ADMIN"))).andExpect(status().isForbidden());
+    }
+
+    @Test void ambiguousLegacySchoolDeniesRatherThanTrustingRequestRoleOrName() throws Exception {
+        role("ADMIN");
+        when(schools.findBySchoolNameIgnoreCase(SCHOOL)).thenThrow(new org.springframework.dao.IncorrectResultSizeDataAccessException(1, 2));
+        mvc.perform(get("/DTO/v1/StudentOverviewData/"+CHILD).with(user(ACTOR).roles("ADMIN"))).andExpect(status().isForbidden());
+        mvc.perform(get("/assignments/v1/by-punishment/case").with(user(ACTOR).roles("ADMIN"))).andExpect(status().isForbidden());
+    }
     void assertDenied(ResultActions result) throws Exception {
         int code = result.andReturn().getResponse().getStatus();
         assertTrue(code == 401 || code == 403 || code == 302, "Unauthorized status: " + code);
@@ -134,7 +166,7 @@ class WorkflowSecurityTest {
         mvc.perform(post("/assignments/v1/templates").with(user(ACTOR).roles(role))
                 .contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"Synthetic\"}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.createdByUserId").value(ACTOR))
-                .andExpect(jsonPath("$.schoolId").value(SCHOOL)).andExpect(jsonPath("$.createdBySystem").value(false))
+                .andExpect(jsonPath("$.schoolId").value("school-id")).andExpect(jsonPath("$.createdBySystem").value(false))
                 .andExpect(jsonPath("$.scope").value("TEACHER_DEFAULT"));
         verify(templates).save(any());
     }
@@ -198,6 +230,7 @@ class WorkflowSecurityTest {
         mvc.perform(get("/DTO/v1/TeacherOverviewData").with(user(ACTOR).roles("TEACHER"))).andExpect(status().isForbidden());
     }
     @Test void catalogSearchAndDirectReadsExcludeForeignAndOtherPrivateTemplates() throws Exception {
+        colleague();
         var other = template("private", "colleague@example.test", SCHOOL);
         when(templates.findAll()).thenReturn(List.of(own,foreign,system,other));
         mvc.perform(get("/assignments/v1/templates").with(user(ACTOR).roles("TEACHER")))
@@ -259,8 +292,10 @@ class WorkflowSecurityTest {
                 .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isForbidden());
         verifyNoInteractions(dto); verify(templates,never()).save(any());
     }
-    @Test void legacyPersonalTemplateUsesTrustedOwnerSchool() throws Exception {
+    @Test void missingStoredTemplateOwnershipCannotBeInferredFromCurrentCreator() throws Exception {
         own.setSchoolId(null);
+        mvc.perform(get("/assignments/v1/templates/own").with(user(ACTOR).roles("TEACHER"))).andExpect(status().isForbidden());
+        own.setTenantSchoolId("school-id");
         mvc.perform(get("/assignments/v1/templates/own").with(user(ACTOR).roles("TEACHER"))).andExpect(status().isOk());
         var otherOwner = new Employee(); otherOwner.setEmail("colleague@example.test"); otherOwner.setSchool("Other school");
         own.setCreatedByUserId(otherOwner.getEmail());
@@ -268,6 +303,7 @@ class WorkflowSecurityTest {
         mvc.perform(get("/assignments/v1/templates/own").with(user(ACTOR).roles("TEACHER"))).andExpect(status().isForbidden());
     }
     @Test void schoolAdminCanManageSchoolTemplateButTeachersCannotCreateSchoolDefaults() throws Exception {
+        colleague();
         own.setCreatedByUserId("colleague@example.test"); role("ADMIN");
         mvc.perform(put("/assignments/v1/templates/own").with(user(ACTOR).roles("ADMIN"))
                 .contentType(MediaType.APPLICATION_JSON).content("{}")).andExpect(status().isOk());

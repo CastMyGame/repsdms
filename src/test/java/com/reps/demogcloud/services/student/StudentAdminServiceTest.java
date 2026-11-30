@@ -18,7 +18,7 @@ class StudentAdminServiceTest {
         records=mock(StudentRepository.class);mongo=mock(MongoTemplate.class);access=mock(WorkflowAccessService.class);users=mock(UserContextService.class);administration=mock(UserAdministrationService.class);
         service=new StudentAdminService(mock(SchoolRepository.class),records,mock(StudentUtils.class),access,users,mongo,administration);
         child=new Student();child.setStudentIdNumber("child");child.setStudentEmail("child@example.test");child.setSchool("Testing");child.setCurrency(50);child.setPoints(7);
-        when(access.sameSchool("Testing")).thenReturn(true);
+        when(access.sameTenant(any())).thenAnswer(i -> "Testing".equals(new org.springframework.beans.BeanWrapperImpl((Object)i.getArgument(0)).getPropertyValue("school")));
         when(records.findById("child")).thenReturn(Optional.of(child));when(records.findByStudentEmailIgnoreCase(child.getStudentEmail())).thenReturn(child);
         when(mongo.findAndModify(any(Query.class),any(Update.class),any(FindAndModifyOptions.class),eq(Student.class))).thenReturn(child);
     }

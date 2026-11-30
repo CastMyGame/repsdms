@@ -162,7 +162,7 @@ class AssignmentBindingControllerTest {
 
     @Test
     void getBindingsForTemplate_shouldReturnOkAndBindings() {
-        org.mockito.Mockito.when(access.sameSchool(org.mockito.ArgumentMatchers.any())).thenReturn(true);
+        org.mockito.Mockito.when(access.sameBindingSchool(org.mockito.ArgumentMatchers.any())).thenReturn(true);
         String templateId = "template-123";
 
         AssignmentTemplateBinding binding1 = new AssignmentTemplateBinding();

@@ -14,40 +14,52 @@ public class AssignmentResolver {
     private final AssignmentTemplateBindingRepository bindings;
     private final SchoolRepository schools;
     private final EmployeeRepository employees;
+    private final com.reps.demogcloud.security.models.UserRepository users;
 
     private com.reps.demogcloud.services.tenancy.CanonicalWorkflowAccess canonical;
     @org.springframework.beans.factory.annotation.Autowired(required=false)
     public void setCanonicalWorkflowAccess(com.reps.demogcloud.services.tenancy.CanonicalWorkflowAccess value){canonical=value;}
     @org.springframework.beans.factory.annotation.Autowired(required=false) private org.springframework.data.mongodb.core.MongoTemplate mongo;
     private static String key(String s) { return s==null?"":s.trim().replaceAll("\\s+"," ").toLowerCase(Locale.ROOT); }
-    private boolean school(String candidate, String school) {
-        if (key(candidate).isEmpty() || key(school).isEmpty()) return false;
-        return key(candidate).equals(key(school)) || schools.findBySchoolNameIgnoreCase(school)
-                .map(s -> key(candidate).equals(key(s.getSchoolIdNumber()))).orElse(false);
-    }
     public boolean belongs(AssignmentTemplate t, String school) {
         if(canonical!=null)return canonical.templateOwner(t);
-        if (t.isCreatedBySystem() && key(t.getCreatedByUserId()).isEmpty() && key(t.getSchoolId()).isEmpty()
-                && t.getScope()==AssignmentTemplate.Scope.SYSTEM_DEFAULT) return true;
-        if (!key(t.getSchoolId()).isEmpty()) return school(t.getSchoolId(),school);
-        if (key(t.getCreatedByUserId()).isEmpty()) return false;
-        var employee=employees.findByEmailIgnoreCase(t.getCreatedByUserId());
-        return employee!=null && !employee.isArchived() && school(employee.getSchool(),school);
+        if(LegacyTemplateIdentity.global(t))return true;
+        try{return belongs(t,LegacyTemplateIdentity.reference(schools,null,school));}
+        catch(org.springframework.security.access.AccessDeniedException | org.springframework.dao.IncorrectResultSizeDataAccessException denied){return false;}
     }
-    public AssignmentTemplate pinned(String id, String school) {
+    /** Existing cases supply their persisted ownership, never just current student membership. */
+    public boolean belongs(AssignmentTemplate t, Object record) {
+        return canonical!=null?canonical.templateOwner(t):LegacyTemplateIdentity.matches(schools,users,employees,t,record);
+    }
+    public AssignmentTemplate pinned(String id, Object record) {
         AssignmentTemplate t;
         try{t=canonical==null?templates.findById(id).orElseThrow(()->new IllegalArgumentException("The assigned template is unavailable; staff must review this case")):canonical.template(id);}
         catch(org.springframework.security.access.AccessDeniedException unavailable){throw new IllegalArgumentException("The assigned template is unavailable; staff must review this case");}
-        if (!t.isActive() || !belongs(t,school)) throw new IllegalArgumentException("The assigned template is unavailable; staff must review this case");
+        boolean owned=record instanceof String label?belongs(t,label):belongs(t,record);
+        if (!t.isActive() || !owned) throw new IllegalArgumentException("The assigned template is unavailable; staff must review this case");
         return t;
     }
     private AssignmentTemplate unique(List<AssignmentTemplate> matches) {
         if(matches.size()!=1) throw new IllegalArgumentException("Multiple applicable assignment templates require staff review");
         return matches.get(0);
     }
+    /** Only for new selections/bindings; never derives an existing case or template owner. */
+    private com.reps.demogcloud.models.school.School selectionSchool(String teacher,String school) {
+        var account=users.findByUsernameIgnoreCase(teacher.trim());var employee=employees.findByEmailIgnoreCase(teacher.trim());
+        if(account==null || !account.isEnabled() || account.isPasswordSetupRequired() || employee==null || employee.isArchived()
+                || !key(teacher).equals(key(account.getUsername())) || !key(teacher).equals(key(employee.getEmail()))
+                || !LegacySchoolIdentity.matches(schools,account,employee))throw new IllegalArgumentException("Verified template-selection staff required");
+        var target=LegacyTemplateIdentity.reference(schools,account.getTenantSchoolId(),school==null?account.getSchool():school);
+        if(!LegacySchoolIdentity.matches(schools,target,account,employee))throw new IllegalArgumentException("Template selection school mismatch");
+        return target;
+    }
+    String schoolReferenceForTeacher(String teacher) { return selectionSchool(teacher,null).getSchoolIdNumber(); }
     public AssignmentTemplate resolve(String teacher, String school, String infraction, int level) {
         if(key(teacher).isEmpty() || key(school).isEmpty() || key(infraction).isEmpty() || level<1)
             throw new IllegalArgumentException("Assignment selection requires teacher, school, infraction and level");
+        Object target=null;
+        if(canonical==null)target=selectionSchool(teacher,school);
+        final Object targetSchool=target;
         Predicate<AssignmentTemplateBinding> match=b -> b.isActive() && key(b.getInfractionName()).equals(key(infraction)) && b.getLevel()==level;
         if(canonical!=null){
             canonical.employee(teacher);
@@ -56,14 +68,14 @@ public class AssignmentResolver {
         }
         var allBindings=canonical==null?bindings.findAll():mongo.find(canonical.query(),AssignmentTemplateBinding.class);
         var teacherBindings=allBindings.stream().filter(match).filter(b -> key(b.getTeacherEmail()).equals(key(teacher))).toList();
-        var schoolBindings=allBindings.stream().filter(match).filter(b -> key(b.getTeacherEmail()).isEmpty() && (canonical!=null?canonical.owns(b):school(b.getSchoolId(),school))).toList();
+        var schoolBindings=allBindings.stream().filter(match).filter(b -> key(b.getTeacherEmail()).isEmpty() && (canonical!=null?canonical.owns(b):bindingSchool(b,targetSchool))).toList();
         var selected=!teacherBindings.isEmpty()?teacherBindings:schoolBindings;
         if(!selected.isEmpty()) {
             var ids=selected.stream().map(AssignmentTemplateBinding::getAssignmentTemplateId).distinct().toList();
             if(ids.size()!=1) throw new IllegalArgumentException("Conflicting active assignment bindings require staff review");
-            for(var b:selected) if(!key(b.getSchoolId()).isEmpty() && !(canonical!=null?canonical.owns(b):school(b.getSchoolId(),school)))
+            for(var b:selected) if(!(canonical!=null?canonical.owns(b):bindingSchool(b,targetSchool)))
                 throw new IllegalArgumentException("Assignment binding school mismatch");
-            var t=pinned(ids.get(0),school);
+            var t=pinned(ids.get(0),canonical!=null?school:targetSchool);
             if(!key(t.getInfractionName()).equals(key(infraction)) || t.getLevel()!=level)
                 throw new IllegalArgumentException("Assignment binding infraction/level mismatch");
             if(!t.isCreatedBySystem() && !key(t.getCreatedByUserId()).equals(key(teacher))
@@ -74,7 +86,7 @@ public class AssignmentResolver {
         // Read-side compatibility: Java defaults cover absent legacy active/scope fields;
         // an exact Mongo active=true/scope query cannot match those absent fields.
         var candidates=(canonical==null?templates.findAll():canonicalTemplates()).stream().filter(t -> t.isActive() && t.getLevel()==level
-                && key(t.getInfractionName()).equals(key(infraction)) && belongs(t,school)).toList();
+                && key(t.getInfractionName()).equals(key(infraction)) && (canonical!=null?belongs(t,school):belongs(t,targetSchool))).toList();
         var schoolDefaults=candidates.stream().filter(t -> t.getScope()==AssignmentTemplate.Scope.SCHOOL_DEFAULT).toList();
         if(!schoolDefaults.isEmpty()) return unique(schoolDefaults);
         var defaults=candidates.stream().filter(t -> t.getScope()==AssignmentTemplate.Scope.SYSTEM_DEFAULT
@@ -82,7 +94,12 @@ public class AssignmentResolver {
         if(!defaults.isEmpty()) return unique(defaults);
         // Do not guess ownership for malformed structured templates or migrate legacy records here.
         throw new IllegalArgumentException("No applicable assignment template; staff must review template status, ownership and bindings");
-    }    private List<AssignmentTemplate> canonicalTemplates(){
+    }
+    private boolean bindingSchool(AssignmentTemplateBinding binding,Object school){
+        try{return LegacySchoolIdentity.matches(schools,school,LegacyTemplateIdentity.reference(schools,binding.getTenantSchoolId(),binding.getSchoolId()));}
+        catch(org.springframework.security.access.AccessDeniedException | org.springframework.dao.IncorrectResultSizeDataAccessException denied){return false;}
+    }
+    private List<AssignmentTemplate> canonicalTemplates(){
         var global=new org.springframework.data.mongodb.core.query.Criteria().andOperator(org.springframework.data.mongodb.core.query.Criteria.where("tenantSchoolId").exists(false),org.springframework.data.mongodb.core.query.Criteria.where("createdBySystem").is(true),org.springframework.data.mongodb.core.query.Criteria.where("scope").is("SYSTEM_DEFAULT"));
         return mongo.find(org.springframework.data.mongodb.core.query.Query.query(new org.springframework.data.mongodb.core.query.Criteria().orOperator(org.springframework.data.mongodb.core.query.Criteria.where("tenantSchoolId").is(canonical.tenant()),global)),AssignmentTemplate.class).stream().filter(canonical::templateOwner).toList();
     }

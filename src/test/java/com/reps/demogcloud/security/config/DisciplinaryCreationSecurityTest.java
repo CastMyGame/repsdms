@@ -74,8 +74,9 @@ class DisciplinaryCreationSecurityTest {
         child=student(CHILD);other=student(OTHER);
         when(users.findByUsername(STAFF)).thenAnswer(i->account);when(employees.findByEmailIgnoreCase(STAFF)).thenReturn(employee);
         when(students.findByStudentEmailIgnoreCase(CHILD)).thenReturn(child);when(students.findByStudentEmailIgnoreCase(OTHER)).thenReturn(other);
-        var school=new com.reps.demogcloud.models.school.School();school.setSchoolName("Testing");school.setMaxPunishLevel(4);
+        var school=new com.reps.demogcloud.models.school.School();school.setSchoolName("Testing");school.setSchoolIdNumber("legacy-school");school.setMaxPunishLevel(4);
         when(schools.findBySchoolNameIgnoreCase("Testing")).thenReturn(Optional.of(school));
+        when(schools.findById("legacy-school")).thenReturn(Optional.of(school));
         when(infractions.findByInfractionName(anyString())).thenAnswer(i->infraction(i.getArgument(0)));
         when(infractions.findByInfractionNameAndInfractionLevel(anyString(),anyString())).thenAnswer(i->infraction(i.getArgument(0)));
         when(cases.save(any())).thenAnswer(i->i.getArgument(0));when(referrals.save(any())).thenAnswer(i->i.getArgument(0));

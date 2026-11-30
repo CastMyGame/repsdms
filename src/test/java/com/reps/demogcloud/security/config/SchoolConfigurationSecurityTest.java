@@ -60,6 +60,7 @@ class SchoolConfigurationSecurityTest {
         school=new com.reps.demogcloud.models.school.School();school.setSchoolIdNumber("trusted-school");school.setSchoolName("Testing");school.setCurrency("Points");school.setCity("Town");school.setState("SC");school.setZip("00000");school.setNormalizedKey("original");
         when(users.findByUsername(STAFF)).thenAnswer(i->account);when(employees.findByEmailIgnoreCase(STAFF)).thenReturn(employee);
         when(schools.findBySchoolNameIgnoreCase("Testing")).thenReturn(Optional.of(school));
+        when(schools.findById("trusted-school")).thenReturn(Optional.of(school));
         when(schools.findAll()).thenReturn(List.of(school));when(schools.findByCityIgnoreCaseAndStateIgnoreCaseOrderBySchoolNameAsc("Town","SC")).thenReturn(List.of(school));
         when(mongo.findAndModify(any(org.springframework.data.mongodb.core.query.Query.class),any(org.springframework.data.mongodb.core.query.Update.class),any(org.springframework.data.mongodb.core.FindAndModifyOptions.class),eq(com.reps.demogcloud.models.school.School.class))).thenReturn(school);
     }

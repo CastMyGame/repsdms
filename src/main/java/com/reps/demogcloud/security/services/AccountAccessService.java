@@ -32,7 +32,7 @@ public class AccountAccessService {
     @org.springframework.beans.factory.annotation.Autowired(required=false) private com.reps.demogcloud.services.tenancy.CanonicalWorkflowAccess canonical;
     private UserModel owned(UserModel user){if(canonical!=null)canonical.provisioned(user);return user;}
     private Query ownedQuery(Query query,UserModel user){if(canonical!=null){owned(user);query.addCriteria(Criteria.where("tenantSchoolId").is(user.getTenantSchoolId()));}return query;}
-    private boolean sameTenant(UserModel a,UserModel b){if(canonical==null)return a!=null && b!=null && a.getSchool()!=null && a.getSchool().equalsIgnoreCase(b.getSchool());owned(a);owned(b);return a.getTenantSchoolId().equals(b.getTenantSchoolId());}
+    private boolean sameTenant(UserModel a,UserModel b){if(canonical==null)return a!=null && access.sameAccountSchool(b);owned(a);owned(b);return a.getTenantSchoolId().equals(b.getTenantSchoolId());}
     private static final SecureRandom RANDOM=new SecureRandom();
     public record Handoff(String username, String credential, Instant expiresAt, int maximumAttempts) { @Override public String toString() { return "Handoff[redacted]"; } }
     public static String unusablePassword() { byte[] bytes=new byte[32]; RANDOM.nextBytes(bytes);return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes); }

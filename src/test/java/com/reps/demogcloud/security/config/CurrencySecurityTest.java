@@ -77,6 +77,9 @@ class CurrencySecurityTest {
     UserModel account;Employee employee;Student child;MockMvc mvc;
     static final String STAFF="teacher@example.test",CHILD="child@example.test";
     @BeforeEach void setup() {
+        var identitySchool=new com.reps.demogcloud.models.school.School(); identitySchool.setSchoolIdNumber("legacy-school"); identitySchool.setSchoolName("Testing");
+        when(schools.findBySchoolNameIgnoreCase("Testing")).thenReturn(Optional.of(identitySchool));
+        when(schools.findById("legacy-school")).thenReturn(Optional.of(identitySchool));
         mvc=MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         account=new UserModel();account.setUsername(STAFF);account.setSchool("Testing");account.setRoles(Set.of(new RoleModel(null,"TEACHER")));
         employee=new Employee();employee.setEmployeeId("staff");employee.setEmail(STAFF);employee.setSchool("Testing");employee.setCurrency(20);var roster=new Employee.ClassRoster();roster.setClassRoster(List.of(CHILD));employee.setClasses(List.of(roster));

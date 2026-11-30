@@ -35,6 +35,7 @@ public class CurrencyService {
     private final WorkflowAccessService access;
     private final UserContextService users;
     private final RequiredNotificationService notifications;
+    private final UserAdministrationService administration;
 
     public List<PunishmentResponse> award(List<PunishmentFormRequest> requests,
             Supplier<List<Prepared>> prepare,Consumer<Prepared> persist) {
@@ -111,15 +112,26 @@ public class CurrencyService {
         var receipt=execute("RESET_STAFF_BUDGETS",school,operation->{
             access.requireAdmin();if(canonical()==null){if(!access.sameSchool(school)) denied();}else canonical().label(school);
             var staff=canonical()==null?employees.findBySchool(school):mongo.find(canonical().query(),Employee.class);batch(staff);
+            // A unique requested label proves the actor's school, not each selected target.
+            // Resolve the complete active batch before any wallet update, in this transaction.
+            staff=staff.stream().filter(employee->!employee.isArchived())
+                    .map(employee->canonical()==null?administration.requireEmployeeAdmin(employee.getEmployeeId()):employee).toList();
             for(var employee:staff) {
                 if(employee.isArchived()) continue;
                 int old=balance(employee.getCurrency());
-                changeEmployee(employee,5-old);
+                if(canonical()==null) resetLegacyEmployee(employee,old);else changeEmployee(employee,5-old);
                 operation.getEmployeeIds().add(employee.getEmployeeId());
                 operation.getAmounts().put(employee.getEmployeeId(),5-old);
             }
         });
-        return receipt.getEmployeeIds().stream().map(id->canonical()==null?employees.findById(id).orElseThrow():canonical().one(id,Employee.class)).toList();
+        // Receipt replay bypasses the work callback; never disclose its targets unchecked.
+        return receipt.getEmployeeIds().stream().map(id->canonical()==null?administration.requireEmployeeAdmin(id):canonical().one(id,Employee.class)).toList();
+    }
+    private void resetLegacyEmployee(Employee employee,int old) {
+        var query=Query.query(Criteria.where("_id").is(employee.getEmployeeId()).and("school").is(employee.getSchool())
+                .and("tenantSchoolId").is(employee.getTenantSchoolId()).and("archived").ne(true).and("currency").is(old));
+        if(mongo.updateFirst(query,new Update().inc("currency",5-old),Employee.class).getMatchedCount()!=1)
+            conflict("Currency changed; retry the same action");
     }
     private void requireStudent(Student student) {
         if(student==null || student.isArchived()) denied();

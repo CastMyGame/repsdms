@@ -91,6 +91,9 @@ class UserAdministrationSecurityTest {
         e.setClasses(new ArrayList<>()); staff.put(email,e); return e;
     }
     @BeforeEach void setup() {
+        var identitySchool=new com.reps.demogcloud.models.school.School(); identitySchool.setSchoolIdNumber("legacy-school"); identitySchool.setSchoolName("Testing");
+        when(schools.findBySchoolNameIgnoreCase("Testing")).thenReturn(Optional.of(identitySchool));
+        when(schools.findById("legacy-school")).thenReturn(Optional.of(identitySchool));
         mvc=MockMvcBuilders.webAppContextSetup(context).defaultRequest(get("/").accept(MediaType.APPLICATION_JSON))
                 .apply(springSecurity()).build();
         accounts=new LinkedHashMap<>(); staff=new LinkedHashMap<>();
@@ -332,7 +335,7 @@ class UserAdministrationSecurityTest {
                 .andExpect(status().isForbidden());
         when(students.findByStudentEmailIgnoreCase(CHILD)).thenReturn(null);
         mvc.perform(json(put("/users/v1/users/"+CHILD+"/enabled"),ADMIN,"{\"enabled\":true}"))
-                .andExpect(status().isConflict());
+                .andExpect(status().isForbidden()); // Missing independent target identity fails before mutation.
         verify(users,never()).updateEnabledInSchool(any(),any(),anyBoolean());
     }
     @Test void missingTargetReturns404OnlyAfterAdministratorAuthorization() throws Exception {

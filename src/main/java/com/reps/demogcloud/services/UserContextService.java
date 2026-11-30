@@ -24,6 +24,7 @@ public class UserContextService {
     private final UserRepository userRepository;
     private final StudentRepository studentRepository;
     private final EmployeeRepository employeeRepository;
+    private final com.reps.demogcloud.data.SchoolRepository schoolRepository;
 
     private com.reps.demogcloud.services.tenancy.CanonicalWorkflowAccess canonical;
     @org.springframework.beans.factory.annotation.Autowired(required=false)
@@ -93,6 +94,7 @@ public class UserContextService {
                 || !employee.getSchool().equalsIgnoreCase(user.getSchool())) {
             throw new AccessDeniedException("A verified staff sender is required");
         }
+        LegacySchoolIdentity.requireSame(schoolRepository, user, employee);
         try {
             InternetAddress address = new InternetAddress(employee.getEmail(), true);
             address.validate();
@@ -146,6 +148,7 @@ public class UserContextService {
                 || !student.getSchool().equalsIgnoreCase(employee.getSchool())) {
             throw new AccessDeniedException("Communication is limited to the student's school");
         }
+        LegacySchoolIdentity.requireSame(schoolRepository, userRepository.findByUsername(staffEmail), employee, student);
     }
 
     public void requireCaseCommunicationAccess(String originalTeacher, Student student) {
@@ -193,6 +196,7 @@ public class UserContextService {
                 || record.getSchool() == null || record.getSchool().isBlank() || student.getSchool() == null || student.getSchool().isBlank()
                 || !record.getSchool().equalsIgnoreCase(student.getSchool())
                 || !record.getSchool().equalsIgnoreCase(account.getSchool())) return false;
+        if (!LegacySchoolIdentity.matches(schoolRepository, account, employeeRepository.findByEmailIgnoreCase(actor), student, record)) return false;
         if (hasRole(account,"ADMIN")) return true;
         if (!hasIndependentStudentAccess(actor,student)) return false;
         return (hasRole(account,"GUIDANCE") && actor.equalsIgnoreCase(student.getGuidanceEmail()))
@@ -230,6 +234,8 @@ public class UserContextService {
         if (!school.equalsIgnoreCase(user.getSchool()) || user.getRoles().stream()
                 .noneMatch(role -> role != null && "ADMIN".equalsIgnoreCase(role.getRole())))
             throw new AccessDeniedException("A school administrator must record manual resolution");
+        if (!LegacySchoolIdentity.matchesLabel(schoolRepository, school, user, employeeRepository.findByEmailIgnoreCase(actor)))
+            throw new AccessDeniedException("School identity requires REPS support review");
     }
 
     private UserModel getCurrentUserModel() {

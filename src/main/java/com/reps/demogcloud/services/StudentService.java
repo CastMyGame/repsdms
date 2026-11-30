@@ -78,6 +78,9 @@ public class StudentService {
     public StudentResponse createNewStudent(Student studentRequest) {
         return studentMutationService.createNewStudent(studentRequest);
     }
+    public void preflightStudentCreation(Student studentRequest) {
+        studentMutationService.preflightCreation(studentRequest);
+    }
 
     public String deleteStudent(StudentRequest studentRequest) throws Exception {
         return studentMutationService.deleteStudent(studentRequest);

@@ -38,6 +38,9 @@ class UserContextServiceTest {
     @Mock
     private EmployeeRepository employeeRepository;
 
+    @Mock
+    private com.reps.demogcloud.data.SchoolRepository schoolRepository;
+
     @InjectMocks
     private UserContextService userContextService;
 
@@ -50,6 +53,9 @@ class UserContextServiceTest {
     }
 
     private Student staffCase(String role) {
+        var school = new com.reps.demogcloud.models.school.School();
+        school.setSchoolName("School"); school.setSchoolIdNumber("school-id");
+        lenient().when(schoolRepository.findBySchoolNameIgnoreCase("School")).thenReturn(java.util.Optional.of(school));
         setAuthenticatedUser("actor@test.com");
         UserModel user = buildUser("actor@test.com", role);
         user.setSchool("School");

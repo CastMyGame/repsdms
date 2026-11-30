@@ -45,6 +45,7 @@ public class UserAccountService {
         final String verifiedSchool = school;
         if (schoolUsers.stream().anyMatch(s -> canonical==null?s.getSchool() == null || !verifiedSchool.equalsIgnoreCase(s.getSchool()):!canonical.owns(s)))
             throw new org.springframework.security.access.AccessDeniedException("Access denied");
+        if(canonical==null)schoolUsers.stream().filter(s->!s.isArchived()).forEach(administration::requireStudentAccountProvisioning);
 
         Set<RoleModel> studentRoles = new HashSet<>();
         RoleModel studentRole = new RoleModel();

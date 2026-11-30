@@ -71,12 +71,13 @@ class CurrencyMongoIntegrationTest {
         student("child",CHILD);student("second",CHILD2);
         var school=new School();school.setSchoolIdNumber("school");school.setSchoolName(SCHOOL);mongo.insert(school);
         mongo.insert(new Infraction("positive",InfractionType.POSITIVE.getLabel(),"1"));
-        users=new UserContextService(accounts,students,employees);
+        users=new UserContextService(accounts,students,employees,context.getBean(SchoolRepository.class));
         access=new WorkflowAccessService(accounts,employees,students,context.getBean(SchoolRepository.class),cases,context.getBean(AssignmentTemplateRepository.class),users);
         var router=mock(EmailRoutingService.class);
         notifications=spy(new RequiredNotificationService(mongo,new MockEnvironment(),students,users,router,mock(EmailTemplateBuilderService.class)));
         transactions=new CurrencyTransactions(mongo,users,notifications);
-        currency=new CurrencyService(transactions,mongo,employees,students,cases,access,users,notifications);
+        var administration=new UserAdministrationService(accounts,employees,students,users,access,mock(com.reps.demogcloud.security.services.AccountAccessService.class));
+        currency=new CurrencyService(transactions,mongo,employees,students,cases,access,users,notifications,administration);
         legacy=mock(EmailService.class);
         var utils=new PunishmentUtils(students,mongo,context.getBean(InfractionRepository.class),cases,context.getBean(SchoolRepository.class),legacy,
                 mock(EmployeeService.class),mock(GuidanceService.class),mock(OfficeReferralService.class),notifications);
@@ -161,7 +162,7 @@ class CurrencyMongoIntegrationTest {
         currency.resetSchool(SCHOOL);assertEquals(3,teacherBalance());
         assertThrows(org.springframework.security.access.AccessDeniedException.class,()->currency.resetSchool("Other"));
     }
-    @Test void restartedServiceReadsExistingActionReceipt() throws Exception {award(2);transactions=new CurrencyTransactions(mongo,users,notifications);currency=new CurrencyService(transactions,mongo,employees,students,cases,access,users,notifications);creation=new PunishmentCreationService(new PunishmentUtils(students,mongo,context.getBean(InfractionRepository.class),cases,context.getBean(SchoolRepository.class),legacy,mock(EmployeeService.class),mock(GuidanceService.class),mock(OfficeReferralService.class),notifications),mock(AssignmentService.class),users,mock(EmailSenderService.class),notifications,currency);award(2);assertEquals(16,teacherBalance());assertEquals(2,cases.count());}
+    @Test void restartedServiceReadsExistingActionReceipt() throws Exception {award(2);transactions=new CurrencyTransactions(mongo,users,notifications);currency=new CurrencyService(transactions,mongo,employees,students,cases,access,users,notifications,new UserAdministrationService(accounts,employees,students,users,access,mock(com.reps.demogcloud.security.services.AccountAccessService.class)));creation=new PunishmentCreationService(new PunishmentUtils(students,mongo,context.getBean(InfractionRepository.class),cases,context.getBean(SchoolRepository.class),legacy,mock(EmployeeService.class),mock(GuidanceService.class),mock(OfficeReferralService.class),notifications),mock(AssignmentService.class),users,mock(EmailSenderService.class),notifications,currency);award(2);assertEquals(16,teacherBalance());assertEquals(2,cases.count());}
 
     @Test void notificationIntentIsInvisibleToDispatcherUntilCommit() throws Exception {
         doAnswer(i->{Object saved=i.callRealMethod();
