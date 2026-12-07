@@ -61,6 +61,7 @@ class DisciplinaryCreationSecurityTest {
     @MockitoBean com.reps.demogcloud.services.punishment.PunishmentQueryService queries;
     @MockitoBean com.reps.demogcloud.services.punishment.PunishmentUpdateService updates;
     @MockitoBean CurrencyTransactions transactions;
+    @MockitoBean UserAdministrationService administration;
     @MockitoBean GoogleOAuthTokenStore google; @MockitoBean CustomOAuth2UserService oidc; @MockitoBean OAuth2LoginSuccessHandler success;
     @MockitoBean OAuth2LoginFailureHandler failure; @MockitoBean CustomUserDetailsService details; @MockitoBean JwtUtils jwt;
     UserModel account; Employee employee; Student child,other; MockMvc mvc;
