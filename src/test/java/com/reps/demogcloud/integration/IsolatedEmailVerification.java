@@ -123,7 +123,17 @@ public class IsolatedEmailVerification {
         for(String email:List.of(TEACHER,ADMIN,"google@example.test")){
             var role=new RoleModel();role.setRole(email.equals(ADMIN)?"ADMIN":"TEACHER");
             var user=new UserModel();user.setId(email);user.setUsername(email);user.setFirstName("Synthetic");user.setLastName("Staff");user.setSchool(SCHOOL);user.setRoles(Set.of(role));user.setEnabled(true);user.setPassword(context.getBean(PasswordEncoder.class).encode("Synthetic-password-only"));context.getBean(UserRepository.class).save(user);
-            var employee=new Employee();employee.setEmployeeId(email);employee.setEmail(email);employee.setFirstName("Synthetic");employee.setLastName("Staff");employee.setSchool(SCHOOL);employee.setRoles(Set.of(role));employee.setCurrency(100);employee.setClasses(new ArrayList<>());context.getBean(EmployeeRepository.class).save(employee);
+            var employee=new Employee();employee.setEmployeeId(email);employee.setEmail(email);employee.setFirstName("Synthetic");employee.setLastName("Staff");employee.setSchool(SCHOOL);employee.setRoles(Set.of(role));employee.setCurrency(100);
+            if ("TEACHER".equals(role.getRole())) {
+                var roster = new Employee.ClassRoster();
+                roster.setClassName("Synthetic class");
+                roster.setClassPeriod("1");
+                roster.setClassRoster(List.of(STUDENT));
+                employee.setClasses(List.of(roster));
+            } else {
+                employee.setClasses(List.of());
+            }
+            context.getBean(EmployeeRepository.class).save(employee);
         }
         var student=new Student();student.setStudentIdNumber("synthetic-student");student.setFirstName("Synthetic");student.setLastName("Student");student.setStudentEmail(STUDENT);student.setParentEmail("guardian@example.test");student.setAdminEmail(ADMIN);student.setSchool(SCHOOL);student.setCurrency(0);student.setPoints(0);student.setSpotters(List.of(TEACHER));context.getBean(StudentRepository.class).save(student);
     }
