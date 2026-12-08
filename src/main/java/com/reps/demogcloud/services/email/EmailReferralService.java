@@ -13,6 +13,8 @@ import com.reps.demogcloud.models.student.Student;
 import com.reps.demogcloud.services.EmailService;
 import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.mail.MailException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -22,6 +24,7 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class EmailReferralService {
 
     private final EmailTemplateBuilderService emailTemplateBuilderService;
@@ -133,14 +136,14 @@ public class EmailReferralService {
         response.setMessage(msg);
         response.setSubject(subject);
 
-        emailService.sendPtsEmail(
+        attemptNotification(response, () -> emailService.sendPtsEmail(
                 response.getParentToEmail(),
                 response.getTeacherToEmail(),
                 response.getStudentToEmail(),
                 msg,
                 subject,
                 student.getPreferredLanguage()
-        );
+        ));
     }
 
     public PunishmentResponse sendCFREmailBasedOnType(Punishment punishment) throws MessagingException {
@@ -174,9 +177,25 @@ public class EmailReferralService {
         );
 
         response.setMessage(message);
-        notificationService.sendPtsEmail(response.getParentToEmail(),response.getTeacherToEmail(),response.getStudentToEmail(),
-                message,response.getSubject(),student.getPreferredLanguage());
+        attemptNotification(response, () -> notificationService.sendPtsEmail(
+                response.getParentToEmail(), response.getTeacherToEmail(), response.getStudentToEmail(),
+                message, response.getSubject(), student.getPreferredLanguage()));
         return response;
+    }
+
+    private void attemptNotification(PunishmentResponse response, NotificationSend send) {
+        try {
+            send.run();
+        } catch (MailException | MessagingException failure) {
+            response.setNotificationStatus(PunishmentResponse.NotificationStatus.DELIVERY_UNCONFIRMED);
+            log.warn("Referral notification delivery could not be confirmed for case {} ({})",
+                    response.getPunishment().getPunishmentId(), failure.getClass().getSimpleName());
+        }
+    }
+
+    @FunctionalInterface
+    private interface NotificationSend {
+        void run() throws MessagingException;
     }
 
     private String description(Punishment p) {

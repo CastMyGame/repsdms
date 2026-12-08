@@ -14,9 +14,13 @@ import com.reps.demogcloud.services.EmailService;
 import jakarta.mail.MessagingException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mail.MailSendException;
+import org.springframework.security.access.AccessDeniedException;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -51,6 +55,73 @@ class EmailReferralServiceTest {
 
     @InjectMocks
     private EmailReferralService emailReferralService;
+
+    @ParameterizedTest
+    @CsvSource({"Behavioral Concern, BC", "Dress Code, OPEN", "Dress Code, CFR"})
+    void deliveryFailureReturnsSavedReferralWithItsOriginalStatus(String type, String status)
+            throws MessagingException {
+        String studentEmail = "student@example.test";
+        String teacherEmail = "teacher@example.test";
+        Student student = new Student();
+        student.setSchool("Synthetic School");
+        student.setStudentEmail(studentEmail);
+        Infraction infraction = new Infraction();
+        infraction.setInfractionName(type);
+        infraction.setInfractionLevel("1");
+        Punishment saved = new Punishment();
+        saved.setPunishmentId("saved-case");
+        saved.setStudentEmail(studentEmail);
+        saved.setTeacherEmail(teacherEmail);
+        saved.setInfractionId("synthetic-infraction");
+        saved.setInfractionName(type);
+        saved.setInfractionLevel("1");
+        saved.setInfractionDescription(List.of("Synthetic referral"));
+        saved.setClosedTimes(1);
+        saved.setStatus(status);
+        when(studentRepository.findByStudentEmailIgnoreCase(studentEmail)).thenReturn(student);
+        when(infractionRepository.findByInfractionId("synthetic-infraction")).thenReturn(infraction);
+        when(schoolRepository.findBySchoolNameIgnoreCase("Synthetic School"))
+                .thenReturn(Optional.of(new School()));
+
+        PunishmentResponse result;
+        if ("CFR".equals(status)) {
+            doThrow(new MessagingException("Provider unavailable")).when(notificationService)
+                    .sendPtsEmail(any(), eq(teacherEmail), eq(studentEmail), any(), any(), eq("en"));
+            result = emailReferralService.sendCFREmailBasedOnType(saved);
+            verifyNoInteractions(emailService);
+        } else {
+            doThrow(new MailSendException("SMTP unavailable")).when(emailService)
+                    .sendPtsEmail(any(), eq(teacherEmail), eq(studentEmail), any(), any(), eq("en"));
+            result = emailReferralService.sendEmailBasedOnType(new PunishmentFormRequest(), saved, emailService);
+            verifyNoInteractions(notificationService);
+        }
+
+        assertEquals(PunishmentResponse.NotificationStatus.DELIVERY_UNCONFIRMED, result.getNotificationStatus());
+        assertNull(result.getError());
+        assertSame(saved, result.getPunishment());
+        assertEquals("saved-case", saved.getPunishmentId());
+        assertEquals(status, saved.getStatus());
+        assertEquals(type, saved.getInfractionName());
+        assertEquals("1", saved.getInfractionLevel());
+        assertEquals(studentEmail, saved.getStudentEmail());
+        assertEquals(teacherEmail, saved.getTeacherEmail());
+        verifyNoInteractions(punishRepository);
+    }
+
+    @Test
+    void notificationAuthorizationFailureIsNotReportedAsDeliveryFailure() throws MessagingException {
+        Punishment saved = new Punishment();
+        Student student = new Student();
+        Infraction infraction = new Infraction();
+        infraction.setInfractionName("Dress Code");
+        PunishmentResponse response = PunishmentResponse.builder().punishment(saved).build();
+        doThrow(new AccessDeniedException("Denied sender")).when(emailService)
+                .sendPtsEmail(any(), any(), any(), any(), any(), any());
+
+        assertThrows(AccessDeniedException.class,
+                () -> emailReferralService.sendInfractionNotification(saved, emailService, student, infraction, response));
+        assertNull(response.getNotificationStatus());
+    }
 
     @Test
     void sendEmailBasedOnType_shouldSendReferralEmail_whenClosedTimesEqualsMaxLevel() throws MessagingException {
@@ -119,6 +190,7 @@ class EmailReferralServiceTest {
         PunishmentResponse result = emailReferralService.sendEmailBasedOnType(formRequest, punishment, emailService);
 
         assertNotNull(result);
+        assertNull(result.getNotificationStatus());
         assertEquals("REFERRAL", punishment.getStatus());
         assertNotNull(punishment.getTimeClosed());
         assertEquals("Office Referral Subject", result.getSubject());
