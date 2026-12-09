@@ -1,5 +1,6 @@
 package com.reps.demogcloud.models.punishment;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.*;
 
 @Data
@@ -20,6 +21,11 @@ public class PunishmentResponse {
     private String currencyState;
     private Integer teacherCurrency;
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    private NotificationStatus notificationStatus;
 
+    public enum NotificationStatus {
+        DELIVERY_UNCONFIRMED
+    }
 
 }

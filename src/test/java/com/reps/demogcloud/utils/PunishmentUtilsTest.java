@@ -351,6 +351,18 @@ class PunishmentUtilsTest {
     }
 
     @Test
+    void failedReferralPersistencePreventsNotification() {
+        Punishment punishment = new Punishment();
+        var failure = new org.springframework.dao.DataAccessResourceFailureException("Database unavailable");
+        when(punishRepository.save(punishment)).thenThrow(failure);
+
+        assertSame(failure, assertThrows(org.springframework.dao.DataAccessResourceFailureException.class,
+                () -> punishmentUtils.handleBasicClose("BC", new PunishmentFormRequest(),
+                        punishment, new Student(), LocalDate.now())));
+        verifyNoInteractions(emailService);
+    }
+
+    @Test
     void handleLevelFourReferral_shouldCreateReferralCloseIncrementSaveAndEmail() throws Exception {
         PunishmentFormRequest request = new PunishmentFormRequest();
         request.setInfractionDescription("Repeated issue");
