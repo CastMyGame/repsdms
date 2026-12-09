@@ -23,7 +23,10 @@ import com.reps.demogcloud.services.GuidanceService;
 import com.reps.demogcloud.services.OfficeReferralService;
 import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.IncorrectResultSizeDataAccessException;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -86,13 +89,33 @@ public class PunishmentUtils {
 
     public Infraction resolveInfraction(PunishmentFormRequest formRequest, School school, int maxLevel) {
         String name = formRequest.getInfractionName();
-        String level = getClosedLevel(formRequest.getStudentEmail(), name, maxLevel);
-
-        if (!InfractionType.isSpecialCase(name) && !formRequest.isAdminReferral()) {
-            return infractionRepository.findByInfractionNameAndInfractionLevel(name, level);
+        if (name == null || name.isBlank()) {
+            throw new IllegalArgumentException("Select an infraction before submitting.");
         }
+        boolean usesDisciplineLevel = !InfractionType.isSpecialCase(name) && !formRequest.isAdminReferral();
+        String level = usesDisciplineLevel ? getClosedLevel(formRequest.getStudentEmail(), name, maxLevel) : null;
+        Infraction infraction;
+        try {
+            infraction = usesDisciplineLevel
+                    ? infractionRepository.findByInfractionNameAndInfractionLevel(name, level)
+                    : infractionRepository.findByInfractionName(name);
+        } catch (IncorrectResultSizeDataAccessException duplicate) {
+            throw unavailableInfraction(level);
+        }
+        if (infraction == null || infraction.getInfractionId() == null || infraction.getInfractionId().isBlank()
+                || !name.equals(infraction.getInfractionName())
+                || infraction.getInfractionLevel() == null || !infraction.getInfractionLevel().matches("[1-4]")
+                || (usesDisciplineLevel && !level.equals(infraction.getInfractionLevel()))) {
+            throw unavailableInfraction(level);
+        }
+        return infraction;
+    }
 
-        return infractionRepository.findByInfractionName(name);
+    private ResponseStatusException unavailableInfraction(String level) {
+        String requirement = level == null ? "" : " at required level " + level;
+        return new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY,
+                "The selected infraction has no usable catalog definition" + requirement
+                        + ". No referrals were saved. Contact your administrator.");
     }
 
     public Punishment buildPunishment(PunishmentFormRequest formRequest,

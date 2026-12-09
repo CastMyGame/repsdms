@@ -57,7 +57,7 @@ class EmailReferralServiceTest {
     private EmailReferralService emailReferralService;
 
     @ParameterizedTest
-    @CsvSource({"Behavioral Concern, BC", "Dress Code, OPEN", "Dress Code, CFR"})
+    @CsvSource({"Behavioral Concern, BC", "Academic Concern, AC", "Dress Code, OPEN", "Dress Code, CFR"})
     void deliveryFailureReturnsSavedReferralWithItsOriginalStatus(String type, String status)
             throws MessagingException {
         String studentEmail = "student@example.test";
