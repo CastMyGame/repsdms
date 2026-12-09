@@ -33,6 +33,16 @@ No catalog maintenance is executed in this PR. No backend/frontend configuration
 
 ## Tests and deployment
 
+### Daily local acceptance fixtures
+
+The daily launcher seeds a small practice catalog. For Academic Concern and the first Dress Code escalation, start the existing daily stack and run this opt-in fixture from the backend repository in PowerShell:
+
+```powershell
+Get-Content -Raw .\scripts\local\seed-discipline-acceptance.mongosh.js | docker --context desktop-linux exec -i reps-daily-mongo mongosh 'mongodb://127.0.0.1:27017/reps_daily_mvp_local' --quiet --file /dev/stdin
+```
+
+This adds only the synthetic Academic Concern Level 1 entry and Dress Code Level 2 entry when missing. It preserves existing definitions and refuses conflicts. These entries exercise existing Academic Concern and progression rules in the daily database. No shared production catalog, consequences, or assignment templates are installed.
+
 Real Spring Security-chain tests exercise all reads and create/update/delete/bulk/legacy mutations for students, teachers, guidance, administrators, parent/unsupported claims, anonymous requests and forged school ownership, with email flags on/off. Repositories and external providers are mocked. Direct service calls are also tested. Broader case-creation, assignment, binding/security, roster/student, currency and email regressions ensure catalog consumption remains compatible.
 
 This PR is independently based on dev after #174 and does not depend on the school-settings PR. No frontend companion change is needed for catalog selection. No deployed database is accessed, no live email is sent and no production migration/deployment is performed. Real Mongo currency tests are opt-in and separately reported if skipped.

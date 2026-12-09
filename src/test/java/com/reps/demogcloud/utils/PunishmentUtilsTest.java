@@ -168,7 +168,7 @@ class PunishmentUtilsTest {
         Punishment closed = new Punishment();
         closed.setClosedTimes(2);
 
-        Infraction infraction = new Infraction();
+        Infraction infraction = new Infraction("tardy-2", "Tardy", "2");
 
         when(punishRepository.findByStudentEmailIgnoreCaseAndInfractionNameAndStatus(
                 "student@test.com", "Tardy", "CLOSED"
@@ -190,17 +190,29 @@ class PunishmentUtilsTest {
         request.setInfractionName("Tardy");
         request.setAdminReferral(true);
 
-        Infraction infraction = new Infraction();
-
-        when(punishRepository.findByStudentEmailIgnoreCaseAndInfractionNameAndStatus(
-                "student@test.com", "Tardy", "CLOSED"
-        )).thenReturn(List.of());
+        Infraction infraction = new Infraction("tardy-1", "Tardy", "1");
         when(infractionRepository.findByInfractionName("Tardy")).thenReturn(infraction);
 
         Infraction result = punishmentUtils.resolveInfraction(request, new School(), 4);
 
         assertSame(infraction, result);
         verify(infractionRepository).findByInfractionName("Tardy");
+    }
+
+    @Test
+    void resolveInfractionRejectsAmbiguousAndMalformedDefinitions() {
+        var request = new PunishmentFormRequest();
+        request.setInfractionName("Academic Concern");
+        when(infractionRepository.findByInfractionName("Academic Concern"))
+                .thenThrow(new org.springframework.dao.IncorrectResultSizeDataAccessException(1, 2))
+                .thenReturn(new Infraction("academic", "Academic Concern", "invalid"));
+
+        for (int attempt = 0; attempt < 2; attempt++) {
+            var failure = assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                    () -> punishmentUtils.resolveInfraction(request, new School(), 4));
+            assertEquals(422, failure.getStatusCode().value());
+        }
+        verifyNoInteractions(punishRepository);
     }
 
     @Test

@@ -79,7 +79,9 @@ class DisciplinaryCreationSecurityTest {
         when(schools.findBySchoolNameIgnoreCase("Testing")).thenReturn(Optional.of(school));
         when(schools.findById("legacy-school")).thenReturn(Optional.of(school));
         when(infractions.findByInfractionName(anyString())).thenAnswer(i->infraction(i.getArgument(0)));
-        when(infractions.findByInfractionNameAndInfractionLevel(anyString(),anyString())).thenAnswer(i->infraction(i.getArgument(0)));
+        when(infractions.findByInfractionNameAndInfractionLevel(anyString(),anyString()))
+                .thenAnswer(i -> new com.reps.demogcloud.models.infraction.Infraction(
+                        i.getArgument(0) + "-" + i.getArgument(1), i.getArgument(0), i.getArgument(1)));
         when(cases.save(any())).thenAnswer(i->i.getArgument(0));when(referrals.save(any())).thenAnswer(i->i.getArgument(0));
         when(notifications.isEnabled()).thenReturn(Boolean.parseBoolean(env.getProperty("reps.email.notifications.enabled","false")));
         when(notifications.creationId(anyString(),anyString(),any())).thenAnswer(i->i.getArgument(0)+":"+i.getArgument(1));
@@ -87,7 +89,7 @@ class DisciplinaryCreationSecurityTest {
         when(notifications.response(any())).thenAnswer(i->{var r=new com.reps.demogcloud.models.punishment.PunishmentResponse();r.setPunishment(i.getArgument(0));return r;});
         when(email.sendEmailBasedOnType(any(),any(),any())).thenAnswer(i->{var r=new com.reps.demogcloud.models.punishment.PunishmentResponse();r.setPunishment(i.getArgument(1));return r;});
     }
-    com.reps.demogcloud.models.infraction.Infraction infraction(String name){var i=new com.reps.demogcloud.models.infraction.Infraction();i.setInfractionName(name);i.setInfractionLevel("1");return i;}
+    com.reps.demogcloud.models.infraction.Infraction infraction(String name){return new com.reps.demogcloud.models.infraction.Infraction(name+"-1",name,"1");}
     Student student(String email){var s=new Student();s.setStudentEmail(email);s.setStudentIdNumber(email);s.setSchool("Testing");s.setSpotters(List.of(STAFF));return s;}
     void role(String name){account.setRoles(Set.of(new RoleModel(null,name)));}
     String body(String student,String type){return "{\"studentEmail\":\""+student+"\",\"teacherEmail\":\"forged@example.test\",\"school\":\"Forged\",\"infractionName\":\""+type+"\",\"infractionDescription\":\"Synthetic\",\"referralDescription\":[\"Synthetic\"]}";}
@@ -138,6 +140,32 @@ class DisciplinaryCreationSecurityTest {
         verify(notifications,never()).existingCreation(anyString(),any());noWrites();
     }
     @Test void teacherCanCreateAllNonCurrencyTypesWithCanonicalActorAndSchool() throws Exception {allowedAll();}
+    @Test void academicConcernKeepsItsCategoryAndDoesNotAttachDisciplineWork() throws Exception {
+        mvc.perform(request(SINGLE, body(CHILD, "Academic Concern")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.punishment.status").value("AC"))
+                .andExpect(jsonPath("$.punishment.infractionName").value("Academic Concern"))
+                .andExpect(jsonPath("$.punishment.studentEmail").value(CHILD))
+                .andExpect(jsonPath("$.punishment.teacherEmail").value(STAFF))
+                .andExpect(jsonPath("$.punishment.assignmentTemplateId").doesNotExist());
+    }
+    @Test void missingRequiredLevelPreventsEveryWriteInTheBatch() throws Exception {
+        var closed = new com.reps.demogcloud.models.punishment.Punishment();
+        closed.setClosedTimes(2);
+        when(cases.findByStudentEmailIgnoreCaseAndInfractionNameAndStatus(CHILD,"Dress Code","CLOSED"))
+                .thenReturn(List.of(closed));
+        when(infractions.findByInfractionNameAndInfractionLevel("Dress Code", "2")).thenReturn(null);
+        mvc.perform(request(BULK, "["+body(CHILD,"Academic Concern")+","+body(CHILD,"Dress Code")+"]"))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("required level 2")));
+        noWrites();
+    }
+    @Test void blankAndUnknownSelectionsRejectWithoutWrites() throws Exception {
+        when(infractions.findByInfractionNameAndInfractionLevel("Unknown", "1")).thenReturn(null);
+        mvc.perform(request(SINGLE, body(CHILD, ""))).andExpect(status().isBadRequest());
+        mvc.perform(request(SINGLE, body(CHILD, "Unknown"))).andExpect(status().isUnprocessableEntity());
+        noWrites();
+    }
     @Test void assignedGuidanceCanCreateWithoutTeacherRoster() throws Exception {role("GUIDANCE");employee.setClasses(List.of());child.setGuidanceEmail(STAFF);allowedAll();}
     @Test void sameSchoolAdministratorDoesNotNeedRoster() throws Exception {role("ADMIN");employee.setClasses(List.of());allowedAll();}
     void allowedAll() throws Exception {
