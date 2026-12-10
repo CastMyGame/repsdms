@@ -260,6 +260,8 @@ public class PunishmentUtils {
         } else {
             punishment.setStatus("CFR");
             punishment.setTimeClosed(LocalDate.now());
+            punishment.setAssignmentTemplateId(null);
+            punishment.setAssignmentWork(null);
         }
 
         Punishment saved = saveCreatedPunishment(punishment);
