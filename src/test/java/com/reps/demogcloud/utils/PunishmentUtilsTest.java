@@ -465,6 +465,8 @@ class PunishmentUtilsTest {
         Punishment punishment = new Punishment();
         punishment.setStudentEmail("student@test.com");
         punishment.setInfractionName("Tardy");
+        punishment.setAssignmentTemplateId("resolved-default");
+        punishment.setAssignmentWork(new com.reps.demogcloud.models.assignments.AssignmentWork());
 
         Student student = new Student();
         Punishment existing = new Punishment();
@@ -487,6 +489,8 @@ class PunishmentUtilsTest {
         assertSame(response, result);
         assertEquals("CFR", punishment.getStatus());
         assertNotNull(punishment.getTimeClosed());
+        assertNull(punishment.getAssignmentTemplateId());
+        assertNull(punishment.getAssignmentWork());
         verify(emailService).sendCFREmailBasedOnType(saved);
         verify(emailService, never()).sendEmailBasedOnType(any(), any(), any());
     }

@@ -172,6 +172,10 @@ public class AssignmentService {
     }
 
     public AssignmentTemplate resolveTemplateForPunishment(Punishment punishment) {
+        if ("CFR".equals(punishment.getStatus())) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.NOT_FOUND, "A CFR record does not have separate assignment work.");
+        }
         if (punishment.getAssignmentTemplateId()==null)
             throw new IllegalArgumentException("Assignment unavailable; staff must explicitly bind a template to this case");
         AssignmentTemplate pinned=resolver.pinned(punishment.getAssignmentTemplateId(),punishment);

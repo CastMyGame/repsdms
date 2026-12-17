@@ -132,6 +132,22 @@ class AssignmentLifecycleServiceTest {
     @Test void legacyUnboundCaseIsNotAutomaticallyAssigned() {
         stored.setAssignmentWork(null);stored.setAssignmentTemplateId(null);assertFalse(service.view("case").available());verifyNoInteractions(mongo);
     }
+
+    @Test void existingCfrSnapshotCannotBeOpenedOrRebound() {
+        stored.setStatus("CFR");
+
+        var view = service.view("case");
+        assertEquals("CFR", view.caseStatus());
+        assertFalse(view.available());
+        assertNull(view.work().getTemplate());
+        var bind = command(0, "Unused");
+        bind.setConfirmRestart(true);
+        bind.setTemplateId("original");
+        assertEquals(409, assertThrows(ResponseStatusException.class,
+                () -> service.change("case", "bind", bind)).getStatusCode().value());
+        verifyNoInteractions(mongo, resolver);
+        assertEquals("original", stored.getAssignmentTemplateId());
+    }
     @Test void explicitLegacyRecoveryPreservesDescriptionsAndHistory() {
         stored.setAssignmentWork(null);stored.setMapIndex(2);stored.setAnswerHistory(new Date(),List.of("Historical answer"));
         var before=stored.getAnswerHistory();var c=command(0,"unused");c.setTemplateId("original");c.setConfirmRestart(true);c.setFeedback("Identity and intended assignment confirmed");

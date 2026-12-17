@@ -38,6 +38,8 @@ public class AssignmentLifecycleService {
     private static ResponseStatusException conflict() { return new ResponseStatusException(HttpStatus.CONFLICT,"Assignment changed. Reload before editing; your draft has not been discarded."); }
     private static boolean text(String value) { return value!=null && !value.isBlank(); }
     private AssignmentWork work(Punishment p) {
+        if ("CFR".equals(p.getStatus()))
+            return AssignmentWork.unavailable("A CFR record does not have separate assignment work.");
         if(com.reps.demogcloud.models.enums.InfractionType.isSpecialCase(p.getInfractionName()))
             return AssignmentWork.unavailable("This case does not use a disciplinary assignment template");
         if(p.getAssignmentWork()!=null) return AssignmentWork.copy(p.getAssignmentWork(),AssignmentWork.class);
@@ -92,7 +94,7 @@ public class AssignmentLifecycleService {
         if(c.getFeedback()!=null && c.getFeedback().length()>2000) throw new IllegalArgumentException("Feedback is too long");
         String fingerprint=digest(operation,c);
         if(repeated(p.getAssignmentWork(),c,fingerprint)) return view(id);
-        if(p.isArchived() || "CLOSED".equals(p.getStatus())) throw conflict();
+        if(p.isArchived() || "CLOSED".equals(p.getStatus()) || "CFR".equals(p.getStatus())) throw conflict();
         AssignmentWork w;
         try { w=work(p); }
         catch(IllegalArgumentException unavailable) {

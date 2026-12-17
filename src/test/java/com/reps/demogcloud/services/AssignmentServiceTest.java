@@ -574,6 +574,16 @@ class AssignmentServiceTest {
         verifyNoInteractions(bindingRepository);
     }
 
+    @Test void legacyTemplateLookupRejectsCfrWithAStaleBinding() {
+        var cfr = new Punishment();
+        cfr.setStatus("CFR");
+        cfr.setAssignmentTemplateId("old-template");
+
+        var failure = assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                () -> service.resolveTemplateForPunishment(cfr));
+        assertEquals(404, failure.getStatusCode().value());
+    }
+
     @Test
     void buildAssignmentForPunishment_shouldThrowWhenPunishmentMissing() {
         when(punishRepository.findById("1")).thenReturn(Optional.empty());
