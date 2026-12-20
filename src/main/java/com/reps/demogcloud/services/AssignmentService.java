@@ -154,6 +154,9 @@ public class AssignmentService {
         existing.setInfractionName(updated.getInfractionName());
         existing.setLevel(updated.getLevel());
         existing.setQuestions(updated.getQuestions());
+        if (updated.getCompletionPolicy() != null) {
+            existing.setCompletionPolicy(updated.getCompletionPolicy());
+        }
         existing.setUpdatedAt(Instant.now());
 
         return assignmentTemplateRepository.save(existing);

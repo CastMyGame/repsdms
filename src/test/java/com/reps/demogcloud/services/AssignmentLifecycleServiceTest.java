@@ -95,6 +95,84 @@ class AssignmentLifecycleServiceTest {
         for(var answer:List.of("","  ","ab")) assertThrows(IllegalArgumentException.class,()->service.change("case","submit",command(0,answer)));
         assertEquals("OPEN",stored.getStatus());verifyNoInteractions(mongo);
     }
+
+    private AssignmentLifecycleService.Command readingCommand(String optionId, String retryText) {
+        var question = template.getQuestions().get(0);
+        question.setType(AssignmentTemplate.QuestionType.READING_MC);
+        question.setOptions(List.of(new AssignmentTemplate.AnswerOption("right", "Correct", true),
+                new AssignmentTemplate.AnswerOption("wrong", "Incorrect", false)));
+        question.setRetry(new AssignmentTemplate.RetryConfig(true, AssignmentTemplate.RetryMode.TEXT, "Pause and choose safely", 100));
+        stored.setAssignmentWork(AssignmentWork.assigned(template));
+        var command = command(0, null);
+        command.getAnswers().get("q1").setOptionIds(List.of(optionId));
+        command.getAnswers().get("q1").setRetryText(retryText);
+        return command;
+    }
+
+    @Test void legacyReadingCompletesFromPinnedPolicyWithOneClosureAndStudentNotification() {
+        var command = readingCommand("right", null);
+        template.setCompletionPolicy(AssignmentTemplate.CompletionPolicy.STAFF_REVIEW);
+        when(notifications.isEnabled()).thenReturn(true);
+
+        var result = service.change("case", "submit", command);
+        assertEquals("CLOSED", result.caseStatus());
+        assertEquals("COMPLETED", result.work().getState());
+        var submission = result.work().getSubmissions().get(0);
+        assertEquals("AUTO_COMPLETED", submission.getOutcome());
+        assertEquals(List.of("right"), submission.getAnswers().get("q1").getOptionIds());
+        assertNull(submission.getReviewer());
+        assertEquals("CLOSED", service.change("case", "submit", command).caseStatus());
+        assertEquals(1, stored.getClosedTimes());
+        verify(notifications).prepare(any(Punishment.class), eq("COMPLETED"), eq(command.getActionId()), isNull());
+        verify(access, never()).requireStaff();
+        verify(mongo, times(1)).findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class), eq(Punishment.class));
+    }
+
+    @Test void automaticReadingRejectsIncompleteWorkAndAcceptsValidCopyText() {
+        template.setCompletionPolicy(AssignmentTemplate.CompletionPolicy.AUTOMATIC);
+        var command = readingCommand("wrong", "Choose");
+        assertThrows(IllegalArgumentException.class, () -> service.change("case", "submit", command));
+        assertEquals("OPEN", stored.getStatus());
+        assertEquals(0, stored.getClosedTimes());
+        verifyNoInteractions(mongo);
+        command.getAnswers().get("q1").setRetryText("Pause and choose safely!");
+        assertEquals("CLOSED", service.change("case", "submit", command).caseStatus());
+    }
+
+    @Test void explicitReviewAlsoAppliesToReadingAndPendingWorkStaysPending() {
+        template.setCompletionPolicy(AssignmentTemplate.CompletionPolicy.STAFF_REVIEW);
+        var command = readingCommand("right", null);
+        assertEquals("PENDING", service.change("case", "submit", command).caseStatus());
+        template.setCompletionPolicy(AssignmentTemplate.CompletionPolicy.AUTOMATIC);
+        var next = command(1, "Another submission");
+        assertThrows(ResponseStatusException.class, () -> service.change("case", "submit", next));
+        assertEquals("PENDING", stored.getStatus());
+        assertEquals(0, stored.getClosedTimes());
+    }
+
+    @Test void mixedQuestionsStillRequireReviewEvenWithAnAutomaticPreference() {
+        var command = readingCommand("right", null);
+        var reflection = template().getQuestions().get(0);
+        reflection.setId("reflection");
+        template.getQuestions().add(reflection);
+        template.setCompletionPolicy(AssignmentTemplate.CompletionPolicy.AUTOMATIC);
+        stored.setAssignmentWork(AssignmentWork.assigned(template));
+        var response = new AssignmentWork.Answer();
+        response.setText("My reflection");
+        command.getAnswers().put("reflection", response);
+        assertEquals("PENDING", service.change("case", "submit", command).caseStatus());
+    }
+
+    @Test void failedAutomaticClosureLeavesReferralAndWorkOpenForRetry() {
+        var command = readingCommand("right", null);
+        doThrow(new org.springframework.dao.DataAccessResourceFailureException("synthetic"))
+                .when(mongo).findAndModify(any(Query.class), any(Update.class), any(FindAndModifyOptions.class), eq(Punishment.class));
+        assertThrows(org.springframework.dao.DataAccessException.class, () -> service.change("case", "submit", command));
+        assertEquals("OPEN", stored.getStatus());
+        assertEquals(0, stored.getClosedTimes());
+        assertEquals("ASSIGNED", stored.getAssignmentWork().getState());
+        assertTrue(stored.getAssignmentWork().getSubmissions().isEmpty());
+    }
     @Test void requiredMissingQuestionAndUnknownAnswerAreRejected() {
         var c=command(0,"Valid");c.setAnswers(Map.of());assertThrows(IllegalArgumentException.class,()->service.change("case","submit",c));
         c.setAnswers(Map.of("forged",new AssignmentWork.Answer()));assertThrows(IllegalArgumentException.class,()->service.change("case","save",c));

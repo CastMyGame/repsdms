@@ -141,7 +141,16 @@ public class AssignmentLifecycleService {
                     var submission=new AssignmentWork.Submission(); submission.setId(c.getActionId()); submission.setSubmittedAt(Instant.now());
                     submission.setAnswers(AssignmentWork.copy(w,AssignmentWork.class).getAnswers());
                     submission.setTemplate(AssignmentWork.copy(w.getTemplate(),AssignmentTemplate.class));
-                    w.getSubmissions().add(submission); w.setState("SUBMITTED"); p.setStatus("PENDING"); event="SUBMITTED";
+                    if (completesAutomatically(p, w)) {
+                        submission.setOutcome("AUTO_COMPLETED");
+                        complete(p, w);
+                        event = "COMPLETED";
+                    } else {
+                        w.setState("SUBMITTED");
+                        p.setStatus("PENDING");
+                        event = "SUBMITTED";
+                    }
+                    w.getSubmissions().add(submission);
                 } else if(!"REJECTED".equals(w.getState())) w.setState("IN_PROGRESS");
             } else if("review".equals(operation)) {
                 if(!"SUBMITTED".equals(w.getState()) || w.getSubmissions().isEmpty() || !"PENDING".equals(p.getStatus())) throw conflict();
@@ -152,8 +161,9 @@ public class AssignmentLifecycleService {
                 submission.setReviewer(users.getCurrentStaffEmail()); submission.setReviewedAt(Instant.now()); submission.setFeedback(c.getFeedback());
                 w.setFeedback(c.getFeedback());
                 if("ACCEPT".equals(c.getDecision())) {
-                    submission.setOutcome("ACCEPTED"); w.setState("COMPLETED"); p.setStatus("CLOSED");
-                    p.setTimeClosed(java.time.LocalDate.now()); p.setClosedTimes(p.getClosedTimes()+1); event="CLOSED";
+                    submission.setOutcome("ACCEPTED");
+                    complete(p, w);
+                    event = "CLOSED";
                 } else {
                     submission.setOutcome("REJECTED"); w.setState("REJECTED"); p.setStatus("OPEN"); event="REJECTED";
                 }
@@ -181,6 +191,25 @@ public class AssignmentLifecycleService {
             if(!repeated(latest.getAssignmentWork(),c,fingerprint)) throw conflict();
         }
         return view(id);
+    }
+
+    private static boolean completesAutomatically(Punishment punishment, AssignmentWork work) {
+        var template = work.getTemplate();
+        var policy = template.getCompletionPolicy();
+        return policy != AssignmentTemplate.CompletionPolicy.STAFF_REVIEW
+                && template.getLevel() >= 1 && template.getLevel() <= 3
+                && Integer.toString(template.getLevel()).equals(punishment.getInfractionLevel())
+                && template.getQuestions().stream().allMatch(q -> q.getType() == AssignmentTemplate.QuestionType.READING_MC)
+                && template.getQuestions().stream().anyMatch(AssignmentTemplate.TemplateQuestion::isRequired)
+                // Preserve review for legacy work that has already entered that workflow.
+                && (policy != null || (work.getSubmissions().isEmpty() && !"REJECTED".equals(work.getState())));
+    }
+
+    private static void complete(Punishment punishment, AssignmentWork work) {
+        work.setState("COMPLETED");
+        punishment.setStatus("CLOSED");
+        punishment.setTimeClosed(java.time.LocalDate.now());
+        punishment.setClosedTimes(punishment.getClosedTimes() + 1);
     }
 
     public static void validate(AssignmentTemplate template,Map<String,AssignmentWork.Answer> answers,boolean submitting) {
