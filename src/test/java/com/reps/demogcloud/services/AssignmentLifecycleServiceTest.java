@@ -74,9 +74,8 @@ class AssignmentLifecycleServiceTest {
         service.change("case", "guided", first);
         assertThrows(ResponseStatusException.class, () -> service.change("case", "guided", stale));
         AssignmentLifecycleService.Command completion = null;
-        for (int index = 0; index < 5; index++) {
-            if (index > 0) service.change("case", "guided", GuidedLearningTest.command(stored.getAssignmentWork(), "answer", "right", null));
-            completion = GuidedLearningTest.command(stored.getAssignmentWork(), "advance", null, null);
+        for (int index = 1; index < 5; index++) {
+            completion = GuidedLearningTest.command(stored.getAssignmentWork(), "answer", "right", null);
             service.change("case", "guided", completion);
         }
         assertEquals("CLOSED", service.change("case", "guided", completion).caseStatus());

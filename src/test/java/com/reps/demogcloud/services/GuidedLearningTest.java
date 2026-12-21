@@ -76,11 +76,13 @@ class GuidedLearningTest {
         assertEquals(Step.CORRECTIVE, GuidedLearning.view(work).step());
         assertThrows(ResponseStatusException.class, () -> GuidedLearning.apply(work, wrongQuestion, START));
         assertNull(GuidedLearning.view(work).explanation());
+        var corrective = command(work, "answer", "right", FIRST_TAB);
         apply(work, "answer", "right");
-        assertThrows(ResponseStatusException.class, () -> apply(work, "answer", "last"));
-        apply(work, "advance", null);
+        assertThrows(ResponseStatusException.class, () -> GuidedLearning.apply(work, corrective, START));
         assertEquals(2, GuidedLearning.view(work).questionNumber());
         assertFalse(work.getGuidedAttempt().getCommitted().get(0).isPrimaryCorrect());
+        apply(work, "answer", "right");
+        assertEquals(3, GuidedLearning.view(work).questionNumber());
     }
 
     @Test void needsBoundedActiveObservationsAndPersistsEarnedTime() {
@@ -117,8 +119,7 @@ class GuidedLearningTest {
         for (int question = 0; question < 5; question++) {
             apply(work, "answer", question < 2 ? "bad" : "right");
             if (question < 2) apply(work, "answer", "right");
-            assertNull(GuidedLearning.view(work).score());
-            apply(work, "advance", null);
+            if (question < 4) assertNull(GuidedLearning.view(work).score());
         }
         assertEquals(Step.FAILED, GuidedLearning.view(work).step());
         assertEquals(60, GuidedLearning.view(work).score());
@@ -129,9 +130,33 @@ class GuidedLearningTest {
         for (int question = 0; question < 5; question++) {
             apply(work, "answer", question == 0 ? "bad" : "right");
             if (question == 0) apply(work, "answer", "right");
-            apply(work, "advance", null);
         }
         assertEquals(Step.PASSED, GuidedLearning.view(work).step());
         assertEquals(80, GuidedLearning.view(work).score());
+    }
+
+    @Test void displaysPinnedPrimaryAndCorrectiveOrdersAndGradesStableIds() {
+        var work = AssignmentWork.assigned(template());
+        assertEquals(5, work.getGuidedAttempt().getOptionOrders().size());
+        var order = work.getGuidedAttempt().getOptionOrders().get("q1");
+        var ids = java.util.Set.of("right", "bad", "other", "last");
+        assertEquals(ids, java.util.Set.copyOf(order.getPrimary()));
+        assertEquals(ids, java.util.Set.copyOf(order.getCorrective()));
+        order.setPrimary(List.of("other", "bad", "last", "right"));
+        order.setCorrective(List.of("last", "right", "bad", "other"));
+        var restored = AssignmentWork.copy(work, AssignmentWork.class);
+        assertEquals(order.getPrimary(), GuidedLearning.view(restored).options().stream().map(GuidedLearning.Option::id).toList());
+        apply(restored, "answer", "other");
+        assertEquals(order.getCorrective(), GuidedLearning.view(restored).options().stream().map(GuidedLearning.Option::id).toList());
+        apply(restored, "answer", "right");
+        assertEquals(2, GuidedLearning.view(restored).questionNumber());
+        assertTrue(restored.getGuidedAttempt().getCommitted().get(0).getCorrectiveCorrect());
+        for (int question = 2; question <= 5; question++) {
+            apply(restored, "answer", question == 2 ? "bad" : "right");
+            if (question == 2) apply(restored, "answer", "right");
+        }
+        apply(restored, "retry", null);
+        assertEquals(order, restored.getPreviousGuidedAttempts().get(0).getOptionOrders().get("q1"));
+        assertEquals(ids, java.util.Set.copyOf(restored.getGuidedAttempt().getOptionOrders().get("q1").getPrimary()));
     }
 }

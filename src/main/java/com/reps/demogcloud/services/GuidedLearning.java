@@ -37,11 +37,20 @@ public final class GuidedLearning {
         Boolean correct = answer == null ? null : corrective ? answer.getCorrectiveCorrect() : Boolean.valueOf(answer.isPrimaryCorrect());
         return new View(attempt.getNumber(), attempt.getIndex() + 1, questions.size(), question.getId(), attempt.getStep(),
                 corrective || finished ? null : question.getPassageBody(), finished ? null : corrective ? scenario.getPrompt() : question.getPrompt(),
-                explanation || finished ? List.of() : options.stream().map(option -> new Option(option.getId(), option.getLabel())).toList(),
+                explanation || finished ? List.of() : displayOptions(attempt, question, options, corrective),
                 selected, correct, explanation ? scenario.getExplanation() : null,
                 explanation ? options.stream().filter(AssignmentTemplate.AnswerOption::isCorrect).findFirst().orElseThrow().getLabel() : null,
                 explanation ? requiredMillis(work.getTemplate()) - attempt.getViewedMillis() : 0,
                 finished ? score(attempt, questions.size()) : null, PASS_PERCENT);
+    }
+
+    private static List<Option> displayOptions(GuidedAttempt attempt, AssignmentTemplate.TemplateQuestion question,
+                                                List<AssignmentTemplate.AnswerOption> options, boolean corrective) {
+        var order = attempt.getOptionOrders().get(question.getId());
+        if (order == null) return options.stream().map(option -> new Option(option.getId(), option.getLabel())).toList();
+        var ids = corrective ? order.getCorrective() : order.getPrimary();
+        return ids.stream().map(id -> options.stream().filter(option -> option.getId().equals(id)).findFirst().orElseThrow())
+                .map(option -> new Option(option.getId(), option.getLabel())).toList();
     }
 
     static boolean apply(AssignmentWork work, AssignmentLifecycleService.Command command, Instant now) {
@@ -52,18 +61,13 @@ public final class GuidedLearning {
                 || !question.getId().equals(command.getCurrentQuestionId())) throw conflict();
 
         switch (command.getGuidedAction() == null ? "" : command.getGuidedAction()) {
-            case "answer" -> commitAnswer(attempt, question, command.getOptionId());
+            case "answer" -> {
+                if (commitAnswer(attempt, question, command.getOptionId())) advance(attempt, questions.size());
+            }
             case "advance" -> {
                 if (attempt.getStep() != Step.ADVANCE && (attempt.getStep() != Step.EXPLANATION
                         || attempt.getViewedMillis() < requiredMillis(work.getTemplate()))) throw conflict();
-                if (attempt.getIndex() + 1 == questions.size()) {
-                    attempt.setStep(score(attempt, questions.size()) >= PASS_PERCENT ? Step.PASSED : Step.FAILED);
-                } else {
-                    attempt.setIndex(attempt.getIndex() + 1);
-                    attempt.setStep(Step.PRIMARY);
-                }
-                attempt.setViewedMillis(0);
-                clearObservation(attempt);
+                advance(attempt, questions.size());
             }
             case "observe", "pause" -> {
                 if (attempt.getStep() != Step.EXPLANATION) throw conflict();
@@ -72,9 +76,7 @@ public final class GuidedLearning {
             case "retry" -> {
                 if (attempt.getStep() != Step.FAILED) throw conflict();
                 work.getPreviousGuidedAttempts().add(attempt);
-                GuidedAttempt retry = new GuidedAttempt();
-                retry.setNumber(attempt.getNumber() + 1);
-                attempt = retry;
+                attempt = GuidedAttempt.start(work.getTemplate(), attempt.getNumber() + 1);
             }
             default -> throw new IllegalArgumentException("Unknown guided learning action");
         }
@@ -82,19 +84,33 @@ public final class GuidedLearning {
         return true;
     }
 
-    private static void commitAnswer(GuidedAttempt attempt, AssignmentTemplate.TemplateQuestion question, String optionId) {
+    private static boolean commitAnswer(GuidedAttempt attempt, AssignmentTemplate.TemplateQuestion question, String optionId) {
         if (attempt.getStep() == Step.PRIMARY) {
             var committed = new GuidedAttempt.CommittedQuestion();
             committed.setPrimaryCorrect(isCorrect(question.getOptions(), optionId));
             committed.setPrimaryOptionId(optionId);
             attempt.getCommitted().add(committed);
-            attempt.setStep(committed.isPrimaryCorrect() ? Step.ADVANCE : Step.CORRECTIVE);
+            if (committed.isPrimaryCorrect()) return true;
+            attempt.setStep(Step.CORRECTIVE);
         } else if (attempt.getStep() == Step.CORRECTIVE) {
             var committed = attempt.getCommitted().get(attempt.getIndex());
             committed.setCorrectiveCorrect(isCorrect(question.getCorrectiveScenario().getOptions(), optionId));
             committed.setCorrectiveOptionId(optionId);
-            attempt.setStep(committed.getCorrectiveCorrect() ? Step.ADVANCE : Step.EXPLANATION);
+            if (committed.getCorrectiveCorrect()) return true;
+            attempt.setStep(Step.EXPLANATION);
         } else throw conflict();
+        return false;
+    }
+
+    private static void advance(GuidedAttempt attempt, int total) {
+        if (attempt.getIndex() + 1 == total) {
+            attempt.setStep(score(attempt, total) >= PASS_PERCENT ? Step.PASSED : Step.FAILED);
+        } else {
+            attempt.setIndex(attempt.getIndex() + 1);
+            attempt.setStep(Step.PRIMARY);
+        }
+        attempt.setViewedMillis(0);
+        clearObservation(attempt);
     }
 
     private static boolean observe(GuidedAttempt attempt, AssignmentLifecycleService.Command command, Instant now, long target) {

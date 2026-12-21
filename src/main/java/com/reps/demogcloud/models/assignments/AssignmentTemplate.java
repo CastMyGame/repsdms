@@ -45,6 +45,7 @@ public class AssignmentTemplate {
     private CompletionPolicy completionPolicy;
     private Integer guidedFormatVersion;
     private Integer explanationSeconds;
+    private Boolean randomizeGuidedAnswers;
 
     private Visibility visibility = Visibility.PRIVATE;
 

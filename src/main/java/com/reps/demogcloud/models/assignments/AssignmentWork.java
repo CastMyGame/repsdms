@@ -75,6 +75,7 @@ public class AssignmentWork {
             }
         }
         work.currentQuestionId = work.template.getQuestions().get(0).getId();
+        if (work.template.getGuidedFormatVersion() != null) work.guidedAttempt = GuidedAttempt.start(work.template, 1);
         return work;
     }
     public static <T> T copy(T value, Class<T> type) {
