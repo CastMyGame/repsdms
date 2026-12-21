@@ -41,6 +41,9 @@ public class AssignmentTemplate {
 
     private List<TemplateQuestion> questions;
 
+    // Null preserves legacy inference from the pinned question types.
+    private CompletionPolicy completionPolicy;
+
     private Visibility visibility = Visibility.PRIVATE;
 
     public enum Visibility {
@@ -60,6 +63,11 @@ public class AssignmentTemplate {
         READING_MC,
         EXPLORATORY_OPEN,
         EXPLORATORY_RADIO
+    }
+
+    public enum CompletionPolicy {
+        AUTOMATIC,
+        STAFF_REVIEW
     }
 
     public enum SelectionMode {

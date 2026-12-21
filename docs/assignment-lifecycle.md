@@ -30,9 +30,17 @@ Catalog edits cannot change the questions already issued. If a draft's original 
 - Required-notification intents and trusted conversation/actor metadata are included in the same atomic case update for submission/review. Provider transports are not invoked by this API. Existing email gates/defaults remain unchanged.
 - Limits protect embedded Mongo documents: at most 200 questions, a 256-KiB template snapshot, a 64-KiB answer payload, 20,000 characters per written/retry answer, 100 history entries and an 8-MB work record. Exceeding a limit fails explicitly without deleting saved history.
 
+## Completion policy
+
+For Level 1–3 cases, a template with only `READING_MC` questions and at least one required question can complete automatically. A correct selection or the existing configured copy-text retry satisfies a reading question. Optional questions remain optional. The server applies this policy to the case's pinned template, independent of who authored it or how the resolver selected it.
+
+Templates can explicitly request `STAFF_REVIEW` or `AUTOMATIC`. An automatic preference still requires an eligible reading-only template. Open-ended reflections, exploratory radio questions, mixed templates, and templates with no required questions go to staff review. An omitted policy retains inference for clearly gradable legacy reading templates. Legacy work that already entered review keeps that workflow. Existing `PENDING` and closed cases retain their status and history. There is no backfill. Older template editors that omit the field preserve the existing explicit setting on update.
+
+A validated automatic submission stores the answers and pinned template in its history with outcome `AUTO_COMPLETED`, then completes the work and closes the referral in the same revision-checked update. The update advances discipline history once and uses the existing student `COMPLETED` notification intent when enabled. Retries of a committed action return the saved result. The completion policy controls the outcome of a validated submission. Future automated scoring, attempts, timers, and corrective scenarios can extend validation and the case work independently of the policy.
+
 | Work state | Case status | Allowed next actions |
 | --- | --- | --- |
-| ASSIGNED / IN_PROGRESS | OPEN | Student save/submit |
+| ASSIGNED / IN_PROGRESS | OPEN | Student save/submit. An eligible automated submission completes and closes the case. |
 | SUBMITTED | PENDING | Authorized staff accept/reject |
 | REJECTED | OPEN | Student revise/save/resubmit |
 | COMPLETED | CLOSED | Read-only history |
@@ -46,7 +54,7 @@ No migration, index creation, backfill, template rewrite or database command run
 
 The old student submit-by-infraction API returns 409 rather than selecting an arbitrary case or closing empty work. New-work review uses the case API; authorized legacy staff approval remains available. Legacy rejection requires explicit recovery rather than rewriting descriptions. Office student submit/index/reject APIs refuse assignment actions; principal closure remains available and repeated closure is safe.
 
-Deploy backend and frontend as a coordinated release: backend first, frontend immediately afterward, then reload old browser tabs. Old clients receive safe errors on retired write paths during the cutover. Do not operate old and new writers concurrently. After new work exists, rolling back to an old writer is unsafe because it lacks these lifecycle guards; disable assignment editing during rollback and retain all new fields/history. No automatic rollback data deletion is supplied.
+The Phase 3B.3A student UI can ship before the automatic-completion backend. It displays the saved server state for both reviewed and automatic outcomes. Coordinate deployment and reload old browser tabs before enabling the backend change so students see the correct confirmation. For a rollback to pre-lifecycle writers, disable assignment editing and retain all new fields and history. No automatic rollback data deletion is supplied.
 
 ## Verification and operational limits
 
