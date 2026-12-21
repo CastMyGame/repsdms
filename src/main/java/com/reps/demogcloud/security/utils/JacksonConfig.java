@@ -30,6 +30,7 @@ public class JacksonConfig {
     private abstract static class AssignmentTemplateResponse {}
 
     @JsonIgnoreProperties({"guidedAttempt", "previousGuidedAttempts"})
+    @JsonFilter("assignmentWork")
     private abstract static class AssignmentWorkResponse {}
 
     private static boolean studentResponse() {
@@ -70,6 +71,11 @@ public class JacksonConfig {
                 if (studentResponse() && ("learningObjectives".equals(property.getName())
                         || ("questions".equals(property.getName()) && ((AssignmentTemplate) bean).getGuidedFormatVersion() != null))) return;
                 super.serializeAsField(bean, generator, provider, property);
+            }
+        });
+        filters.addFilter("assignmentWork", new SimpleBeanPropertyFilter() {
+            @Override protected boolean include(PropertyWriter property) {
+                return !"restorativeResolution".equals(property.getName()) || !studentResponse();
             }
         });
         mapper.setFilterProvider(filters);

@@ -47,6 +47,7 @@ public class AssignmentTemplate {
     private Integer guidedQuestionCount;
     private List<GuidedQuestionBank.Objective> learningObjectives;
     private Integer explanationSeconds;
+    private Integer passingPercent;
     private Boolean randomizeGuidedAnswers;
 
     private Visibility visibility = Visibility.PRIVATE;

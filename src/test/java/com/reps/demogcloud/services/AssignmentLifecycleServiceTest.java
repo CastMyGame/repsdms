@@ -101,6 +101,45 @@ class AssignmentLifecycleServiceTest {
         assertEquals(1, stored.getAssignmentWork().getPreviousGuidedAttempts().size());
         assertEquals(0, stored.getClosedTimes());
     }
+
+    @Test void restorativeResolutionClosesOnceAndPreservesAnUnfinishedGuidedAttempt() {
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "guidedEnabled", true);
+        when(access.hasCurrentRole("TEACHER")).thenReturn(true);
+        stored.setAssignmentWork(AssignmentWork.assigned(GuidedLearningTest.bankTemplate(1)));
+        for (int index = 0; index < 4; index++) {
+            service.change("case", "guided", GuidedLearningTest.command(stored.getAssignmentWork(), "answer", "right", null));
+        }
+        var lastAnswer = GuidedLearningTest.command(stored.getAssignmentWork(), "answer", "right", null);
+        var resolve = command(stored.getAssignmentWork().getVersion(), null);
+        resolve.setFeedback("We discussed a plan for tomorrow.");
+        assertThrows(IllegalArgumentException.class, () -> service.change("case", "resolve", resolve));
+        resolve.setConfirmResolution(true);
+        when(users.getCurrentStaffEmail()).thenReturn("unrelated@example.test");
+        assertThrows(org.springframework.security.access.AccessDeniedException.class, () -> service.change("case", "resolve", resolve));
+        when(users.getCurrentStaffEmail()).thenReturn("teacher@example.test");
+        var saved = service.change("case", "resolve", resolve);
+        assertEquals("CLOSED", saved.caseStatus());
+        assertEquals("STAFF_RESOLVED", saved.work().getState());
+        assertEquals("teacher@example.test", saved.work().getRestorativeResolution().teacherEmail());
+        assertEquals("We discussed a plan for tomorrow.", saved.work().getRestorativeResolution().reason());
+        assertNotNull(saved.work().getRestorativeResolution().resolvedAt());
+        assertEquals(4, saved.work().getGuidedAttempt().getCommitted().size());
+        assertNull(saved.guided());
+        assertThrows(ResponseStatusException.class, () -> service.change("case", "guided", lastAnswer));
+        assertEquals(saved.work().getRestorativeResolution(), service.change("case", "resolve", resolve).work().getRestorativeResolution());
+        assertEquals(1, stored.getClosedTimes());
+        assertEquals(List.of("Original behavior"), stored.getInfractionDescription());
+    }
+
+    @Test void reflectiveAssignmentsCannotBeResolvedAsAutomatedWork() {
+        when(access.hasCurrentRole("TEACHER")).thenReturn(true);
+        var resolve = command(0, null);
+        resolve.setFeedback("Conversation note");
+        resolve.setConfirmResolution(true);
+        assertThrows(ResponseStatusException.class, () -> service.change("case", "resolve", resolve));
+        assertEquals("OPEN", stored.getStatus());
+        assertEquals(0, stored.getClosedTimes());
+    }
     @Test void simulatedRestartReadsDurableDraftInsteadOfReResolving() {
         service.change("case","save",command(0,"Retained"));
         var restarted=new AssignmentLifecycleService(access,users,resolver,repository,mongo,notifications);

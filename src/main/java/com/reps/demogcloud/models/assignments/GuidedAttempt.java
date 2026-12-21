@@ -82,7 +82,8 @@ public class GuidedAttempt {
     public static void validateTemplate(AssignmentTemplate template) {
         if (template.getLevel() < 1 || template.getLevel() > 3
                 || template.getCompletionPolicy() == AssignmentTemplate.CompletionPolicy.STAFF_REVIEW
-                || (template.getExplanationSeconds() != null && (template.getExplanationSeconds() < 1 || template.getExplanationSeconds() > 600))) {
+                || (template.getExplanationSeconds() != null && (template.getExplanationSeconds() < 1 || template.getExplanationSeconds() > 600))
+                || (template.getPassingPercent() != null && (template.getPassingPercent() < 1 || template.getPassingPercent() > 100))) {
             throw new IllegalArgumentException("Invalid guided learning template");
         }
         if (GuidedQuestionBank.usesBank(template)) {

@@ -245,6 +245,20 @@ class GuidedLearningTest {
         assertEquals(100, GuidedLearning.view(work).score());
     }
 
+    @Test void aPinnedCustomPassingThresholdAppliesToTheSameFirstAnswerScore() {
+        var template = bankTemplate(1);
+        template.setPassingPercent(60);
+        var work = AssignmentWork.assigned(template);
+        template.setPassingPercent(100);
+        for (int index = 0; index < 5; index++) {
+            apply(work, "answer", index < 2 ? "bad" : "right");
+            if (index < 2) apply(work, "answer", "right");
+        }
+        assertEquals(Step.PASSED, GuidedLearning.view(work).step());
+        assertEquals(60, GuidedLearning.view(work).passingScore());
+        assertEquals(60, GuidedLearning.view(work).score());
+    }
+
     @Test void malformedBanksAreRejectedBeforeCreatingAnAttempt() {
         var missing = bankTemplate(3);
         missing.setLearningObjectives(missing.getLearningObjectives().subList(1, 5));

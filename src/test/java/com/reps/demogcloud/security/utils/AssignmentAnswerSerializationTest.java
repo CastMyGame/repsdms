@@ -65,6 +65,15 @@ class AssignmentAnswerSerializationTest {
         assertFalse(result.get("template").has("questions"));
     }
 
+    @Test void restitutionNoteIsVisibleToStaffOnly() {
+        var work = new AssignmentWork();
+        work.setRestorativeResolution(new AssignmentWork.RestorativeResolution("teacher@example.test", java.time.Instant.EPOCH, "Staff note"));
+        authenticate("ROLE_STUDENT");
+        assertFalse(mapper.valueToTree(work).has("restorativeResolution"));
+        authenticate("ROLE_TEACHER");
+        assertEquals("Staff note", mapper.valueToTree(work).get("restorativeResolution").get("reason").asText());
+    }
+
     private void authenticate(String... roles) {
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
                 "synthetic@example.test", null, AuthorityUtils.createAuthorityList(roles)));

@@ -20,6 +20,9 @@ public class AssignmentWork {
     private Instant savedAt;
     private GuidedAttempt guidedAttempt;
     private List<GuidedAttempt> previousGuidedAttempts = new ArrayList<>();
+    private RestorativeResolution restorativeResolution;
+
+    public record RestorativeResolution(String teacherEmail, Instant resolvedAt, String reason) {}
 
     @Data public static class Answer {
         private String text;
