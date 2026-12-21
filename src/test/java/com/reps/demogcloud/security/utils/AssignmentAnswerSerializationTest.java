@@ -1,6 +1,7 @@
 package com.reps.demogcloud.security.utils;
 
 import com.reps.demogcloud.models.assignments.AssignmentTemplate.AnswerOption;
+import com.reps.demogcloud.models.assignments.AssignmentTemplate;
 import com.reps.demogcloud.models.assignments.AssignmentWork;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -31,6 +32,23 @@ class AssignmentAnswerSerializationTest {
         authenticate("ROLE_TEACHER");
         var result = mapper.readValue(mapper.writeValueAsBytes(option), AnswerOption.class);
         assertEquals(option, result);
+    }
+
+    @Test void guidedSnapshotsDoNotRevealFutureQuestionsOrExplanationsToStudents() {
+        authenticate("ROLE_STUDENT");
+        var template = new AssignmentTemplate();
+        template.setGuidedFormatVersion(1);
+        var question = new AssignmentTemplate.TemplateQuestion();
+        question.setOptions(java.util.List.of(option));
+        var scenario = new AssignmentTemplate.CorrectiveScenario();
+        scenario.setExplanation("Hidden until the current corrective answer is committed");
+        question.setCorrectiveScenario(scenario);
+        template.setQuestions(java.util.List.of(question));
+        var work = new AssignmentWork();
+        work.setTemplate(template);
+        var result = mapper.valueToTree(work);
+        assertFalse(result.get("template").has("questions"));
+        assertFalse(result.has("guidedAttempt"));
     }
 
     private void authenticate(String... roles) {

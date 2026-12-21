@@ -18,6 +18,8 @@ public class AssignmentWork {
     private String lastActionId;
     private String lastActionDigest;
     private Instant savedAt;
+    private GuidedAttempt guidedAttempt;
+    private List<GuidedAttempt> previousGuidedAttempts = new ArrayList<>();
 
     @Data public static class Answer {
         private String text;
@@ -40,6 +42,7 @@ public class AssignmentWork {
     public static AssignmentWork assigned(AssignmentTemplate template) {
         var work = new AssignmentWork();
         work.template = copy(template, AssignmentTemplate.class);
+        if (template.getGuidedFormatVersion() != null) GuidedAttempt.validateTemplate(work.template);
         try {
             if(new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules().writeValueAsBytes(work.template).length>262144)
                 throw new IllegalArgumentException("Assignment template is too large to attach safely");

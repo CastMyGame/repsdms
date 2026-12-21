@@ -63,6 +63,28 @@ class AssignmentLifecycleServiceTest {
         assertEquals("q1",stored.getAssignmentWork().getCurrentQuestionId());assertEquals(1,stored.getAssignmentWork().getVersion());
         assertEquals(List.of("Original behavior"),stored.getInfractionDescription());verify(repository,never()).save(any());
     }
+
+    @Test void guidedPassingClosesOnceAndLegacyWritesCannotBypassProgress() {
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "guidedEnabled", true);
+        var guided = GuidedLearningTest.template();
+        stored.setAssignmentWork(AssignmentWork.assigned(guided));
+        assertThrows(ResponseStatusException.class, () -> service.change("case", "submit", command(0, "bypass")));
+        var first = GuidedLearningTest.command(stored.getAssignmentWork(), "answer", "right", null);
+        var stale = GuidedLearningTest.command(stored.getAssignmentWork(), "answer", "bad", null);
+        service.change("case", "guided", first);
+        assertThrows(ResponseStatusException.class, () -> service.change("case", "guided", stale));
+        AssignmentLifecycleService.Command completion = null;
+        for (int index = 0; index < 5; index++) {
+            if (index > 0) service.change("case", "guided", GuidedLearningTest.command(stored.getAssignmentWork(), "answer", "right", null));
+            completion = GuidedLearningTest.command(stored.getAssignmentWork(), "advance", null, null);
+            service.change("case", "guided", completion);
+        }
+        assertEquals("CLOSED", service.change("case", "guided", completion).caseStatus());
+        assertEquals("COMPLETED", stored.getAssignmentWork().getState());
+        assertEquals(1, stored.getClosedTimes());
+        assertEquals(5, stored.getAssignmentWork().getGuidedAttempt().getCommitted().size());
+        assertEquals(100, service.view("case").guided().score());
+    }
     @Test void simulatedRestartReadsDurableDraftInsteadOfReResolving() {
         service.change("case","save",command(0,"Retained"));
         var restarted=new AssignmentLifecycleService(access,users,resolver,repository,mongo,notifications);
