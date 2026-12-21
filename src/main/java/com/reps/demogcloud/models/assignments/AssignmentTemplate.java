@@ -43,6 +43,9 @@ public class AssignmentTemplate {
 
     // Null preserves legacy inference from the pinned question types.
     private CompletionPolicy completionPolicy;
+    private Integer guidedFormatVersion;
+    private Integer explanationSeconds;
+    private Boolean randomizeGuidedAnswers;
 
     private Visibility visibility = Visibility.PRIVATE;
 
@@ -113,6 +116,14 @@ public class AssignmentTemplate {
         private Integer minLength;
         private Integer maxLength;
         private Boolean graded;               // optional: not used yet
+        private CorrectiveScenario correctiveScenario;
+    }
+
+    @Data
+    public static class CorrectiveScenario {
+        private String prompt;
+        private List<AnswerOption> options;
+        private String explanation;
     }
 
     @Data

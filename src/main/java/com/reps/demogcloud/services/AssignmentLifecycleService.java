@@ -1,5 +1,6 @@
 package com.reps.demogcloud.services;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.reps.demogcloud.data.PunishRepository;
 import com.reps.demogcloud.models.assignments.*;
 import com.reps.demogcloud.models.punishment.Punishment;
@@ -10,6 +11,7 @@ import org.springframework.data.mongodb.core.FindAndModifyOptions;
 import org.springframework.data.mongodb.core.query.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.server.ResponseStatusException;
 import java.time.Instant;
 import java.util.*;
@@ -23,6 +25,9 @@ public class AssignmentLifecycleService {
     private final MongoTemplate mongo;
     private final RequiredNotificationService notifications;
 
+    @Value("${reps.assignments.guided-enabled:false}")
+    private boolean guidedEnabled;
+
     @Data public static class Command {
         private long version;
         private String actionId;
@@ -32,9 +37,14 @@ public class AssignmentLifecycleService {
         private String feedback;
         private String templateId;
         private boolean confirmRestart;
+        @JsonInclude(JsonInclude.Include.NON_NULL) private String guidedAction;
+        @JsonInclude(JsonInclude.Include.NON_NULL) private Integer attempt;
+        @JsonInclude(JsonInclude.Include.NON_NULL) private GuidedAttempt.Step guidedStep;
+        @JsonInclude(JsonInclude.Include.NON_NULL) private String optionId;
+        @JsonInclude(JsonInclude.Include.NON_NULL) private String viewerId;
     }
     public record View(String caseId, String caseStatus, boolean available, boolean recoveryRequired, AssignmentWork work,
-                       List<String> originalRecord, Map<Date,List<String>> legacyAnswerHistory) {}
+                       List<String> originalRecord, Map<Date,List<String>> legacyAnswerHistory, GuidedLearning.View guided) {}
     private static ResponseStatusException conflict() { return new ResponseStatusException(HttpStatus.CONFLICT,"Assignment changed. Reload before editing; your draft has not been discarded."); }
     private static boolean text(String value) { return value!=null && !value.isBlank(); }
     private AssignmentWork work(Punishment p) {
@@ -63,8 +73,13 @@ public class AssignmentLifecycleService {
         // Submitted work is reviewed against its original snapshot, even if its catalog entry was retired.
         if(available && !Set.of("SUBMITTED","COMPLETED").contains(w.getState())) try { resolver.pinned(p.getAssignmentTemplateId(),p); }
         catch(IllegalArgumentException missing) { available=false; w.setUnavailableReason(missing.getMessage()); }
+        GuidedLearning.View guided = null;
+        if (available && w.getTemplate().getGuidedFormatVersion() != null) {
+            if (guidedEnabled) guided = GuidedLearning.view(w);
+            else { available = false; w.setUnavailableReason("Guided learning is unavailable in this environment."); }
+        }
         return new View(id,p.getStatus(),available,p.getAssignmentWork()==null && (p.getMapIndex()!=0 || p.getAnswerHistory()!=null && !p.getAnswerHistory().isEmpty()),w,
-                p.getInfractionDescription()==null?List.of():p.getInfractionDescription(),p.getAnswerHistory()==null?Map.of():p.getAnswerHistory());
+                p.getInfractionDescription()==null?List.of():p.getInfractionDescription(),p.getAnswerHistory()==null?Map.of():p.getAnswerHistory(),guided);
     }
     private void staff(Punishment p) {
         access.requireStaff();
@@ -88,7 +103,7 @@ public class AssignmentLifecycleService {
         if(canonical!=null && !org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive())return canonical.atomic(()->change(id,operation,c));
         if(canonical!=null){var target=canonical.student(access.requireCase(id).getStudentEmail());com.reps.demogcloud.services.tenancy.CanonicalAuthorizationFence.student(mongo,target,canonical.tenant());}
         var p=access.requireCase(id);
-        if("save".equals(operation) || "submit".equals(operation)) access.requireStudent(); else staff(p);
+        if(Set.of("save", "submit", "guided").contains(operation)) access.requireStudent(); else staff(p);
         if(c==null || c.getVersion()<0 || c.getActionId()==null || !c.getActionId().matches("[A-Za-z0-9_-]{16,80}"))
             throw new IllegalArgumentException("A valid assignment action identifier and version are required");
         if(c.getFeedback()!=null && c.getFeedback().length()>2000) throw new IllegalArgumentException("Feedback is too long");
@@ -130,7 +145,17 @@ public class AssignmentLifecycleService {
             if(!Objects.equals(w.getTemplate().getId(),p.getAssignmentTemplateId()) || !resolver.belongs(w.getTemplate(),p))
                 throw new org.springframework.security.access.AccessDeniedException("Access denied");
             if(!"review".equals(operation)) resolver.pinned(p.getAssignmentTemplateId(),p); // Never substitute for an unavailable original.
-            if("save".equals(operation) || "submit".equals(operation)) {
+            if ("guided".equals(operation)) {
+                if (!guidedEnabled || w.getTemplate().getGuidedFormatVersion() == null || !"OPEN".equals(p.getStatus())
+                        || !Integer.toString(w.getTemplate().getLevel()).equals(p.getInfractionLevel())) throw conflict();
+                if (!GuidedLearning.apply(w, c, Instant.now())) return view(id);
+                if (w.getGuidedAttempt().getStep() == GuidedAttempt.Step.PASSED) {
+                    complete(p, w);
+                    event = "COMPLETED";
+                } else w.setState("IN_PROGRESS");
+            } else if (w.getTemplate().getGuidedFormatVersion() != null) {
+                throw conflict();
+            } else if("save".equals(operation) || "submit".equals(operation)) {
                 if(!Set.of("ASSIGNED","IN_PROGRESS","REJECTED").contains(w.getState()) || !"OPEN".equals(p.getStatus())) throw conflict();
                 validate(w.getTemplate(),c.getAnswers(),"submit".equals(operation));
                 w.setAnswers(new LinkedHashMap<>(c.getAnswers()));
