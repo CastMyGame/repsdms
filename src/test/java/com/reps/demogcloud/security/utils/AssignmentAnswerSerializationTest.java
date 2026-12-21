@@ -51,6 +51,20 @@ class AssignmentAnswerSerializationTest {
         assertFalse(result.has("guidedAttempt"));
     }
 
+    @Test void studentSerializationDoesNotExposeTheQuestionBank() {
+        authenticate("ROLE_STUDENT");
+        var template = new AssignmentTemplate();
+        template.setGuidedFormatVersion(2);
+        var objective = new com.reps.demogcloud.models.assignments.GuidedQuestionBank.Objective();
+        objective.setTitle("Unselected objective bank content");
+        template.setLearningObjectives(java.util.List.of(objective));
+        var work = new AssignmentWork();
+        work.setTemplate(template);
+        var result = mapper.valueToTree(work);
+        assertFalse(result.get("template").has("learningObjectives"));
+        assertFalse(result.get("template").has("questions"));
+    }
+
     private void authenticate(String... roles) {
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
                 "synthetic@example.test", null, AuthorityUtils.createAuthorityList(roles)));

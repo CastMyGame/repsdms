@@ -43,10 +43,12 @@ public class AssignmentWork {
         var work = new AssignmentWork();
         work.template = copy(template, AssignmentTemplate.class);
         if (template.getGuidedFormatVersion() != null) GuidedAttempt.validateTemplate(work.template);
-        try {
-            if(new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules().writeValueAsBytes(work.template).length>262144)
-                throw new IllegalArgumentException("Assignment template is too large to attach safely");
-        } catch(com.fasterxml.jackson.core.JsonProcessingException invalid) { throw new IllegalArgumentException("Invalid assignment template"); }
+        validateTemplateSize(work.template);
+        if (GuidedQuestionBank.usesBank(work.template)) {
+            work.guidedAttempt = GuidedAttempt.start(work.template, 1);
+            work.currentQuestionId = work.guidedAttempt.questionAt(work.template, 0).primary().getId();
+            return work;
+        }
         if (work.template.getQuestions() == null || work.template.getQuestions().isEmpty())
             throw new IllegalArgumentException("Assignment template has no supported questions");
         if(work.template.getQuestions().size()>200) throw new IllegalArgumentException("Assignment template has too many questions");
@@ -77,6 +79,14 @@ public class AssignmentWork {
         work.currentQuestionId = work.template.getQuestions().get(0).getId();
         if (work.template.getGuidedFormatVersion() != null) work.guidedAttempt = GuidedAttempt.start(work.template, 1);
         return work;
+    }
+    public static void validateTemplateSize(AssignmentTemplate template) {
+        try {
+            if (new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules().writeValueAsBytes(template).length > 262144)
+                throw new IllegalArgumentException("Assignment template is too large to attach safely");
+        } catch (com.fasterxml.jackson.core.JsonProcessingException invalid) {
+            throw new IllegalArgumentException("Invalid assignment template");
+        }
     }
     public static <T> T copy(T value, Class<T> type) {
         T copied=new com.fasterxml.jackson.databind.ObjectMapper().findAndRegisterModules().convertValue(value,type);

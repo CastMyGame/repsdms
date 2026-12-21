@@ -9,6 +9,9 @@ import com.reps.demogcloud.models.assignments.Assignment;
 import com.reps.demogcloud.models.assignments.AssignmentConverter;
 import com.reps.demogcloud.models.assignments.AssignmentTemplate;
 import com.reps.demogcloud.models.assignments.AssignmentTemplateBinding;
+import com.reps.demogcloud.models.assignments.AssignmentWork;
+import com.reps.demogcloud.models.assignments.GuidedAttempt;
+import com.reps.demogcloud.models.assignments.GuidedQuestionBank;
 import com.reps.demogcloud.models.dto.AssignmentTemplateSummaryDTO;
 import com.reps.demogcloud.models.punishment.Punishment;
 import com.reps.demogcloud.models.student.Student;
@@ -122,6 +125,7 @@ public class AssignmentService {
 
     public AssignmentTemplate createAssignmentTemplate(AssignmentTemplate template) {
         if(canonical!=null)canonical.prepareTemplate(template);
+        validateQuestionBank(template);
         if (template.getId() != null) {
             template.setId(null);
         }
@@ -150,6 +154,9 @@ public class AssignmentService {
     public AssignmentTemplate updateAssignmentTemplate(String id, AssignmentTemplate updated) throws Exception {
         AssignmentTemplate existing = canonical==null?assignmentTemplateRepository.findById(id).orElseThrow(() -> new Exception("AssignmentTemplate with ID " + id + " not found")):canonical.template(id);
         if(canonical!=null)canonical.templateWrite(existing);
+        if (updated.getGuidedFormatVersion() != null && !java.util.Objects.equals(existing.getGuidedFormatVersion(), updated.getGuidedFormatVersion())) {
+            throw new IllegalArgumentException("Create a new template to change its guided format");
+        }
 
         existing.setInfractionName(updated.getInfractionName());
         existing.setLevel(updated.getLevel());
@@ -157,9 +164,21 @@ public class AssignmentService {
         if (updated.getCompletionPolicy() != null) {
             existing.setCompletionPolicy(updated.getCompletionPolicy());
         }
+        if (updated.getLearningObjectives() != null) existing.setLearningObjectives(updated.getLearningObjectives());
+        if (updated.getGuidedQuestionCount() != null) existing.setGuidedQuestionCount(updated.getGuidedQuestionCount());
+        validateQuestionBank(existing);
         existing.setUpdatedAt(Instant.now());
 
         return assignmentTemplateRepository.save(existing);
+    }
+
+    private static void validateQuestionBank(AssignmentTemplate template) {
+        if (GuidedQuestionBank.usesBank(template)) {
+            GuidedAttempt.validateTemplate(template);
+            AssignmentWork.validateTemplateSize(template);
+        } else if (template.getLearningObjectives() != null || template.getGuidedQuestionCount() != null) {
+            throw new IllegalArgumentException("Learning objectives require guided format version 2");
+        }
     }
 
     public void deleteAssignmentTemplate(String id) throws Exception {

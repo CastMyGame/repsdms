@@ -57,7 +57,9 @@ public class AssignmentLifecycleService {
         if(p.getMapIndex()!=0 || p.getAnswerHistory()!=null && !p.getAnswerHistory().isEmpty())
             return AssignmentWork.unavailable("Legacy progress/submissions need staff-confirmed recovery. Existing history is preserved.");
         if(!text(p.getAssignmentTemplateId())) return AssignmentWork.unavailable("No original template binding was saved. Staff must explicitly attach an assignment.");
-        return AssignmentWork.assigned(resolver.pinned(p.getAssignmentTemplateId(),p));
+        var template = resolver.pinned(p.getAssignmentTemplateId(), p);
+        if (GuidedQuestionBank.usesBank(template)) return AssignmentWork.unavailable("The original question selection was not saved. Staff must explicitly attach an assignment.");
+        return AssignmentWork.assigned(template);
     }
     private com.reps.demogcloud.services.tenancy.CanonicalWorkflowAccess canonical;
     @org.springframework.beans.factory.annotation.Autowired(required=false)
