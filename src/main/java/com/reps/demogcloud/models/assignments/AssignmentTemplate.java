@@ -44,6 +44,8 @@ public class AssignmentTemplate {
     // Null preserves legacy inference from the pinned question types.
     private CompletionPolicy completionPolicy;
     private Integer guidedFormatVersion;
+    private Integer guidedQuestionCount;
+    private List<GuidedQuestionBank.Objective> learningObjectives;
     private Integer explanationSeconds;
     private Boolean randomizeGuidedAnswers;
 
@@ -117,10 +119,12 @@ public class AssignmentTemplate {
         private Integer maxLength;
         private Boolean graded;               // optional: not used yet
         private CorrectiveScenario correctiveScenario;
+        private List<String> correctiveScenarioIds;
     }
 
     @Data
     public static class CorrectiveScenario {
+        private String id;
         private String prompt;
         private List<AnswerOption> options;
         private String explanation;

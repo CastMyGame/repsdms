@@ -84,6 +84,23 @@ class AssignmentLifecycleServiceTest {
         assertEquals(5, stored.getAssignmentWork().getGuidedAttempt().getCommitted().size());
         assertEquals(100, service.view("case").guided().score());
     }
+
+    @Test void bankRetryReplaysTheSavedQuestionSetAndStaleRetryCannotReplaceIt() {
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "guidedEnabled", true);
+        stored.setAssignmentWork(AssignmentWork.assigned(GuidedLearningTest.bankTemplate(3)));
+        for (int index = 0; index < 5; index++) {
+            service.change("case", "guided", GuidedLearningTest.command(stored.getAssignmentWork(), "answer", "bad", null));
+            service.change("case", "guided", GuidedLearningTest.command(stored.getAssignmentWork(), "answer", "right", null));
+        }
+        var command = GuidedLearningTest.command(stored.getAssignmentWork(), "retry", null, null);
+        var stale = GuidedLearningTest.command(stored.getAssignmentWork(), "retry", null, null);
+        var saved = service.change("case", "guided", command);
+        assertEquals(2, saved.guided().attempt());
+        assertEquals(saved.guided(), service.change("case", "guided", command).guided());
+        assertThrows(ResponseStatusException.class, () -> service.change("case", "guided", stale));
+        assertEquals(1, stored.getAssignmentWork().getPreviousGuidedAttempts().size());
+        assertEquals(0, stored.getClosedTimes());
+    }
     @Test void simulatedRestartReadsDurableDraftInsteadOfReResolving() {
         service.change("case","save",command(0,"Retained"));
         var restarted=new AssignmentLifecycleService(access,users,resolver,repository,mongo,notifications);

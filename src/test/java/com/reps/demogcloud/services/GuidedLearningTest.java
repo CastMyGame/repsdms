@@ -3,6 +3,7 @@ package com.reps.demogcloud.services;
 import com.reps.demogcloud.models.assignments.AssignmentTemplate;
 import com.reps.demogcloud.models.assignments.AssignmentWork;
 import com.reps.demogcloud.models.assignments.GuidedAttempt.Step;
+import com.reps.demogcloud.models.assignments.GuidedQuestionBank;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -45,6 +46,32 @@ class GuidedLearningTest {
                 new AssignmentTemplate.AnswerOption("bad", "Wrong choice", false),
                 new AssignmentTemplate.AnswerOption("other", "Other choice", false),
                 new AssignmentTemplate.AnswerOption("last", "Last choice", false));
+    }
+
+    static AssignmentTemplate bankTemplate(int variants) {
+        var template = template();
+        template.setGuidedFormatVersion(2);
+        template.setLearningObjectives(template.getQuestions().stream().map(question -> {
+            var objective = new GuidedQuestionBank.Objective();
+            objective.setId("objective-" + question.getId());
+            objective.setTitle("Objective " + question.getId());
+            objective.setCorrectiveScenarios(IntStream.range(0, Math.min(variants, 2)).mapToObj(index -> {
+                var scenario = AssignmentWork.copy(question.getCorrectiveScenario(), AssignmentTemplate.CorrectiveScenario.class);
+                scenario.setId(objective.getId() + "-scenario-" + index);
+                scenario.setExplanation("Explanation for " + scenario.getId());
+                return scenario;
+            }).toList());
+            objective.setPrimaryVariants(IntStream.range(0, variants).mapToObj(index -> {
+                var primary = AssignmentWork.copy(question, AssignmentTemplate.TemplateQuestion.class);
+                primary.setId(question.getId() + "-variant-" + index);
+                primary.setCorrectiveScenario(null);
+                primary.setCorrectiveScenarioIds(objective.getCorrectiveScenarios().stream().map(AssignmentTemplate.CorrectiveScenario::getId).toList());
+                return primary;
+            }).toList());
+            return objective;
+        }).toList());
+        template.setQuestions(null);
+        return template;
     }
 
     static AssignmentLifecycleService.Command command(AssignmentWork work, String action, String option, String viewer) {
@@ -158,5 +185,83 @@ class GuidedLearningTest {
         apply(restored, "retry", null);
         assertEquals(order, restored.getPreviousGuidedAttempts().get(0).getOptionOrders().get("q1"));
         assertEquals(ids, java.util.Set.copyOf(restored.getGuidedAttempt().getOptionOrders().get("q1").getPrimary()));
+    }
+
+    @Test void bankCoversEachObjectiveAndUsesUnseenVariantsBeforeReusingThem() {
+        var work = AssignmentWork.assigned(bankTemplate(3));
+        var prior = new java.util.ArrayList<List<GuidedQuestionBank.Selection>>();
+        for (int attempt = 1; attempt <= 4; attempt++) {
+            var choices = List.copyOf(work.getGuidedAttempt().getQuestionSelections());
+            assertEquals(work.getTemplate().getLearningObjectives().stream().map(GuidedQuestionBank.Objective::getId).toList(),
+                    choices.stream().map(GuidedQuestionBank.Selection::objectiveId).toList());
+            for (int index = 0; index < choices.size(); index++) {
+                var decision = choices.get(index);
+                assertEquals(decision.primaryVariantId(), GuidedLearning.view(work).questionId());
+                assertTrue(work.getGuidedAttempt().questionAt(work.getTemplate(), index).primary().getCorrectiveScenarioIds().contains(decision.correctiveScenarioId()));
+                for (var other : prior) {
+                    if (attempt <= 3) assertNotEquals(other.get(index).primaryVariantId(), decision.primaryVariantId());
+                }
+                if (!prior.isEmpty()) {
+                    assertNotEquals(prior.get(prior.size() - 1).get(index).primaryVariantId(), decision.primaryVariantId());
+                    assertNotEquals(prior.get(prior.size() - 1).get(index).correctiveScenarioId(), decision.correctiveScenarioId());
+                }
+                apply(work, "answer", "bad");
+                apply(work, "answer", "right");
+            }
+            assertEquals(0, GuidedLearning.view(work).score());
+            prior.add(choices);
+            apply(work, "retry", null);
+            assertEquals(prior, work.getPreviousGuidedAttempts().stream().map(a -> List.copyOf(a.getQuestionSelections())).toList());
+        }
+    }
+
+    @Test void bankResumesPinnedQuestionScenarioOrderAndExplanationAfterSourceEdit() {
+        var template = bankTemplate(3);
+        var work = AssignmentWork.assigned(template);
+        var first = GuidedLearning.view(work);
+        template.getLearningObjectives().get(0).getPrimaryVariants().forEach(question -> question.setPrompt("New author edit"));
+        assertEquals(first, GuidedLearning.view(AssignmentWork.copy(work, AssignmentWork.class)));
+        apply(work, "answer", "bad");
+        var corrective = GuidedLearning.view(work);
+        work = AssignmentWork.copy(work, AssignmentWork.class);
+        assertEquals(corrective, GuidedLearning.view(work));
+        apply(work, "answer", "bad");
+        apply(work, "observe", null);
+        assertTrue(GuidedLearning.apply(work, command(work, "observe", null, FIRST_TAB), START.plusSeconds(1)));
+        assertEquals(59_000, GuidedLearning.view(AssignmentWork.copy(work, AssignmentWork.class)).remainingMillis());
+        assertEquals("Explanation for " + work.getGuidedAttempt().getQuestionSelections().get(0).correctiveScenarioId(), GuidedLearning.view(work).explanation());
+    }
+
+    @Test void aSingleVariantReusesTheSameSelectionAndStillPasses() {
+        var work = AssignmentWork.assigned(bankTemplate(1));
+        var original = List.copyOf(work.getGuidedAttempt().getQuestionSelections());
+        for (int index = 0; index < 5; index++) {
+            apply(work, "answer", "bad");
+            apply(work, "answer", "right");
+        }
+        apply(work, "retry", null);
+        assertEquals(original, work.getGuidedAttempt().getQuestionSelections());
+        for (int index = 0; index < 5; index++) apply(work, "answer", "right");
+        assertEquals(100, GuidedLearning.view(work).score());
+    }
+
+    @Test void malformedBanksAreRejectedBeforeCreatingAnAttempt() {
+        var missing = bankTemplate(3);
+        missing.setLearningObjectives(missing.getLearningObjectives().subList(1, 5));
+        assertThrows(IllegalArgumentException.class, () -> AssignmentWork.assigned(missing));
+        var malformed = bankTemplate(3);
+        var objective = malformed.getLearningObjectives().get(0);
+        var primary = objective.getPrimaryVariants().get(0);
+        primary.setCorrectiveScenarioIds(List.of("wrong-objective"));
+        assertThrows(IllegalArgumentException.class, () -> AssignmentWork.assigned(malformed));
+        primary.setCorrectiveScenarioIds(List.of(objective.getCorrectiveScenarios().get(0).getId()));
+        primary.getOptions().get(1).setId(primary.getOptions().get(0).getId());
+        assertThrows(IllegalArgumentException.class, () -> AssignmentWork.assigned(malformed));
+        primary.setOptions(options());
+        primary.getOptions().forEach(value -> value.setCorrect(false));
+        assertThrows(IllegalArgumentException.class, () -> AssignmentWork.assigned(malformed));
+        primary.setOptions(options());
+        objective.getCorrectiveScenarios().get(0).setExplanation(null);
+        assertThrows(IllegalArgumentException.class, () -> AssignmentWork.assigned(malformed));
     }
 }

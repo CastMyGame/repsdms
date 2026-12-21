@@ -67,8 +67,8 @@ public class JacksonConfig {
         filters.addFilter(GUIDED_TEMPLATE, new SimpleBeanPropertyFilter() {
             @Override
             public void serializeAsField(Object bean, JsonGenerator generator, SerializerProvider provider, PropertyWriter property) throws Exception {
-                if ("questions".equals(property.getName()) && studentResponse()
-                        && ((AssignmentTemplate) bean).getGuidedFormatVersion() != null) return;
+                if (studentResponse() && ("learningObjectives".equals(property.getName())
+                        || ("questions".equals(property.getName()) && ((AssignmentTemplate) bean).getGuidedFormatVersion() != null))) return;
                 super.serializeAsField(bean, generator, provider, property);
             }
         });
