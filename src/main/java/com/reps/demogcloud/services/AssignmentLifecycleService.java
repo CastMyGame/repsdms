@@ -301,7 +301,13 @@ public class AssignmentLifecycleService {
                     var correct=options.stream().filter(AssignmentTemplate.AnswerOption::isCorrect).map(AssignmentTemplate.AnswerOption::getId).collect(java.util.stream.Collectors.toSet());
                     boolean passed=q.getSelectionMode()!=AssignmentTemplate.SelectionMode.MULTIPLE ? ids.size()==1 && correct.contains(ids.get(0))
                             : q.getGradingMode()==AssignmentTemplate.GradingMode.ANY_CORRECT ? ids.stream().anyMatch(correct::contains) : !correct.isEmpty() && correct.equals(new HashSet<>(ids));
-                    if(!passed && !retry(q,a)) throw new IllegalArgumentException(questionLabel+"complete the reading question or its required retry");
+                    if(!passed && !retry(q,a)) {
+                        var retry = q.getRetry();
+                        boolean copyText = retry != null && retry.isEnabled() && text(retry.getTextToCopy());
+                        throw new IllegalArgumentException(questionLabel+(copyText
+                                ? "review your answer or complete the Reading retry copy-text exercise, then submit again."
+                                : "review the reading and choose another answer, then submit again."));
+                    }
                 }
             }
         }
