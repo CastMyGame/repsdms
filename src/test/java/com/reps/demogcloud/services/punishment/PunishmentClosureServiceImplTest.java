@@ -85,6 +85,24 @@ class PunishmentClosureServiceImplTest {
                 () -> service.closeByPunishmentId("P1"));
     }
 
+    @Test
+    void genericCloseCannotBypassPinnedAssignmentOrLevelFourReview() {
+        Punishment pinned = basePunishment();
+        pinned.setAssignmentTemplateId("original");
+        var office = basePunishment();
+        office.setInfractionLevel("4");
+        when(punishRepository.findByPunishmentId("pinned")).thenReturn(pinned);
+        when(punishRepository.findByPunishmentId("office")).thenReturn(office);
+
+        for (String id : List.of("pinned", "office")) {
+            var error = assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                    () -> service.closeByPunishmentId(id));
+            assertEquals(409, error.getStatusCode().value());
+        }
+        verify(punishRepository, never()).save(any());
+        verifyNoInteractions(emailService);
+    }
+
     // -------------------------
     // rejectLevelThree
     // -------------------------
