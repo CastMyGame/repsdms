@@ -74,7 +74,18 @@ public class Punishment implements Comparable<Punishment>, org.springframework.d
     private Map<Date,List<String>> answerHistory;
     private List<String> infractionDescription;
 
-    // 🔹 NEW: which assignment template this punishment uses
+    // Only the assignment endpoint may return private reflection content.
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @lombok.ToString.Exclude
+    private com.reps.demogcloud.models.assignments.AssignmentWork reflectionWork;
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String reflectionOfficeId;
+
+    public String getReflectionStatus() {
+        return reflectionWork == null ? null : reflectionWork.getState();
+    }
+
+    // Pinned catalog reference
     private String assignmentTemplateId;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @lombok.ToString.Exclude

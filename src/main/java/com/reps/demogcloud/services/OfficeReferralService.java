@@ -66,6 +66,7 @@ public class OfficeReferralService {
         if(!requiredNotifications.prepare(referral,event)) return referral;
         if("CLOSED".equals(event)) {
             referral.setStatus("CLOSED"); referral.setTimeClosed(LocalDate.now());
+            referral.setClosedBy(userContextService.getCurrentStaffEmail());
             if(comment!=null && !comment.isBlank()) {
                 var description=new ArrayList<>(referral.getReferralDescription()==null?List.<String>of():referral.getReferralDescription());
                 description.add(comment); referral.setReferralDescription(description);
@@ -89,6 +90,16 @@ public class OfficeReferralService {
             punishmentResponse.add(persistCreation(referral));
         }
         return punishmentResponse;
+    }
+
+    public OfficeReferral createEscalation(OfficeReferralRequest request, String punishmentId) {
+        var office = prepareCreation(request);
+        if (office.getOfficeReferralId() == null) {
+            // Preserve idempotency even when notification intents are turned off.
+            office.setOfficeReferralId("level4-" + punishmentId);
+        }
+        var previous = requiredNotifications.existingCreation(office.getOfficeReferralId(), OfficeReferral.class);
+        return previous != null ? previous : (OfficeReferral) requiredNotifications.saveCreated(office);
     }
 
     public OfficeReferral createNewOfficeReferral(OfficeReferralRequest officeReferralRequest) {
@@ -220,6 +231,7 @@ public class OfficeReferralService {
         }
 
         findMe.setStatus("CLOSED");
+        findMe.setClosedBy(userContextService.getCurrentStaffEmail());
         findMe.setTimeClosed(LocalDate.now());
 
         // Ensure referralDescription is initialized before modifying it

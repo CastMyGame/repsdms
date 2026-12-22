@@ -42,6 +42,20 @@ public class AssignmentWork {
     public static AssignmentWork unavailable(String reason) {
         var work = new AssignmentWork(); work.state = "UNAVAILABLE"; work.unavailableReason = reason; return work;
     }
+    public static AssignmentWork reflection(AssignmentTemplate template) {
+        if (template == null || template.getLevel() != 4 || !template.isActive()
+                || !template.isCreatedBySystem() || template.getScope() != AssignmentTemplate.Scope.SYSTEM_DEFAULT
+                || template.getId() == null || template.getId().isBlank()
+                || template.getCompletionPolicy() != AssignmentTemplate.CompletionPolicy.STAFF_REVIEW
+                || template.getGuidedFormatVersion() != null || template.getQuestions() == null
+                || template.getQuestions().stream().anyMatch(q -> q == null
+                    || q.getType() != AssignmentTemplate.QuestionType.EXPLORATORY_OPEN
+                    || q.getPrompt() == null || q.getPrompt().isBlank())
+                || template.getQuestions().stream().noneMatch(q -> q.isRequired()))
+            throw new IllegalArgumentException("An approved written reflection is required");
+        return assigned(template);
+    }
+
     public static AssignmentWork assigned(AssignmentTemplate template) {
         var work = new AssignmentWork();
         work.template = copy(template, AssignmentTemplate.class);

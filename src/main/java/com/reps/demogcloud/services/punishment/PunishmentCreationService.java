@@ -27,6 +27,9 @@ import java.util.Optional;
 @Slf4j
 public class PunishmentCreationService {
 
+    @org.springframework.beans.factory.annotation.Value("${reps.assignments.reflections-enabled:false}")
+    private boolean reflectionsEnabled;
+
     private final PunishmentUtils punishmentUtils;
     private final AssignmentService assignmentService;
     private final UserContextService userContextService;
@@ -105,6 +108,28 @@ public class PunishmentCreationService {
             log.info("Assignment could not be attached; case creation continues with assignment unavailable");
         }
 
+        if (reflectionsEnabled && !formRequest.isAdminReferral() && !InfractionType.isSpecialCase(infraction.getInfractionName())
+                && punishment.getClosedTimes() == 4 && "4".equals(punishment.getInfractionLevel())) {
+            if (managedId == null) {
+                String id = requiredNotifications.creationId("reflection", student.getStudentEmail(),
+                        java.util.Arrays.asList(formRequest.getInfractionName(), formRequest.getInfractionPeriod(),
+                                formRequest.getInfractionDescription(), formRequest.getCurrency(),
+                                formRequest.getGuidanceDescription(), formRequest.getPhoneLogDescription(), formRequest.isGuidanceReferral()));
+                var existing = requiredNotifications.existingCreation(id, Punishment.class);
+                if (existing != null) return new Prepared(formRequest, student, existing, null, now);
+                punishment.setPunishmentId(id);
+            }
+            try {
+                var template = assignmentService.resolveForCase(actor, canonical == null ? student.getSchool() : canonical.tenant(),
+                        infraction.getInfractionName(), 4);
+                var work = com.reps.demogcloud.models.assignments.AssignmentWork.reflection(template);
+                punishment.setReflectionWork(work);
+                punishment.setAssignmentTemplateId(template.getId());
+            } catch (IllegalArgumentException unavailable) {
+                punishment.setReflectionWork(com.reps.demogcloud.models.assignments.AssignmentWork.unavailable(
+                        "No approved Level 4 reflection was available. No assignment was issued. Contact school staff."));
+            }
+        }
         if(canonical!=null)canonical.bindNew(punishment);
         return new Prepared(formRequest,student,punishment,infraction,now);
     }

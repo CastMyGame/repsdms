@@ -86,6 +86,8 @@ public class PunishmentClosureServiceImpl implements PunishmentClosureService {
         Punishment checked = (canonical==null?punishRepository.findByPunishmentId(punishmentId):owned(punishmentId,"CLOSED"));
         if(checked==null) throw new ResourceNotFoundException("Case not found");
         requiredNotifications.requireActionAccess(checked,"CLOSED");
+        if (checked.getReflectionWork() != null) throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.CONFLICT, "Review the reflection and office referral separately");
         if("CLOSED".equals(checked.getStatus())) {
             var response=new PunishmentResponse(); response.setPunishment(checked); return response;
         }
@@ -149,7 +151,10 @@ public class PunishmentClosureServiceImpl implements PunishmentClosureService {
     @Override
     public Punishment archiveRecord(String punishmentId, String userId, String explanation) throws MessagingException {
         if(canonical!=null && !org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive())return canonical.atomic(()->{try{return archiveRecord(punishmentId, userId, explanation);}catch(MessagingException failure){throw new IllegalStateException("Canonical action failed",failure);}});
-        if (canonical!=null || requiredNotifications.isEnabled()) return managedChange((canonical==null?punishRepository.findByPunishmentId(punishmentId):owned(punishmentId,"ARCHIVED")), "ARCHIVED", null, explanation);
+        var target = canonical == null ? punishRepository.findByPunishmentId(punishmentId) : owned(punishmentId,"ARCHIVED");
+        if (target != null && target.getReflectionWork() != null && !"COMPLETED".equals(target.getReflectionWork().getState()))
+            throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"Reflection outstanding");
+        if (canonical!=null || requiredNotifications.isEnabled()) return managedChange(target, "ARCHIVED", null, explanation);
         Punishment punishment = (canonical==null?punishRepository.findByPunishmentId(punishmentId):owned(punishmentId,"CLOSED"));
         if (punishment == null) throw new ResourceNotFoundException("Punishment not found");
 
