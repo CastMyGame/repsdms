@@ -29,6 +29,12 @@ public class AssignmentController {
 
     //-----------------------GET Controllers----------------------------
 
+    @GetMapping("/templates/capabilities")
+    public java.util.Map<String, Boolean> templateCapabilities() {
+        access.requireStaff();
+        return java.util.Map.of("customAuthoringEnabled", assignmentService.isCustomAuthoringEnabled());
+    }
+
     @GetMapping("/")
     public ResponseEntity<List<Assignment>> getAllQuestions() throws Exception {
         access.requireStaff();
@@ -140,6 +146,7 @@ public class AssignmentController {
 
     @PostMapping("/templates")
     public ResponseEntity<AssignmentTemplate> createTemplate(@RequestBody AssignmentTemplate template) {
+        assignmentService.requireCustomAuthoring();
         access.prepareTemplateCreation(template);
         AssignmentTemplate created = assignmentService.createAssignmentTemplate(template);
         return ResponseEntity.ok(created);
@@ -162,6 +169,7 @@ public class AssignmentController {
             @PathVariable String id,
             @RequestBody AssignmentTemplate template
     ) throws Exception {
+        assignmentService.requireCustomAuthoring();
         access.requireTemplateWrite(id);
         AssignmentTemplate updated = assignmentService.updateAssignmentTemplate(id, template);
         return ResponseEntity.ok(updated);
@@ -178,6 +186,7 @@ public class AssignmentController {
 
     @DeleteMapping("/templates/{id}")
     public ResponseEntity<Void> deleteTemplate(@PathVariable String id) throws Exception {
+        assignmentService.requireCustomAuthoring();
         access.requireTemplateWrite(id);
         assignmentService.deleteAssignmentTemplate(id);
         return ResponseEntity.noContent().build();

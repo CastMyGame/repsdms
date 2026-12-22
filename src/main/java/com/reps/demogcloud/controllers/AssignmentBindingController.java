@@ -34,6 +34,7 @@ public class AssignmentBindingController {
     public ResponseEntity<AssignmentTemplateBinding> setTeacherDefault(
             @RequestBody SetTeacherDefaultBindingRequest request
     ) throws Exception {
+        assignmentService.requireCustomAuthoring();
         access.requireBindingTemplate(request.getTeacherEmail(), request.getSchoolId(), request.getAssignmentTemplateId());
         return ResponseEntity.ok(
                 assignmentService.setTeacherDefaultTemplate(
@@ -54,6 +55,7 @@ public class AssignmentBindingController {
     public ResponseEntity<Void> clearTeacherDefault(
             @RequestBody ClearTeacherDefaultBindingRequest request
     ) {
+        assignmentService.requireCustomAuthoring();
         access.requireOwnBinding(request.getTeacherEmail());
         assignmentService.clearTeacherDefaultTemplate(
                 request.getTeacherEmail(),

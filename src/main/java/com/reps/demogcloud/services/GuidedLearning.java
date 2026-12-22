@@ -43,7 +43,7 @@ public final class GuidedLearning {
                 selected, correct, explanation ? scenario.getExplanation() : null,
                 explanation ? options.stream().filter(AssignmentTemplate.AnswerOption::isCorrect).findFirst().orElseThrow().getLabel() : null,
                 explanation ? requiredMillis(work.getTemplate()) - attempt.getViewedMillis() : 0,
-                finished ? score(attempt, questionCount) : null, PASS_PERCENT);
+                finished ? score(attempt, questionCount) : null, passingPercent(work.getTemplate()));
     }
 
     private static List<Option> displayOptions(GuidedAttempt attempt, AssignmentTemplate.TemplateQuestion question,
@@ -64,12 +64,12 @@ public final class GuidedLearning {
 
         switch (command.getGuidedAction() == null ? "" : command.getGuidedAction()) {
             case "answer" -> {
-                if (commitAnswer(attempt, question, command.getOptionId())) advance(attempt, questionCount);
+                if (commitAnswer(attempt, question, command.getOptionId())) advance(attempt, questionCount, passingPercent(work.getTemplate()));
             }
             case "advance" -> {
                 if (attempt.getStep() != Step.ADVANCE && (attempt.getStep() != Step.EXPLANATION
                         || attempt.getViewedMillis() < requiredMillis(work.getTemplate()))) throw conflict();
-                advance(attempt, questionCount);
+                advance(attempt, questionCount, passingPercent(work.getTemplate()));
             }
             case "observe", "pause" -> {
                 if (attempt.getStep() != Step.EXPLANATION) throw conflict();
@@ -104,9 +104,9 @@ public final class GuidedLearning {
         return false;
     }
 
-    private static void advance(GuidedAttempt attempt, int total) {
+    private static void advance(GuidedAttempt attempt, int total, int passingPercent) {
         if (attempt.getIndex() + 1 == total) {
-            attempt.setStep(score(attempt, total) >= PASS_PERCENT ? Step.PASSED : Step.FAILED);
+            attempt.setStep(score(attempt, total) >= passingPercent ? Step.PASSED : Step.FAILED);
         } else {
             attempt.setIndex(attempt.getIndex() + 1);
             attempt.setStep(Step.PRIMARY);
@@ -144,6 +144,10 @@ public final class GuidedLearning {
 
     private static int score(GuidedAttempt attempt, int total) {
         return (int) (100 * attempt.getCommitted().stream().filter(GuidedAttempt.CommittedQuestion::isPrimaryCorrect).count() / total);
+    }
+
+    private static int passingPercent(AssignmentTemplate template) {
+        return template.getPassingPercent() == null ? PASS_PERCENT : template.getPassingPercent();
     }
 
     private static long requiredMillis(AssignmentTemplate template) {

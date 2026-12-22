@@ -42,6 +42,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
  * Only persistence, DTO aggregation and OAuth collaborators are mocked; no Boot/cloud startup. */
 @SpringJUnitWebConfig(WorkflowSecurityTest.App.class)
 @TestPropertySource(properties = {"auth.sso.google.enabled=false", "auth.sso.only=false",
+        "reps.assignments.custom-authoring-enabled=true",
         "reps.email.routing.phase1-enabled=false", "reps.email.gmail.connection-enabled=false",
         "reps.email.notifications.enabled=false", "reps.email.notifications.dispatch-enabled=false"})
 class WorkflowSecurityTest {

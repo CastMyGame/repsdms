@@ -11,7 +11,6 @@ import com.reps.demogcloud.models.assignments.AssignmentTemplate;
 import com.reps.demogcloud.models.assignments.AssignmentTemplateBinding;
 import com.reps.demogcloud.models.assignments.AssignmentWork;
 import com.reps.demogcloud.models.assignments.GuidedAttempt;
-import com.reps.demogcloud.models.assignments.GuidedQuestionBank;
 import com.reps.demogcloud.models.dto.AssignmentTemplateSummaryDTO;
 import com.reps.demogcloud.models.punishment.Punishment;
 import com.reps.demogcloud.models.student.Student;
@@ -27,6 +26,20 @@ import java.util.List;
 @Slf4j
 @RequiredArgsConstructor
 public class AssignmentService {
+
+    @org.springframework.beans.factory.annotation.Value("${reps.assignments.guided-enabled:false}")
+    private boolean guidedEnabled;
+
+    @org.springframework.beans.factory.annotation.Value("${reps.assignments.custom-authoring-enabled:false}")
+    private boolean customAuthoringEnabled;
+
+    public boolean isCustomAuthoringEnabled() { return customAuthoringEnabled; }
+
+    public void requireCustomAuthoring() {
+        if (!customAuthoringEnabled) {
+            throw new org.springframework.security.access.AccessDeniedException("Custom assignment authoring is unavailable in this environment");
+        }
+    }
 
     private final AssignmentRepository assignmentRepository;
     private final AssignmentTemplateRepository assignmentTemplateRepository;
@@ -160,24 +173,41 @@ public class AssignmentService {
 
         existing.setInfractionName(updated.getInfractionName());
         existing.setLevel(updated.getLevel());
+        if (StringUtils.hasText(updated.getName())) existing.setName(updated.getName());
         existing.setQuestions(updated.getQuestions());
         if (updated.getCompletionPolicy() != null) {
             existing.setCompletionPolicy(updated.getCompletionPolicy());
         }
         if (updated.getLearningObjectives() != null) existing.setLearningObjectives(updated.getLearningObjectives());
         if (updated.getGuidedQuestionCount() != null) existing.setGuidedQuestionCount(updated.getGuidedQuestionCount());
+        if (updated.getPassingPercent() != null) existing.setPassingPercent(updated.getPassingPercent());
+        if (updated.getExplanationSeconds() != null) existing.setExplanationSeconds(updated.getExplanationSeconds());
+        if (updated.getRandomizeGuidedAnswers() != null) existing.setRandomizeGuidedAnswers(updated.getRandomizeGuidedAnswers());
         validateQuestionBank(existing);
         existing.setUpdatedAt(Instant.now());
 
         return assignmentTemplateRepository.save(existing);
     }
 
-    private static void validateQuestionBank(AssignmentTemplate template) {
-        if (GuidedQuestionBank.usesBank(template)) {
+    private void validateQuestionBank(AssignmentTemplate template) {
+        if (template.getCompletionPolicy() != null && (!StringUtils.hasText(template.getName())
+                || !StringUtils.hasText(template.getInfractionName()) || template.getLevel() < 1 || template.getLevel() > 3
+                || com.reps.demogcloud.models.enums.InfractionType.isSpecialCase(template.getInfractionName()))) {
+            throw new IllegalArgumentException("Enter an assignment name and choose an ordinary discipline infraction at Level 1–3");
+        }
+        if (template.getGuidedFormatVersion() != null) {
+            if (!guidedEnabled) throw new IllegalArgumentException("Guided assignment authoring is unavailable in this environment");
             GuidedAttempt.validateTemplate(template);
             AssignmentWork.validateTemplateSize(template);
         } else if (template.getLearningObjectives() != null || template.getGuidedQuestionCount() != null) {
             throw new IllegalArgumentException("Learning objectives require guided format version 2");
+        } else if (template.getCompletionPolicy() != null) {
+            var work = AssignmentWork.assigned(template);
+            if (template.getCompletionPolicy() == AssignmentTemplate.CompletionPolicy.AUTOMATIC &&
+                    (work.getTemplate().getQuestions().stream().anyMatch(q -> q.getType() != AssignmentTemplate.QuestionType.READING_MC)
+                     || work.getTemplate().getQuestions().stream().noneMatch(AssignmentTemplate.TemplateQuestion::isRequired))) {
+                throw new IllegalArgumentException("Automatic copy-text assignments need at least one required reading question and no exploratory questions");
+            }
         }
     }
 

@@ -76,6 +76,14 @@ Version 1 guided templates retain their existing flat questions, corrective scen
 
 `reps.assignments.guided-enabled` defaults to `false`. The loopback acceptance fixture enables it explicitly. Leave it disabled outside approved test environments until the curriculum and release requirements are met. Roll back by disabling the setting and retaining the pinned templates and case history.
 
+### Teacher authoring and restorative resolution
+
+Teacher authoring reuses the scoped template and default-binding endpoints. Ordinary teachers can read REPS defaults, create a private authored copy, and edit their own templates. Removing a teacher override restores the normal school and system lookup order. New guided assignments default to five objectives, four options, 80% to pass, and a 60-second explanation. Authored guided definitions support a passing percentage from 1 to 100 and an explanation from 1 to 600 seconds. These settings are part of the pinned template. Legacy automatic copy-text uses its existing per-question validation. Explicit review uses the existing submission, acceptance, and rejection workflow.
+
+`PUT /assignments/v1/cases/{id}/resolve` accepts the existing version and action ID, `confirmResolution: true`, and a nonblank reason in `feedback`. The endpoint requires a verified teacher who authored the case, the existing case permissions, and a pinned eligible open automated Level 1–3 assignment. It atomically records `STAFF_RESOLVED`, the resolving teacher, timestamp and reason, closes the referral and increments its progression count once. Student responses omit the private staff resolution note. Scores and committed answers remain untouched. A concurrent pass or staff resolution uses the same case revision, so one closure wins. Completed manual resolutions remain readable to authorized staff, even if the catalog entry is later retired.
+
+The original referral description is the first description entry. A teacher submission may personalize deliberately inserted placeholders before sending the request. The request text is otherwise stored verbatim and preserved by both completion paths. The authorized history views render the entries as text and display their line breaks.
+
 ## Verification and operational limits
 
 Automated verification uses mocked persistence/providers, real Spring Security chains and real Spring Mongo document conversion. It is not a real MongoDB/browser end-to-end test. Before pilot use, verify two-tab conflicts, real disposable Mongo compare-and-set behavior, refresh/sign-out recovery, mobile rendering and one complete synthetic teacher–student–staff loop without live email. No database or provider was contacted during this work.
@@ -90,3 +98,6 @@ db.assignment_templates.find(
 ```
 
 Check corresponding binding IDs, school-name/ID aliases and question-schema compatibility without modifying records. Do not infer that any unknown-owned template should be made globally visible. Legacy authoring/migration screens that write the global `assignments` collection remain intentionally blocked; use authorized structured-template authoring/recovery instead.
+# Teacher authoring release control
+
+`reps.assignments.custom-authoring-enabled` defaults to `false` independently of guided learning. With the flag disabled, authoring and override writes are rejected and new referrals select the REPS system default. Existing pinned work remains attached to its original assignment. Staff can still recover a case with an authorized REPS default. Enable custom authoring only in approved test environments.

@@ -28,6 +28,9 @@ public class AssignmentLifecycleService {
     @Value("${reps.assignments.guided-enabled:false}")
     private boolean guidedEnabled;
 
+    @Value("${reps.assignments.custom-authoring-enabled:false}")
+    private boolean customAuthoringEnabled;
+
     @Data public static class Command {
         private long version;
         private String actionId;
@@ -42,9 +45,11 @@ public class AssignmentLifecycleService {
         @JsonInclude(JsonInclude.Include.NON_NULL) private GuidedAttempt.Step guidedStep;
         @JsonInclude(JsonInclude.Include.NON_NULL) private String optionId;
         @JsonInclude(JsonInclude.Include.NON_NULL) private String viewerId;
+        @JsonInclude(JsonInclude.Include.NON_NULL) private Boolean confirmResolution;
     }
     public record View(String caseId, String caseStatus, boolean available, boolean recoveryRequired, AssignmentWork work,
-                       List<String> originalRecord, Map<Date,List<String>> legacyAnswerHistory, GuidedLearning.View guided) {}
+                       List<String> originalRecord, Map<Date,List<String>> legacyAnswerHistory, GuidedLearning.View guided,
+                       boolean canResolveRestoratively) {}
     private static ResponseStatusException conflict() { return new ResponseStatusException(HttpStatus.CONFLICT,"Assignment changed. Reload before editing; your draft has not been discarded."); }
     private static boolean text(String value) { return value!=null && !value.isBlank(); }
     private AssignmentWork work(Punishment p) {
@@ -73,20 +78,35 @@ public class AssignmentLifecycleService {
         if(available && (!Objects.equals(w.getTemplate().getId(),p.getAssignmentTemplateId()) || !resolver.belongs(w.getTemplate(),p)))
             throw new org.springframework.security.access.AccessDeniedException("Access denied");
         // Submitted work is reviewed against its original snapshot, even if its catalog entry was retired.
-        if(available && !Set.of("SUBMITTED","COMPLETED").contains(w.getState())) try { resolver.pinned(p.getAssignmentTemplateId(),p); }
+        if(available && !Set.of("SUBMITTED","COMPLETED","STAFF_RESOLVED").contains(w.getState())) try { resolver.pinned(p.getAssignmentTemplateId(),p); }
         catch(IllegalArgumentException missing) { available=false; w.setUnavailableReason(missing.getMessage()); }
         GuidedLearning.View guided = null;
-        if (available && w.getTemplate().getGuidedFormatVersion() != null) {
+        if (available && w.getTemplate().getGuidedFormatVersion() != null && w.getRestorativeResolution() == null) {
             if (guidedEnabled) guided = GuidedLearning.view(w);
             else { available = false; w.setUnavailableReason("Guided learning is unavailable in this environment."); }
         }
         return new View(id,p.getStatus(),available,p.getAssignmentWork()==null && (p.getMapIndex()!=0 || p.getAnswerHistory()!=null && !p.getAnswerHistory().isEmpty()),w,
-                p.getInfractionDescription()==null?List.of():p.getInfractionDescription(),p.getAnswerHistory()==null?Map.of():p.getAnswerHistory(),guided);
+                p.getInfractionDescription()==null?List.of():p.getInfractionDescription(),p.getAnswerHistory()==null?Map.of():p.getAnswerHistory(),guided,
+                available && eligibleForResolution(p, w) && recordedTeacher(p));
     }
     private void staff(Punishment p) {
         access.requireStaff();
         // Same persisted participant/admin policy as case communications, independent of email gates.
         notifications.requireActionAccess(p,"CLOSED");
+    }
+
+    private boolean recordedTeacher(Punishment p) {
+        return access.hasCurrentRole("TEACHER") && text(p.getTeacherEmail())
+                && p.getTeacherEmail().equalsIgnoreCase(users.getCurrentStaffEmail());
+    }
+
+    private boolean eligibleForResolution(Punishment p, AssignmentWork work) {
+        var template = work.getTemplate();
+        return p.getAssignmentWork() != null && !p.isArchived() && "OPEN".equals(p.getStatus())
+                && Set.of("ASSIGNED", "IN_PROGRESS", "REJECTED").contains(work.getState())
+                && template.getLevel() >= 1 && template.getLevel() <= 3
+                && Integer.toString(template.getLevel()).equals(p.getInfractionLevel())
+                && (template.getGuidedFormatVersion() == null ? completesAutomatically(p, work) : guidedEnabled);
     }
     private static String digest(String operation,Command c) {
         try {
@@ -106,6 +126,7 @@ public class AssignmentLifecycleService {
         if(canonical!=null){var target=canonical.student(access.requireCase(id).getStudentEmail());com.reps.demogcloud.services.tenancy.CanonicalAuthorizationFence.student(mongo,target,canonical.tenant());}
         var p=access.requireCase(id);
         if(Set.of("save", "submit", "guided").contains(operation)) access.requireStudent(); else staff(p);
+        if ("resolve".equals(operation) && !recordedTeacher(p)) throw new org.springframework.security.access.AccessDeniedException("Only the recorded teacher can resolve this assignment");
         if(c==null || c.getVersion()<0 || c.getActionId()==null || !c.getActionId().matches("[A-Za-z0-9_-]{16,80}"))
             throw new IllegalArgumentException("A valid assignment action identifier and version are required");
         if(c.getFeedback()!=null && c.getFeedback().length()>2000) throw new IllegalArgumentException("Feedback is too long");
@@ -127,6 +148,8 @@ public class AssignmentLifecycleService {
             if((p.getMapIndex()!=0 || p.getAnswerHistory()!=null && !p.getAnswerHistory().isEmpty() || "PENDING".equals(p.getStatus())) && !text(c.getFeedback()))
                 throw new IllegalArgumentException("Explain why this legacy work needs recovery");
             var template=access.requireTemplate(c.getTemplateId());
+            if (!customAuthoringEnabled && !AssignmentResolver.isRepsDefault(template))
+                throw new org.springframework.security.access.AccessDeniedException("Custom assignment attachment is unavailable in this environment");
             if(!template.isActive() || !resolver.belongs(template,p)
                     || !template.getInfractionName().trim().equalsIgnoreCase(p.getInfractionName().trim())
                     || !String.valueOf(template.getLevel()).equals(p.getInfractionLevel()))
@@ -147,7 +170,16 @@ public class AssignmentLifecycleService {
             if(!Objects.equals(w.getTemplate().getId(),p.getAssignmentTemplateId()) || !resolver.belongs(w.getTemplate(),p))
                 throw new org.springframework.security.access.AccessDeniedException("Access denied");
             if(!"review".equals(operation)) resolver.pinned(p.getAssignmentTemplateId(),p); // Never substitute for an unavailable original.
-            if ("guided".equals(operation)) {
+            if ("resolve".equals(operation)) {
+                if (!eligibleForResolution(p, w)) throw conflict();
+                if (!Boolean.TRUE.equals(c.getConfirmResolution()) || !text(c.getFeedback())) {
+                    throw new IllegalArgumentException("Confirm the restorative conversation and enter a resolution reason");
+                }
+                w.setRestorativeResolution(new AssignmentWork.RestorativeResolution(users.getCurrentStaffEmail(), Instant.now(), c.getFeedback().trim()));
+                complete(p, w);
+                w.setState("STAFF_RESOLVED");
+                event = "CLOSED";
+            } else if ("guided".equals(operation)) {
                 if (!guidedEnabled || w.getTemplate().getGuidedFormatVersion() == null || !"OPEN".equals(p.getStatus())
                         || !Integer.toString(w.getTemplate().getLevel()).equals(p.getInfractionLevel())) throw conflict();
                 if (!GuidedLearning.apply(w, c, Instant.now())) return view(id);
@@ -269,7 +301,13 @@ public class AssignmentLifecycleService {
                     var correct=options.stream().filter(AssignmentTemplate.AnswerOption::isCorrect).map(AssignmentTemplate.AnswerOption::getId).collect(java.util.stream.Collectors.toSet());
                     boolean passed=q.getSelectionMode()!=AssignmentTemplate.SelectionMode.MULTIPLE ? ids.size()==1 && correct.contains(ids.get(0))
                             : q.getGradingMode()==AssignmentTemplate.GradingMode.ANY_CORRECT ? ids.stream().anyMatch(correct::contains) : !correct.isEmpty() && correct.equals(new HashSet<>(ids));
-                    if(!passed && !retry(q,a)) throw new IllegalArgumentException(questionLabel+"complete the reading question or its required retry");
+                    if(!passed && !retry(q,a)) {
+                        var retry = q.getRetry();
+                        boolean copyText = retry != null && retry.isEnabled() && text(retry.getTextToCopy());
+                        throw new IllegalArgumentException(questionLabel+(copyText
+                                ? "review your answer or complete the Reading retry copy-text exercise, then submit again."
+                                : "review the reading and choose another answer, then submit again."));
+                    }
                 }
             }
         }

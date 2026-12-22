@@ -89,7 +89,10 @@ public class PunishmentClosureServiceImpl implements PunishmentClosureService {
         if("CLOSED".equals(checked.getStatus())) {
             var response=new PunishmentResponse(); response.setPunishment(checked); return response;
         }
-        if(checked.getAssignmentWork()!=null) throw new org.springframework.web.server.ResponseStatusException(
+        if ("4".equals(checked.getInfractionLevel())) throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.CONFLICT,"Level 4 referrals require office review");
+        if (checked.getAssignmentWork() != null || org.springframework.util.StringUtils.hasText(checked.getAssignmentTemplateId()))
+            throw new org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.CONFLICT,"Review this assignment through its case page");
         if (canonical!=null || requiredNotifications.isEnabled()) return requiredNotifications.response(managedChange(
                 (canonical==null?punishRepository.findByPunishmentId(punishmentId):owned(punishmentId,"CLOSED")), "CLOSED", null, null));
