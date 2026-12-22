@@ -21,6 +21,7 @@ class AssignmentResolverTest {
     AssignmentTemplate teacher, schoolDefault, system;
     AssignmentTemplateBinding own, schoolBinding;
     @BeforeEach void setup() {
+        org.springframework.test.util.ReflectionTestUtils.setField(resolver, "customAuthoringEnabled", true);
         var school=new School();school.setSchoolName("School");school.setSchoolIdNumber("school-id");
         when(schools.findBySchoolNameIgnoreCase("School")).thenReturn(Optional.of(school));
         when(schools.findById("school-id")).thenReturn(Optional.of(school));
@@ -48,6 +49,12 @@ class AssignmentResolverTest {
     }
     AssignmentTemplate resolve(){return resolver.resolve(" TEACHER@example.test ","School"," horseplay ",1);}
     @Test void teacherBindingWinsOverSchoolAndSystem(){assertEquals("teacher",resolve().getId());}
+    @Test void defaultsOnlyIgnoresStoredOverridesForNewWorkAndPreservesPinnedTemplates(){
+        org.springframework.test.util.ReflectionTestUtils.setField(resolver, "customAuthoringEnabled", false);
+        assertEquals("system", resolve().getId());
+        assertEquals("teacher", resolver.pinned("teacher", "School").getId());
+        verify(bindings, never()).findAll();
+    }
     @Test void schoolBindingWinsWithoutTeacherBinding(){own.setActive(false);assertEquals("school",resolve().getId());}
     @Test void scopedSchoolDefaultRemainsAnImplicitSchoolBinding(){when(bindings.findAll()).thenReturn(List.of());assertEquals("school",resolve().getId());}
     @Test void systemDefaultIsLast(){when(bindings.findAll()).thenReturn(List.of());when(templates.findAll()).thenReturn(List.of(system));assertEquals("system",resolve().getId());}

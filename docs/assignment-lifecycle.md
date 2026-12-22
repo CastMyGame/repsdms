@@ -98,3 +98,6 @@ db.assignment_templates.find(
 ```
 
 Check corresponding binding IDs, school-name/ID aliases and question-schema compatibility without modifying records. Do not infer that any unknown-owned template should be made globally visible. Legacy authoring/migration screens that write the global `assignments` collection remain intentionally blocked; use authorized structured-template authoring/recovery instead.
+# Teacher authoring release control
+
+`reps.assignments.custom-authoring-enabled` defaults to `false` independently of guided learning. With the flag disabled, authoring and override writes are rejected and new referrals select the REPS system default. Existing pinned work remains attached to its original assignment. Staff can still recover a case with an authorized REPS default. Enable custom authoring only in approved test environments.

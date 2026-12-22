@@ -312,6 +312,16 @@ class AssignmentLifecycleServiceTest {
         stored.setAssignmentWork(AssignmentWork.unavailable("Missing"));var c=command(0,"unused");c.setTemplateId("original");
         assertThrows(IllegalArgumentException.class,()->service.change("case","bind",c));verifyNoInteractions(mongo);
     }
+    @Test void defaultsOnlyRejectsCustomAttachmentBeforeWriting() {
+        stored.setAssignmentWork(AssignmentWork.unavailable("Missing"));
+        template.setCreatedBySystem(false);
+        var bind = command(0, "unused");
+        bind.setTemplateId("original");
+        bind.setConfirmRestart(true);
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,
+                () -> service.change("case", "bind", bind));
+        verifyNoInteractions(mongo);
+    }
     @Test void legacyMissingOriginalCanBeExplicitlyRecoveredWithoutChangingTheCatalog() {
         stored.setAssignmentWork(null);stored.setAssignmentTemplateId("removed");
         when(resolver.pinned("removed",stored)).thenThrow(new IllegalArgumentException("Original removed"));

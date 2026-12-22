@@ -28,6 +28,9 @@ public class AssignmentLifecycleService {
     @Value("${reps.assignments.guided-enabled:false}")
     private boolean guidedEnabled;
 
+    @Value("${reps.assignments.custom-authoring-enabled:false}")
+    private boolean customAuthoringEnabled;
+
     @Data public static class Command {
         private long version;
         private String actionId;
@@ -145,6 +148,8 @@ public class AssignmentLifecycleService {
             if((p.getMapIndex()!=0 || p.getAnswerHistory()!=null && !p.getAnswerHistory().isEmpty() || "PENDING".equals(p.getStatus())) && !text(c.getFeedback()))
                 throw new IllegalArgumentException("Explain why this legacy work needs recovery");
             var template=access.requireTemplate(c.getTemplateId());
+            if (!customAuthoringEnabled && !AssignmentResolver.isRepsDefault(template))
+                throw new org.springframework.security.access.AccessDeniedException("Custom assignment attachment is unavailable in this environment");
             if(!template.isActive() || !resolver.belongs(template,p)
                     || !template.getInfractionName().trim().equalsIgnoreCase(p.getInfractionName().trim())
                     || !String.valueOf(template.getLevel()).equals(p.getInfractionLevel()))

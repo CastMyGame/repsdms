@@ -30,6 +30,17 @@ public class AssignmentService {
     @org.springframework.beans.factory.annotation.Value("${reps.assignments.guided-enabled:false}")
     private boolean guidedEnabled;
 
+    @org.springframework.beans.factory.annotation.Value("${reps.assignments.custom-authoring-enabled:false}")
+    private boolean customAuthoringEnabled;
+
+    public boolean isCustomAuthoringEnabled() { return customAuthoringEnabled; }
+
+    public void requireCustomAuthoring() {
+        if (!customAuthoringEnabled) {
+            throw new org.springframework.security.access.AccessDeniedException("Custom assignment authoring is unavailable in this environment");
+        }
+    }
+
     private final AssignmentRepository assignmentRepository;
     private final AssignmentTemplateRepository assignmentTemplateRepository;
     private final AssignmentTemplateBindingRepository bindingRepository;

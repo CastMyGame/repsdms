@@ -16,6 +16,9 @@ public class AssignmentResolver {
     private final EmployeeRepository employees;
     private final com.reps.demogcloud.security.models.UserRepository users;
 
+    @org.springframework.beans.factory.annotation.Value("${reps.assignments.custom-authoring-enabled:false}")
+    private boolean customAuthoringEnabled;
+
     private com.reps.demogcloud.services.tenancy.CanonicalWorkflowAccess canonical;
     @org.springframework.beans.factory.annotation.Autowired(required=false)
     public void setCanonicalWorkflowAccess(com.reps.demogcloud.services.tenancy.CanonicalWorkflowAccess value){canonical=value;}
@@ -59,10 +62,32 @@ public class AssignmentResolver {
             throw new IllegalArgumentException("Assignment selection requires teacher, school, infraction and level");
         Object target=null;
         if(canonical==null)target=selectionSchool(teacher,school);
+        else canonical.employee(teacher);
         final Object targetSchool=target;
+        if (customAuthoringEnabled) {
+            var override = resolveOverride(teacher, school, infraction, level, targetSchool);
+            if (override != null) return override;
+        }
+        // Read-side compatibility: Java defaults cover absent legacy active/scope fields.
+        var candidates=(canonical==null?templates.findAll():canonicalTemplates()).stream().filter(t -> t.isActive() && t.getLevel()==level
+                && key(t.getInfractionName()).equals(key(infraction)) && (canonical!=null?belongs(t,school):belongs(t,targetSchool))).toList();
+        if (customAuthoringEnabled) {
+            var schoolDefaults=candidates.stream().filter(t -> t.getScope()==AssignmentTemplate.Scope.SCHOOL_DEFAULT).toList();
+            if(!schoolDefaults.isEmpty()) return unique(schoolDefaults);
+        }
+        var defaults=candidates.stream().filter(AssignmentResolver::isRepsDefault).toList();
+        if(!defaults.isEmpty()) return unique(defaults);
+        throw new IllegalArgumentException("No applicable assignment template; staff must review template status, ownership and bindings");
+    }
+
+    static boolean isRepsDefault(AssignmentTemplate template) {
+        return template.getScope() == AssignmentTemplate.Scope.SYSTEM_DEFAULT && template.isCreatedBySystem()
+                && key(template.getSchoolId()).isEmpty() && key(template.getCreatedByUserId()).isEmpty();
+    }
+
+    private AssignmentTemplate resolveOverride(String teacher, String school, String infraction, int level, Object targetSchool) {
         Predicate<AssignmentTemplateBinding> match=b -> b.isActive() && key(b.getInfractionName()).equals(key(infraction)) && b.getLevel()==level;
         if(canonical!=null){
-            canonical.employee(teacher);
             var legacy=org.springframework.data.mongodb.core.query.Query.query(org.springframework.data.mongodb.core.query.Criteria.where("tenantSchoolId").exists(false).and("teacherEmail").regex(com.reps.demogcloud.services.tenancy.CanonicalWorkflowAccess.exact(teacher)).and("active").ne(false));
             if(mongo.find(legacy,AssignmentTemplateBinding.class).stream().anyMatch(match))throw new IllegalArgumentException("Legacy assignment binding needs reviewed ownership before selection");
         }
@@ -83,17 +108,7 @@ public class AssignmentResolver {
                 throw new IllegalArgumentException("Assignment binding is not shared with this teacher");
             return t;
         }
-        // Read-side compatibility: Java defaults cover absent legacy active/scope fields;
-        // an exact Mongo active=true/scope query cannot match those absent fields.
-        var candidates=(canonical==null?templates.findAll():canonicalTemplates()).stream().filter(t -> t.isActive() && t.getLevel()==level
-                && key(t.getInfractionName()).equals(key(infraction)) && (canonical!=null?belongs(t,school):belongs(t,targetSchool))).toList();
-        var schoolDefaults=candidates.stream().filter(t -> t.getScope()==AssignmentTemplate.Scope.SCHOOL_DEFAULT).toList();
-        if(!schoolDefaults.isEmpty()) return unique(schoolDefaults);
-        var defaults=candidates.stream().filter(t -> t.getScope()==AssignmentTemplate.Scope.SYSTEM_DEFAULT
-                && t.isCreatedBySystem() && key(t.getSchoolId()).isEmpty() && key(t.getCreatedByUserId()).isEmpty()).toList();
-        if(!defaults.isEmpty()) return unique(defaults);
-        // Do not guess ownership for malformed structured templates or migrate legacy records here.
-        throw new IllegalArgumentException("No applicable assignment template; staff must review template status, ownership and bindings");
+        return null;
     }
     private boolean bindingSchool(AssignmentTemplateBinding binding,Object school){
         try{return LegacySchoolIdentity.matches(schools,school,LegacyTemplateIdentity.reference(schools,binding.getTenantSchoolId(),binding.getSchoolId()));}
