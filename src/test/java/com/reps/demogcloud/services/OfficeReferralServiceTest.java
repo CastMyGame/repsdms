@@ -54,6 +54,52 @@ class OfficeReferralServiceTest {
     @Mock
     private WorkflowAccessService access;
 
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"ASSIGNED", "IN_PROGRESS", "SUBMITTED", "REJECTED", "UNAVAILABLE", "COMPLETED"})
+    void requiredReflectionNeedsAnAuditedApprovalEvenWithFlagsOff(String state) {
+        var office = new OfficeReferral();
+        office.setOfficeReferralId("office");
+        office.setStatus("OPEN");
+        var p = new com.reps.demogcloud.models.punishment.Punishment();
+        p.setPunishmentId("case");
+        p.setReflectionOfficeId("office");
+        p.setInfractionLevel("4");
+        var work = new com.reps.demogcloud.models.assignments.AssignmentWork();
+        work.setState(state);
+        work.setTemplate(new com.reps.demogcloud.models.assignments.AssignmentTemplate());
+        p.setReflectionWork(work);
+        when(officeReferralRepository.findByOfficeReferralId("office")).thenReturn(office);
+        when(mongoTemplate.find(any(org.springframework.data.mongodb.core.query.Query.class),
+                eq(com.reps.demogcloud.models.punishment.Punishment.class))).thenReturn(List.of(p));
+        when(access.canReadCase(p)).thenReturn(true);
+        var request = new OfficeReferralCloseRequest();
+        request.setId("office");
+        request.setComment("Remediation");
+        for (boolean enabled : List.of(false, true)) {
+            org.springframework.test.util.ReflectionTestUtils.setField(officeReferralService, "reflectionsEnabled", enabled);
+            when(requiredNotifications.isEnabled()).thenReturn(enabled);
+            var error = assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                    () -> officeReferralService.closeByReferralId(request));
+            assertEquals(409, error.getStatusCode().value());
+            assertEquals("OPEN", office.getStatus());
+        }
+        verify(officeReferralRepository, never()).save(any());
+    }
+
+    @Test void missingCompanionRecordBlocksClosureDuringCreation() {
+        var office = new OfficeReferral();
+        office.setOfficeReferralId("office");
+        office.setStatus("OPEN");
+        office.setRequiredReflectionCaseId("case");
+        when(officeReferralRepository.findByOfficeReferralId("office")).thenReturn(office);
+        var request = new OfficeReferralCloseRequest();
+        request.setId("office");
+        request.setComment("Attempt");
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                () -> officeReferralService.closeByReferralId(request));
+        verify(officeReferralRepository, never()).save(any());
+    }
+
     @Test void officeReviewChecksAdministratorBeforeLookup() {
         org.mockito.Mockito.doThrow(new org.springframework.security.access.AccessDeniedException("denied"))
                 .when(access).requireAdmin();

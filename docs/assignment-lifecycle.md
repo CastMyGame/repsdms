@@ -16,7 +16,7 @@ One resolver serves issuance: active authorized teacher binding, school binding 
 
 Legacy structured templates with absent active/scope fields use existing Java defaults on read. Missing question IDs are generated **in the case snapshot only**. Unknown ownership is never assumed to be system ownership. The global legacy `assignments` collection is not automatically migrated or substituted for `assignment_templates`.
 
-New ordinary disciplinary cases store `assignmentTemplateId` plus an immutable template snapshot in `assignmentWork`. A repeat saved as CFR has no separate assignment, and the original OPEN or PENDING case keeps its work. Historical CFR snapshots stay stored but cannot be opened or changed through the assignment endpoints. Special concern/shout-out/incomplete-work paths and office escalation do not gain template assignments. An invalid level is not replaced with the maximum level. Resolution/configuration failure preserves the disciplinary case with `assignmentWork.state=UNAVAILABLE`; the frontend warns that attachment needs staff attention.
+New ordinary disciplinary cases store `assignmentTemplateId` plus an immutable template snapshot in `assignmentWork`. A repeat saved as CFR has no separate assignment, and the original OPEN or PENDING case keeps its work. Historical CFR snapshots stay stored but cannot be opened or changed through the assignment endpoints. Special concern/shout-out/incomplete-work paths and direct office referrals do not gain template assignments. Automatic Level 4 escalations follow the reflection rule below. An invalid level is not replaced with the maximum level. Resolution/configuration failure preserves the disciplinary case with `assignmentWork.state=UNAVAILABLE`; the frontend warns that attachment needs staff attention.
 
 Catalog edits cannot change the questions already issued. If a draft's original template is removed/deactivated or no longer authorized for its school, student editing/submission stops with an unavailable message; authorized staff may explicitly recover it. Already submitted work remains reviewable against its original snapshot, including after catalog retirement. No alternative template is selected automatically. Every new submission/recovered draft retains its own template snapshot.
 
@@ -101,3 +101,17 @@ Check corresponding binding IDs, school-name/ID aliases and question-schema comp
 # Teacher authoring release control
 
 `reps.assignments.custom-authoring-enabled` defaults to `false` independently of guided learning. With the flag disabled, authoring and override writes are rejected and new referrals select the REPS system default. Existing pinned work remains attached to its original assignment. Staff can still recover a case with an authorized REPS default. Enable custom authoring only in approved test environments.
+
+## Level 4 approval before office closure
+
+This rule supersedes independent closure. A required reflection and its automatically escalated office referral form one case. Escalation already records discipline progression. Neither review nor office closure repeats that progression.
+
+New required escalations persist requiredReflectionCaseId on the office record at issuance, even when template resolution fails. Older cases with a reflectionOfficeId link also require approval. Direct office referrals and pre-feature cases without either link retain their previous workflow. Turning off review cannot waive an existing requirement.
+
+1. The administrator may inspect the incident and interventions immediately. Assigned, in-progress, submitted and revision-requested work blocks closure. A revision requires resubmission.
+2. The originating teacher or one authorized same-school administrator approves the submitted version. The terminal COMPLETED state needs an ACCEPTED latest submission with reviewer and timestamp. Approval leaves the office record open.
+3. An administrator records remediation and closes via POST /officeReferral/v1/closeId. Both closure implementations verify eligibility before saving. An early close receives HTTP 409. Refresh after approval before retrying. A competing request can succeed only after committed approval. Version checks protect each write. Incident, feedback, reviewer and office resolution attribution remain distinct.
+
+If configuration blocks closure, check the school, student, teacher, case link and approved Level 4 template. Restore review access if disabled. Use authorized assignment recovery where available. Escalate inconsistent links to support. Never remove a requirement to force closure.
+
+GET /assignments/v1/cases/reflections lists active cases with submissions first. Approved cases await office closure. Add ?history=true for authorized closed history. historicalException identifies closure without verified approval. Include both string and ObjectId office IDs in audits. Preserve these records and student work for owner review without retroactive approval or reopening.
