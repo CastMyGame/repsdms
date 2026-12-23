@@ -104,6 +104,19 @@ class AssignmentLifecycleSecurityTest extends WorkflowSecurityTest {
         asStudent();for(var path:List.of("descriptions","updates","emails","schoolName","infractionName","infractionLevel"))
             mvc.perform(put("/punish/v1/"+path).with(user(CHILD).roles("ADMIN"))).andExpect(status().isForbidden());
     }
+    @Test void officeReviewRequiresAnAdministratorInTheSameSchool() throws Exception {
+        var route = "/officeReferral/v1/office/review";
+        asStudent();
+        mvc.perform(get(route).with(user(CHILD).roles("ADMIN"))).andExpect(status().isForbidden());
+        account.setUsername(ACTOR);
+        role("TEACHER");
+        mvc.perform(get(route).with(user(ACTOR).roles("TEACHER"))).andExpect(status().isForbidden());
+        role("ADMIN");
+        mvc.perform(get(route).with(user(ACTOR).roles("ADMIN"))).andExpect(status().isOk());
+        offices.findByOfficeReferralId("office").setSchool("Other");
+        mvc.perform(get(route).with(user(ACTOR).roles("ADMIN"))).andExpect(status().isForbidden());
+    }
+
     @Test void officeCaseReadsAreLimitedToAuthorizedStudentsAndSchools() throws Exception {
         asStudent();mvc.perform(get("/officeReferral/v1/id/office").with(user(CHILD).roles("STUDENT"))).andExpect(status().isAccepted());
         offices.findByOfficeReferralId("office").setSchool("Other");

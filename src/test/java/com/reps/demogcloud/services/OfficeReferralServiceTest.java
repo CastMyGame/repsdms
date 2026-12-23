@@ -52,6 +52,33 @@ class OfficeReferralServiceTest {
     private StudentRepository studentRepository;
 
     @Mock
+    private WorkflowAccessService access;
+
+    @Test void officeReviewChecksAdministratorBeforeLookup() {
+        org.mockito.Mockito.doThrow(new org.springframework.security.access.AccessDeniedException("denied"))
+                .when(access).requireAdmin();
+        assertThrows(org.springframework.security.access.AccessDeniedException.class, () -> officeReferralService.review("r1"));
+        verifyNoInteractions(officeReferralRepository);
+    }
+
+    @Test void officeReviewDoesNotTreatLegacyEntriesAsVerifiedRemediation() {
+        var office = new OfficeReferral();
+        office.setOfficeReferralId("r1");
+        office.setSchool("Test school");
+        office.setStudentEmail("student@example.test");
+        office.setInfractionLevel("4");
+        office.setReferralDescription(List.of("Incident", "Historical entry"));
+        when(officeReferralRepository.findByOfficeReferralId("r1")).thenReturn(office);
+        when(access.canReadOffice(office)).thenReturn(true);
+        var result = officeReferralService.review("r1");
+        assertEquals("Incident", result.incident());
+        assertEquals(List.of("Historical entry"), result.additionalEntries());
+        org.junit.jupiter.api.Assertions.assertNull(result.remediation());
+        org.junit.jupiter.api.Assertions.assertNull(result.level());
+        assertEquals(List.of(), result.reviews());
+    }
+
+    @Mock
     private SchoolRepository schoolRepository;
 
     @Mock
@@ -322,7 +349,7 @@ class OfficeReferralServiceTest {
     }
 
     @Test
-    void closeByReferralId_shouldCloseAndAppendComment() {
+    void closeByReferralId_keepsRemediationSeparate() {
         OfficeReferral referral = new OfficeReferral();
         referral.setOfficeReferralId("r1");
         referral.setReferralDescription(new ArrayList<>(List.of("existing")));
@@ -340,11 +367,12 @@ class OfficeReferralServiceTest {
         assertSame(referral, response.getOfficeReferral());
         assertEquals("CLOSED", referral.getStatus());
         assertNotNull(referral.getTimeClosed());
-        assertEquals(List.of("existing", "admin note"), referral.getReferralDescription());
+        assertEquals(List.of("existing"), referral.getReferralDescription());
+        assertEquals("admin note", referral.getRemediation());
     }
 
     @Test
-    void closeByReferralId_shouldInitializeDescriptionWhenNull() {
+    void closeByReferralId_preservesMissingIncident() {
         OfficeReferral referral = new OfficeReferral();
         referral.setOfficeReferralId("r1");
         referral.setReferralDescription(null);
@@ -359,8 +387,7 @@ class OfficeReferralServiceTest {
         OfficeReferralResponse response = officeReferralService.closeByReferralId(request);
 
         assertNotNull(response);
-        assertNotNull(referral.getReferralDescription());
-        assertEquals(0, referral.getReferralDescription().size());
+        org.junit.jupiter.api.Assertions.assertNull(referral.getReferralDescription());
     }
 
     @Test

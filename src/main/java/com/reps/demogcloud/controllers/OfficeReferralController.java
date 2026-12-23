@@ -37,6 +37,11 @@ public class OfficeReferralController {
                 .accepted()
                 .body(message.stream().filter(access::canReadOffice).toList());
     }
+    @GetMapping("/{id}/review")
+    public OfficeReferralService.OfficeReview review(@PathVariable String id) {
+        return officeReferralService.review(id);
+    }
+
     @GetMapping("/id/{id}")
     public ResponseEntity<OfficeReferral> getByReferralId(@PathVariable String id) throws ResourceNotFoundException {
         var message = officeReferralService.findByReferralId(id);
