@@ -8,6 +8,9 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/assignments/v1/cases")
 public class AssignmentLifecycleController {
     private final AssignmentLifecycleService lifecycle;
+    @GetMapping("/reflections")
+    public java.util.List<AssignmentLifecycleService.ReflectionTask> reflections() { return lifecycle.reflections(); }
+
     @GetMapping("/{id}") public AssignmentLifecycleService.View get(@PathVariable String id) { return lifecycle.view(id); }
     @PutMapping("/{id}/{operation}") public AssignmentLifecycleService.View change(@PathVariable String id,@PathVariable String operation,
             @RequestBody AssignmentLifecycleService.Command command) { return lifecycle.change(id,operation,command); }

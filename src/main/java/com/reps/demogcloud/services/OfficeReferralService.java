@@ -1,6 +1,9 @@
 package com.reps.demogcloud.services;
 
 import com.reps.demogcloud.data.OfficeReferralRepository;
+import com.reps.demogcloud.models.punishment.Punishment;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.security.access.AccessDeniedException;
 import com.reps.demogcloud.data.SchoolRepository;
 import com.reps.demogcloud.data.StudentRepository;
 import com.reps.demogcloud.exceptions.ResourceNotFoundException;
@@ -39,6 +42,7 @@ import static org.springframework.data.mongodb.core.aggregation.Aggregation.*;
 @RequiredArgsConstructor
 public class OfficeReferralService {
 
+    private final WorkflowAccessService access;
     private final StudentRepository studentRepository;
     private final SchoolRepository schoolRepository;
     private final OfficeReferralRepository officeReferralRepository;
@@ -66,10 +70,8 @@ public class OfficeReferralService {
         if(!requiredNotifications.prepare(referral,event)) return referral;
         if("CLOSED".equals(event)) {
             referral.setStatus("CLOSED"); referral.setTimeClosed(LocalDate.now());
-            if(comment!=null && !comment.isBlank()) {
-                var description=new ArrayList<>(referral.getReferralDescription()==null?List.<String>of():referral.getReferralDescription());
-                description.add(comment); referral.setReferralDescription(description);
-            }
+            referral.setClosedBy(userContextService.getCurrentStaffEmail());
+            if (comment != null && !comment.isBlank()) referral.setRemediation(comment);
         } else if("SUBMITTED".equals(event)) { referral.setStatus("PENDING"); referral.setTimeClosed(LocalDate.now()); }
         else if("REJECTED".equals(event)) {
             var description=referral.getReferralDescription();
@@ -89,6 +91,16 @@ public class OfficeReferralService {
             punishmentResponse.add(persistCreation(referral));
         }
         return punishmentResponse;
+    }
+
+    public OfficeReferral createEscalation(OfficeReferralRequest request, String punishmentId) {
+        var office = prepareCreation(request);
+        if (office.getOfficeReferralId() == null) {
+            // Preserve idempotency even when notification intents are turned off.
+            office.setOfficeReferralId("level4-" + punishmentId);
+        }
+        var previous = requiredNotifications.existingCreation(office.getOfficeReferralId(), OfficeReferral.class);
+        return previous != null ? previous : (OfficeReferral) requiredNotifications.saveCreated(office);
     }
 
     public OfficeReferral createNewOfficeReferral(OfficeReferralRequest officeReferralRequest) {
@@ -187,13 +199,82 @@ public class OfficeReferralService {
         return canonical==null?officeReferralRepository.findByStudentEmailIgnoreCase(findMe.getStudentEmail()):scoped(Criteria.where("studentEmail").regex(com.reps.demogcloud.services.tenancy.CanonicalWorkflowAccess.exact(findMe.getStudentEmail())));
     }
 
+    public record Intervention(LocalDate date, String level, String incident, String assignmentState,
+                               String resolution) {}
+    public record ReviewEvent(String reviewer, java.time.Instant reviewedAt, String outcome, String feedback) {}
+    public record OfficeReview(String student, String studentEmail, String teacherEmail, LocalDate date,
+                               String officeCode, String infraction, String level, String incident,
+                               List<String> additionalEntries, List<Intervention> history,
+                               String reflectionStatus, List<ReviewEvent> reviews, String status,
+                               String closedBy, LocalDate closedOn, String remediation, String closedExplanation) {}
+
+    private static String first(List<String> descriptions) {
+        return descriptions == null || descriptions.isEmpty() ? null : descriptions.get(0);
+    }
+
+    private Query studentCases(OfficeReferral office) {
+        var query = canonical == null ? Query.query(Criteria.where("school").is(office.getSchool())) : canonical.query();
+        query.addCriteria(Criteria.where("studentEmail").is(office.getStudentEmail()).and("archived").ne(true));
+        query.fields().exclude("answerHistory").exclude("assignmentWork.answers").exclude("assignmentWork.submissions")
+                .exclude("reflectionWork.answers").exclude("reflectionWork.submissions.answers")
+                .exclude("reflectionWork.submissions.template");
+        return query;
+    }
+
+    public OfficeReview review(String id) {
+        access.requireAdmin();
+        var office = findByReferralId(id);
+        if (!access.canReadOffice(office)) throw new AccessDeniedException("Access denied");
+        var student = canonical == null ? studentRepository.findByStudentEmailIgnoreCase(office.getStudentEmail())
+                : canonical.student(office.getStudentEmail());
+        var name = student == null ? null : java.util.stream.Stream.of(student.getFirstName(), student.getLastName())
+                .filter(org.springframework.util.StringUtils::hasText).collect(Collectors.joining(" "));
+        var descriptions = office.getReferralDescription();
+        var extras = descriptions != null && descriptions.size() > 1
+                ? descriptions.subList(1, descriptions.size()) : List.<String>of();
+        var links = mongoTemplate.find(studentCases(office).addCriteria(Criteria.where("reflectionOfficeId").is(id)),
+                Punishment.class);
+        // Never infer an escalation from a matching date, description, or office code.
+        var linked = links.size() == 1 && access.canReadCase(links.get(0)) ? links.get(0) : null;
+        var history = new ArrayList<Intervention>();
+        var reviews = new ArrayList<ReviewEvent>();
+        if (linked != null) {
+            if (linked.getTimeCreated() != null && linked.getInfractionName() != null) {
+                var prior = studentCases(office).addCriteria(Criteria.where("infractionName").is(linked.getInfractionName())
+                        .and("infractionLevel").in("1", "2", "3").and("status").is("CLOSED")
+                        .and("timeClosed").lte(linked.getTimeCreated()));
+                prior.with(org.springframework.data.domain.Sort.by("timeClosed").descending());
+                for (var item : mongoTemplate.find(prior, Punishment.class)) {
+                    if (!access.canReadCase(item)) continue;
+                    var work = item.getAssignmentWork();
+                    var resolution = work == null ? null : work.getRestorativeResolution();
+                    history.add(new Intervention(item.getTimeClosed(), item.getInfractionLevel(),
+                            first(item.getInfractionDescription()), work == null ? null : work.getState(),
+                            resolution == null ? item.getClosedExplanation() : resolution.reason()));
+                }
+            }
+            var work = linked.getReflectionWork();
+            if (work != null && work.getSubmissions() != null)
+                for (var submission : work.getSubmissions())
+                    if (submission.getReviewedAt() != null)
+                        reviews.add(new ReviewEvent(submission.getReviewer(), submission.getReviewedAt(),
+                                submission.getOutcome(), submission.getFeedback()));
+        }
+        return new OfficeReview(name, office.getStudentEmail(), office.getTeacherEmail(), office.getTimeCreated(),
+                office.getReferralCode() == null ? null : office.getReferralCode().getCodeName(),
+                linked == null ? office.getInfractionName() : linked.getInfractionName(),
+                linked == null ? null : linked.getInfractionLevel(), first(descriptions), extras, history,
+                linked == null ? null : linked.getReflectionStatus(), reviews, office.getStatus(),
+                office.getClosedBy(), office.getTimeClosed(), office.getRemediation(), office.getClosedExplanation());
+    }
+
     public OfficeReferral findByReferralId(String referralId) throws ResourceNotFoundException {
         OfficeReferral fetchData = canonical==null?officeReferralRepository.findByOfficeReferralId(referralId):canonical.record(referralId,OfficeReferral.class,com.reps.demogcloud.services.tenancy.CanonicalCoreWorkflows.Kind.OFFICE);
         if (fetchData == null || fetchData.isArchived()) {
             throw new ResourceNotFoundException("No referrals with that ID exist");
         }
 
-        log.debug(String.valueOf(fetchData));
+
         return fetchData;
     }
 
@@ -220,20 +301,11 @@ public class OfficeReferralService {
         }
 
         findMe.setStatus("CLOSED");
+        findMe.setClosedBy(userContextService.getCurrentStaffEmail());
         findMe.setTimeClosed(LocalDate.now());
 
-        // Ensure referralDescription is initialized before modifying it
-        if (findMe.getReferralDescription() == null) {
-            log.debug("Referral Description is Null for referral {}", findMe.getOfficeReferralId());
-            findMe.setReferralDescription(new ArrayList<>());
-        }
-
-        // Add comment if one is there
-        if (request.getComment() != null && !request.getComment().isEmpty()) {
-            List<String> description = new ArrayList<>(findMe.getReferralDescription());
-            description.add(request.getComment());
-            findMe.setReferralDescription(description);
-        }
+        if (request.getComment() != null && !request.getComment().isBlank())
+            findMe.setRemediation(request.getComment());
 
         officeReferralRepository.save(findMe);
         OfficeReferralResponse referralResponse = new OfficeReferralResponse();

@@ -40,7 +40,9 @@ class AssignmentLifecycleServiceTest {
             assertEquals("case",query.getQueryObject().get("_id"));
             if(!Objects.equals(query.getQueryObject().get("revision"),stored.getRevision())) return null;
             var fields=(org.bson.Document)update.getUpdateObject().get("$set");
-            stored.setAssignmentWork(AssignmentWork.copy((AssignmentWork)fields.get("assignmentWork"),AssignmentWork.class));
+            if (fields.containsKey("reflectionWork"))
+                stored.setReflectionWork(AssignmentWork.copy((AssignmentWork) fields.get("reflectionWork"), AssignmentWork.class));
+            else stored.setAssignmentWork(AssignmentWork.copy((AssignmentWork)fields.get("assignmentWork"),AssignmentWork.class));
             stored.setAssignmentTemplateId(fields.getString("assignmentTemplateId"));stored.setStatus(fields.getString("status"));
             stored.setRevision(((Number)fields.get("revision")).longValue());stored.setClosedTimes((Integer)fields.get("closedTimes"));
             return snapshot();
@@ -57,6 +59,53 @@ class AssignmentLifecycleServiceTest {
         var c=new AssignmentLifecycleService.Command();c.setVersion(version);c.setActionId(UUID.randomUUID().toString());c.setCurrentQuestionId("q1");
         var a=new AssignmentWork.Answer();a.setText(answer);c.setAnswers(new LinkedHashMap<>(Map.of("q1",a)));return c;
     }
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"TEACHER", "ADMIN"})
+    void reflectionReviewPreservesDisciplineLedgerAndReviewer(String role) {
+        org.springframework.test.util.ReflectionTestUtils.setField(service, "reflectionsEnabled", true);
+        template.setLevel(4);
+        template.setCompletionPolicy(AssignmentTemplate.CompletionPolicy.STAFF_REVIEW);
+        stored.setAssignmentWork(null);
+        stored.setReflectionWork(AssignmentWork.reflection(template));
+        stored.setReflectionOfficeId("office");
+        stored.setStatus("CLOSED");
+        stored.setClosedTimes(5);
+        stored.setInfractionLevel("4");
+        when(notifications.isEnabled()).thenReturn(true);
+        when(users.isCurrentUserStudent()).thenReturn(true);
+        when(users.getCurrentUserEmail()).thenReturn(stored.getStudentEmail());
+        service.change("case", "save", command(0, "Private draft"));
+        when(users.isCurrentUserStudent()).thenReturn(false);
+        when(access.hasCurrentRole("TEACHER")).thenReturn(true);
+        assertTrue(service.view("case").work().getAnswers().isEmpty());
+        when(users.getCurrentStaffEmail()).thenReturn("colleague@example.test");
+        assertThrows(org.springframework.security.access.AccessDeniedException.class, () -> service.view("case"));
+        when(users.isCurrentUserStudent()).thenReturn(true);
+        assertEquals("SUBMITTED", service.change("case", "submit", command(1, "Final answer")).work().getState());
+        assertEquals("CLOSED", stored.getStatus());
+        when(users.isCurrentUserStudent()).thenReturn(false);
+        String actor = role.equals("TEACHER") ? stored.getTeacherEmail() : "admin@example.test";
+        when(users.getCurrentStaffEmail()).thenReturn(actor);
+        when(users.getCurrentUserEmail()).thenReturn(actor);
+        when(access.hasCurrentRole("ADMIN")).thenReturn(role.equals("ADMIN"));
+        assertThrows(ResponseStatusException.class, () -> service.change("case", "resolve", command(2, "skip")));
+        var approve = command(2, "");
+        approve.setDecision("ACCEPT");
+        approve.setFeedback("Reviewed together");
+        service.change("case", "review", approve);
+        var result = service.change("case", "review", approve);
+        assertEquals("COMPLETED", result.work().getState());
+        assertEquals(1, result.work().getSubmissions().size());
+        var entry = result.work().getSubmissions().get(0);
+        assertEquals(actor, entry.getReviewer());
+        assertNotNull(entry.getReviewedAt());
+        assertEquals("Reviewed together", entry.getFeedback());
+        assertEquals("ACCEPTED", entry.getOutcome());
+        assertEquals(5, stored.getClosedTimes());
+        assertEquals("office", stored.getReflectionOfficeId());
+        verify(notifications, never()).captureContent(any());
+    }
+
     @Test void answersAndResumeLocationAreSavedInOneCompareAndSet() {
         service.change("case","save",command(0,"A saved answer"));
         assertEquals("A saved answer",stored.getAssignmentWork().getAnswers().get("q1").getText());

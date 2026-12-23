@@ -64,14 +64,14 @@ public class AssignmentResolver {
         if(canonical==null)target=selectionSchool(teacher,school);
         else canonical.employee(teacher);
         final Object targetSchool=target;
-        if (customAuthoringEnabled) {
+        if (customAuthoringEnabled && level != 4) {
             var override = resolveOverride(teacher, school, infraction, level, targetSchool);
             if (override != null) return override;
         }
         // Read-side compatibility: Java defaults cover absent legacy active/scope fields.
         var candidates=(canonical==null?templates.findAll():canonicalTemplates()).stream().filter(t -> t.isActive() && t.getLevel()==level
                 && key(t.getInfractionName()).equals(key(infraction)) && (canonical!=null?belongs(t,school):belongs(t,targetSchool))).toList();
-        if (customAuthoringEnabled) {
+        if (customAuthoringEnabled && level != 4) {
             var schoolDefaults=candidates.stream().filter(t -> t.getScope()==AssignmentTemplate.Scope.SCHOOL_DEFAULT).toList();
             if(!schoolDefaults.isEmpty()) return unique(schoolDefaults);
         }

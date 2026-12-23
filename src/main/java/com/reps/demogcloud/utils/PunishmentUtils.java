@@ -50,7 +50,7 @@ public class PunishmentUtils {
     private final com.reps.demogcloud.services.email.RequiredNotificationService requiredNotifications;
 
     private Punishment saveCreatedPunishment(Punishment punishment) {
-        if (canonical==null && !requiredNotifications.isEnabled()) return punishRepository.save(punishment);
+        if (canonical==null && !requiredNotifications.isEnabled() && punishment.getReflectionWork() == null) return punishRepository.save(punishment);
         School school = canonical==null?schoolRepository.findBySchoolNameIgnoreCase(punishment.getSchool()).orElseThrow():canonical.school();
         if (!"CFR".equals(punishment.getStatus()) && punishment.getClosedTimes() == school.getMaxPunishLevel())
             punishment.setStatus("REFERRAL");
@@ -217,7 +217,10 @@ public class PunishmentUtils {
         referral.setCurrency(0);
         referral.setClassPeriod(formRequest.getInfractionPeriod());
 
-        officeReferralService.createNewOfficeReferral(referral);
+        var office = punishment.getReflectionWork() == null
+                ? officeReferralService.createNewOfficeReferral(referral)
+                : officeReferralService.createEscalation(referral, punishment.getPunishmentId());
+        if (punishment.getReflectionWork() != null) punishment.setReflectionOfficeId(office.getOfficeReferralId());
 
         punishment.setStatus("CLOSED");
         punishment.setTimeClosed(LocalDate.now());

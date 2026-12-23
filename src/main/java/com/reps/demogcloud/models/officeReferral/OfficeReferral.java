@@ -53,6 +53,11 @@ public class OfficeReferral implements Comparable<OfficeReferral>, org.springfra
     private String closedExplanation;
     private LocalDate timeCreated;
     private LocalDate timeClosed;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private String closedBy;
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @lombok.ToString.Exclude
+    private String remediation;
     private String classPeriod;
     private boolean archived = false;
     private boolean stateFiled = false;
