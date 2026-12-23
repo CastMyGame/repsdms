@@ -68,6 +68,10 @@ class AssignmentLifecycleServiceTest {
         stored.setAssignmentWork(null);
         stored.setReflectionWork(AssignmentWork.reflection(template));
         stored.setReflectionOfficeId("office");
+        var office = new com.reps.demogcloud.models.officeReferral.OfficeReferral();
+        office.setStatus("OPEN");
+        when(mongo.findOne(any(Query.class), eq(com.reps.demogcloud.models.officeReferral.OfficeReferral.class))).thenReturn(office);
+        when(access.canReadOffice(office)).thenReturn(true);
         stored.setStatus("CLOSED");
         stored.setClosedTimes(5);
         stored.setInfractionLevel("4");

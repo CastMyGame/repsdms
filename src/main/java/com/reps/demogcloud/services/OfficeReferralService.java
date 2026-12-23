@@ -42,6 +42,9 @@ import static org.springframework.data.mongodb.core.aggregation.Aggregation.*;
 @RequiredArgsConstructor
 public class OfficeReferralService {
 
+    @org.springframework.beans.factory.annotation.Value("${reps.assignments.reflections-enabled:false}")
+    private boolean reflectionsEnabled;
+
     private final WorkflowAccessService access;
     private final StudentRepository studentRepository;
     private final SchoolRepository schoolRepository;
@@ -66,6 +69,7 @@ public class OfficeReferralService {
             requiredNotifications.requireActionAccess(referral,event); return referral;
         }
         if("SUBMITTED".equals(event) && "CLOSED".equals(referral.getStatus())) throw new IllegalStateException("Closed cases cannot be submitted again");
+        if ("CLOSED".equals(event)) requireClosureEligible(referral, comment);
         if(canonical!=null)canonical.action(referral,event);
         if(!requiredNotifications.prepare(referral,event)) return referral;
         if("CLOSED".equals(event)) {
@@ -95,6 +99,7 @@ public class OfficeReferralService {
 
     public OfficeReferral createEscalation(OfficeReferralRequest request, String punishmentId) {
         var office = prepareCreation(request);
+        office.setRequiredReflectionCaseId(punishmentId);
         if (office.getOfficeReferralId() == null) {
             // Preserve idempotency even when notification intents are turned off.
             office.setOfficeReferralId("level4-" + punishmentId);
@@ -205,7 +210,8 @@ public class OfficeReferralService {
     public record OfficeReview(String student, String studentEmail, String teacherEmail, LocalDate date,
                                String officeCode, String infraction, String level, String incident,
                                List<String> additionalEntries, List<Intervention> history,
-                               String reflectionStatus, List<ReviewEvent> reviews, String status,
+                               String reflectionStatus, String reflectionCaseId, String closureBlock,
+                               List<ReviewEvent> reviews, String status,
                                String closedBy, LocalDate closedOn, String remediation, String closedExplanation) {}
 
     private static String first(List<String> descriptions) {
@@ -221,6 +227,46 @@ public class OfficeReferralService {
         return query;
     }
 
+    private record Requirement(Punishment linked, String block) {}
+    private static final String CONFIGURATION =
+            "Required reflection unavailable. Ask school support to verify the case link and approved Level 4 template.";
+
+    private Requirement requirement(OfficeReferral office) {
+        // Pre-marker escalations already carry the reverse link. Include archived links so
+        // missing or inaccessible work cannot turn a required case into a direct referral.
+        var query = canonical == null ? new Query() : canonical.query();
+        query.addCriteria(Criteria.where("reflectionOfficeId").is(office.getOfficeReferralId())).limit(2);
+        query.fields().exclude("reflectionWork.answers").exclude("reflectionWork.submissions.answers")
+                .exclude("reflectionWork.submissions.template").exclude("answerHistory");
+        var links = mongoTemplate.find(query, Punishment.class);
+        var expected = office.getRequiredReflectionCaseId();
+        if (links.isEmpty() && expected == null) return new Requirement(null, null);
+        if (links.size() != 1) return new Requirement(null, CONFIGURATION);
+        var p = links.get(0);
+        if ((expected != null && !expected.equals(p.getPunishmentId()))
+                || !"4".equals(p.getInfractionLevel())
+                || !java.util.Objects.equals(p.getTenantSchoolId(), office.getTenantSchoolId())
+                || !java.util.Objects.equals(p.getSchool(), office.getSchool())
+                || !java.util.Objects.equals(p.getStudentEmail(), office.getStudentEmail())
+                || !java.util.Objects.equals(p.getTeacherEmail(), office.getTeacherEmail())
+                || !access.canReadCase(p)) return new Requirement(null, CONFIGURATION);
+        if (ReflectionPolicy.approved(p)) return new Requirement(p, null);
+        var work = p.getReflectionWork();
+        if (p.isArchived() || work == null || work.getTemplate() == null || "UNAVAILABLE".equals(work.getState())
+                || "COMPLETED".equals(work.getState())) return new Requirement(p, CONFIGURATION);
+        if (!reflectionsEnabled) return new Requirement(p,
+                "Reflection review is disabled. Ask school support to restore access before closing this referral.");
+        return new Requirement(p, "The originating teacher or a school administrator must approve the reflection before closure.");
+    }
+
+    private void requireClosureEligible(OfficeReferral office, String remediation) {
+        var rule = requirement(office);
+        if (rule.block() != null) throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.CONFLICT, rule.block());
+        if (rule.linked() != null && (remediation == null || remediation.isBlank()))
+            throw new IllegalArgumentException("Record administrator remediation before closing this Level 4 referral.");
+    }
+
     public OfficeReview review(String id) {
         access.requireAdmin();
         var office = findByReferralId(id);
@@ -232,10 +278,8 @@ public class OfficeReferralService {
         var descriptions = office.getReferralDescription();
         var extras = descriptions != null && descriptions.size() > 1
                 ? descriptions.subList(1, descriptions.size()) : List.<String>of();
-        var links = mongoTemplate.find(studentCases(office).addCriteria(Criteria.where("reflectionOfficeId").is(id)),
-                Punishment.class);
-        // Never infer an escalation from a matching date, description, or office code.
-        var linked = links.size() == 1 && access.canReadCase(links.get(0)) ? links.get(0) : null;
+        var rule = requirement(office);
+        var linked = rule.linked();
         var history = new ArrayList<Intervention>();
         var reviews = new ArrayList<ReviewEvent>();
         if (linked != null) {
@@ -264,7 +308,9 @@ public class OfficeReferralService {
                 office.getReferralCode() == null ? null : office.getReferralCode().getCodeName(),
                 linked == null ? office.getInfractionName() : linked.getInfractionName(),
                 linked == null ? null : linked.getInfractionLevel(), first(descriptions), extras, history,
-                linked == null ? null : linked.getReflectionStatus(), reviews, office.getStatus(),
+                linked == null ? null : linked.getReflectionStatus(),
+                linked != null && reflectionsEnabled && !linked.isArchived() ? linked.getPunishmentId() : null,
+                rule.block(), reviews, office.getStatus(),
                 office.getClosedBy(), office.getTimeClosed(), office.getRemediation(), office.getClosedExplanation());
     }
 
@@ -300,6 +346,7 @@ public class OfficeReferralService {
             throw new ResourceNotFoundException("Office Referral not found for ID: " + request.getId());
         }
 
+        requireClosureEligible(findMe, request.getComment());
         findMe.setStatus("CLOSED");
         findMe.setClosedBy(userContextService.getCurrentStaffEmail());
         findMe.setTimeClosed(LocalDate.now());

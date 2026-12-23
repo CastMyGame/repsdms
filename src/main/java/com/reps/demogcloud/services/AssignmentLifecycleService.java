@@ -73,7 +73,7 @@ public class AssignmentLifecycleService {
     private boolean reflectionsEnabled;
 
     public record ReflectionTask(String punishmentId, String studentEmail, String infractionName,
-                                 String state, String officeId, String officeStatus) {}
+                                 String state, String officeId, String officeStatus, boolean historicalException) {}
 
     private boolean participant(Punishment p) {
         if (!reflectionsEnabled) return false;
@@ -81,23 +81,37 @@ public class AssignmentLifecycleService {
         return access.hasCurrentRole("ADMIN") || recordedTeacher(p);
     }
 
-    public List<ReflectionTask> reflections() {
+    private String officeStatus(Punishment p) {
+        if (!text(p.getReflectionOfficeId())) return "UNKNOWN";
+        var query = canonical == null ? Query.query(Criteria.where("school").is(p.getSchool())) : canonical.query();
+        query.addCriteria(Criteria.where("_id").is(p.getReflectionOfficeId()).and("studentEmail").is(p.getStudentEmail()));
+        var office = mongo.findOne(query, com.reps.demogcloud.models.officeReferral.OfficeReferral.class);
+        if (office == null || !access.canReadOffice(office)
+                || office.getRequiredReflectionCaseId() != null && !office.getRequiredReflectionCaseId().equals(p.getPunishmentId()))
+            return "UNKNOWN";
+        return office.getStatus() == null ? "UNKNOWN" : office.getStatus();
+    }
+
+    public List<ReflectionTask> reflections(boolean history) {
         if (!reflectionsEnabled) return List.of();
         var query = canonical == null ? Query.query(Criteria.where("school").is(users.getCurrentUserSchool())) : canonical.query();
-        query.addCriteria(Criteria.where("reflectionOfficeId").ne(null).and("archived").ne(true));
+        query.addCriteria(Criteria.where("reflectionOfficeId").ne(null));
+        if (!history) query.addCriteria(Criteria.where("archived").ne(true));
         if (users.isCurrentUserStudent()) query.addCriteria(Criteria.where("studentEmail").is(users.getCurrentUserEmail()));
         else if (!access.hasCurrentRole("ADMIN")) query.addCriteria(Criteria.where("teacherEmail").is(users.getCurrentStaffEmail()));
-        query.fields().exclude("reflectionWork.answers").exclude("reflectionWork.submissions").exclude("reflectionWork.feedback");
+        query.fields().exclude("reflectionWork.answers").exclude("reflectionWork.submissions.answers")
+                .exclude("reflectionWork.submissions.template").exclude("reflectionWork.submissions.feedback")
+                .exclude("reflectionWork.feedback");
         var tasks = new ArrayList<ReflectionTask>();
         for (var p : mongo.find(query, Punishment.class)) {
             if (p.getReflectionWork() == null || !participant(p) || !access.canReadCase(p)) continue;
-            var officeQuery = canonical == null ? new Query() : canonical.query();
-            officeQuery.addCriteria(Criteria.where("_id").is(p.getReflectionOfficeId()).and("studentEmail").is(p.getStudentEmail()));
-            var office = mongo.findOne(officeQuery, com.reps.demogcloud.models.officeReferral.OfficeReferral.class);
-            String status = office != null && access.canReadOffice(office) ? office.getStatus() : "UNKNOWN";
+            String status = officeStatus(p);
+            if (history ? !"CLOSED".equals(status) : !Set.of("OPEN", "PENDING").contains(status)) continue;
             tasks.add(new ReflectionTask(p.getPunishmentId(), p.getStudentEmail(), p.getInfractionName(),
-                    p.getReflectionWork().getState(), p.getReflectionOfficeId(), status));
+                    p.getReflectionWork().getState(), p.getReflectionOfficeId(), status,
+                    history && !ReflectionPolicy.approved(p)));
         }
+        tasks.sort(java.util.Comparator.comparing(task -> !"SUBMITTED".equals(task.state())));
         return tasks;
     }
 
@@ -189,6 +203,8 @@ public class AssignmentLifecycleService {
         if(c.getFeedback()!=null && c.getFeedback().length()>2000) throw new IllegalArgumentException("Feedback is too long");
         String fingerprint=digest(reflection ? operation + ":" + users.getCurrentUserEmail() : operation,c);
         if(repeated(stored(p),c,fingerprint)) return view(id);
+        if (reflection && !Set.of("OPEN", "PENDING").contains(officeStatus(p)))
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Only active office referrals allow reflection changes.");
         if(p.isArchived() || "CLOSED".equals(workStatus(p)) || "CFR".equals(p.getStatus())) throw conflict();
         AssignmentWork w;
         try { w=work(p); }

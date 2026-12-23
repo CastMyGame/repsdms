@@ -90,7 +90,11 @@ class AssignmentLifecycleSecurityTest extends WorkflowSecurityTest {
     }
     @Test void crossSchoolCaseAndTemplateAreRejected() throws Exception {
         assignmentCase.setSchool("Other");mvc.perform(get("/assignments/v1/cases/case").with(user(ACTOR).roles("ADMIN"))).andExpect(status().isForbidden());
-        assignmentCase.setSchool(SCHOOL);assignmentCase.setAssignmentWork(AssignmentWork.unavailable("Missing"));
+        role("ADMIN");
+        mvc.perform(put("/assignments/v1/cases/case/review").with(user(ACTOR).roles("ADMIN"))
+                .contentType(MediaType.APPLICATION_JSON).content(command(",\"decision\":\"ACCEPT\"")))
+                .andExpect(status().isForbidden());
+        assignmentCase.setSchool(SCHOOL);role("TEACHER");assignmentCase.setAssignmentWork(AssignmentWork.unavailable("Missing"));
         mvc.perform(put("/assignments/v1/cases/case/bind").with(user(ACTOR).roles("TEACHER")).contentType(MediaType.APPLICATION_JSON).content(command(",\"templateId\":\"foreign\",\"confirmRestart\":true"))).andExpect(status().isForbidden());
     }
     @Test void officeReferralsHaveNoStudentSubmitOrProgressAndOnlyAdminCanClose() throws Exception {
@@ -114,6 +118,10 @@ class AssignmentLifecycleSecurityTest extends WorkflowSecurityTest {
         role("ADMIN");
         mvc.perform(get(route).with(user(ACTOR).roles("ADMIN"))).andExpect(status().isOk());
         offices.findByOfficeReferralId("office").setSchool("Other");
+        mvc.perform(post("/officeReferral/v1/closeId").with(user(ACTOR).roles("ADMIN"))
+                .header("X-REPS-Action-Id", UUID.randomUUID().toString())
+                .contentType(MediaType.APPLICATION_JSON).content("{\"id\":\"office\",\"comment\":\"Denied\"}"))
+                .andExpect(status().isForbidden());
         mvc.perform(get(route).with(user(ACTOR).roles("ADMIN"))).andExpect(status().isForbidden());
     }
 

@@ -55,6 +55,9 @@ public class OfficeReferral implements Comparable<OfficeReferral>, org.springfra
     private LocalDate timeClosed;
     @com.fasterxml.jackson.annotation.JsonIgnore
     private String closedBy;
+    // Written with the office record, before the companion discipline record is inserted.
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    private String requiredReflectionCaseId;
     @com.fasterxml.jackson.annotation.JsonIgnore
     @lombok.ToString.Exclude
     private String remediation;
