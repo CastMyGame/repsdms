@@ -1,0 +1,5796 @@
+{
+  "schema": 1,
+  "version": "fixture-1",
+  "entries": [
+    {
+      "catalogId": "fixture-0-1",
+      "category": "Tardy",
+      "level": 1,
+      "title": "Synthetic Tardy L1",
+      "objectives": [
+        {
+          "title": "Read the key",
+          "variants": [
+            {
+              "context": "Synthetic Tardy L1. The entry card lists key oak.",
+              "prompt": "Which key matches the entry card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Tardy L1. The practice card lists key elm.",
+              "prompt": "Which key matches the practice card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Tardy L1. The review card lists key fir.",
+              "prompt": "Which key matches the review card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists key oak. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0,
+              "explanation": "Compare the key on the partner card with each choice. The matching value is oak."
+            },
+            {
+              "prompt": "A backup card lists key elm. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1,
+              "explanation": "Compare the key on the backup card with each choice. The matching value is elm."
+            }
+          ]
+        },
+        {
+          "title": "Match the symbol",
+          "variants": [
+            {
+              "context": "Synthetic Tardy L1. The entry card lists symbol star.",
+              "prompt": "Which symbol matches the entry card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Tardy L1. The practice card lists symbol circle.",
+              "prompt": "Which symbol matches the practice card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Tardy L1. The review card lists symbol square.",
+              "prompt": "Which symbol matches the review card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists symbol star. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0,
+              "explanation": "Compare the symbol on the partner card with each choice. The matching value is star."
+            },
+            {
+              "prompt": "A backup card lists symbol circle. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1,
+              "explanation": "Compare the symbol on the backup card with each choice. The matching value is circle."
+            }
+          ]
+        },
+        {
+          "title": "Check the color",
+          "variants": [
+            {
+              "context": "Synthetic Tardy L1. The entry card lists color blue.",
+              "prompt": "Which color matches the entry card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Tardy L1. The practice card lists color red.",
+              "prompt": "Which color matches the practice card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Tardy L1. The review card lists color yellow.",
+              "prompt": "Which color matches the review card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists color blue. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0,
+              "explanation": "Compare the color on the partner card with each choice. The matching value is blue."
+            },
+            {
+              "prompt": "A backup card lists color red. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1,
+              "explanation": "Compare the color on the backup card with each choice. The matching value is red."
+            }
+          ]
+        },
+        {
+          "title": "Confirm the number",
+          "variants": [
+            {
+              "context": "Synthetic Tardy L1. The entry card lists number 10.",
+              "prompt": "Which number matches the entry card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Tardy L1. The practice card lists number 20.",
+              "prompt": "Which number matches the practice card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Tardy L1. The review card lists number 30.",
+              "prompt": "Which number matches the review card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists number 10. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0,
+              "explanation": "Compare the number on the partner card with each choice. The matching value is 10."
+            },
+            {
+              "prompt": "A backup card lists number 20. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1,
+              "explanation": "Compare the number on the backup card with each choice. The matching value is 20."
+            }
+          ]
+        },
+        {
+          "title": "Verify the final code",
+          "variants": [
+            {
+              "context": "Synthetic Tardy L1. The entry card lists code AB.",
+              "prompt": "Which code matches the entry card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Tardy L1. The practice card lists code CD.",
+              "prompt": "Which code matches the practice card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Tardy L1. The review card lists code EF.",
+              "prompt": "Which code matches the review card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists code AB. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0,
+              "explanation": "Compare the code on the partner card with each choice. The matching value is AB."
+            },
+            {
+              "prompt": "A backup card lists code CD. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1,
+              "explanation": "Compare the code on the backup card with each choice. The matching value is CD."
+            }
+          ]
+        }
+      ],
+      "reflection": null
+    },
+    {
+      "catalogId": "fixture-0-2",
+      "category": "Tardy",
+      "level": 2,
+      "title": "Synthetic Tardy L2",
+      "objectives": [
+        {
+          "title": "Read the key",
+          "variants": [
+            {
+              "context": "Synthetic Tardy L2. The entry card lists key oak.",
+              "prompt": "Which key matches the entry card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Tardy L2. The practice card lists key elm.",
+              "prompt": "Which key matches the practice card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Tardy L2. The review card lists key fir.",
+              "prompt": "Which key matches the review card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists key oak. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0,
+              "explanation": "Compare the key on the partner card with each choice. The matching value is oak."
+            },
+            {
+              "prompt": "A backup card lists key elm. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1,
+              "explanation": "Compare the key on the backup card with each choice. The matching value is elm."
+            }
+          ]
+        },
+        {
+          "title": "Match the symbol",
+          "variants": [
+            {
+              "context": "Synthetic Tardy L2. The entry card lists symbol star.",
+              "prompt": "Which symbol matches the entry card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Tardy L2. The practice card lists symbol circle.",
+              "prompt": "Which symbol matches the practice card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Tardy L2. The review card lists symbol square.",
+              "prompt": "Which symbol matches the review card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists symbol star. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0,
+              "explanation": "Compare the symbol on the partner card with each choice. The matching value is star."
+            },
+            {
+              "prompt": "A backup card lists symbol circle. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1,
+              "explanation": "Compare the symbol on the backup card with each choice. The matching value is circle."
+            }
+          ]
+        },
+        {
+          "title": "Check the color",
+          "variants": [
+            {
+              "context": "Synthetic Tardy L2. The entry card lists color blue.",
+              "prompt": "Which color matches the entry card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Tardy L2. The practice card lists color red.",
+              "prompt": "Which color matches the practice card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Tardy L2. The review card lists color yellow.",
+              "prompt": "Which color matches the review card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists color blue. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0,
+              "explanation": "Compare the color on the partner card with each choice. The matching value is blue."
+            },
+            {
+              "prompt": "A backup card lists color red. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1,
+              "explanation": "Compare the color on the backup card with each choice. The matching value is red."
+            }
+          ]
+        },
+        {
+          "title": "Confirm the number",
+          "variants": [
+            {
+              "context": "Synthetic Tardy L2. The entry card lists number 10.",
+              "prompt": "Which number matches the entry card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Tardy L2. The practice card lists number 20.",
+              "prompt": "Which number matches the practice card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Tardy L2. The review card lists number 30.",
+              "prompt": "Which number matches the review card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists number 10. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0,
+              "explanation": "Compare the number on the partner card with each choice. The matching value is 10."
+            },
+            {
+              "prompt": "A backup card lists number 20. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1,
+              "explanation": "Compare the number on the backup card with each choice. The matching value is 20."
+            }
+          ]
+        },
+        {
+          "title": "Verify the final code",
+          "variants": [
+            {
+              "context": "Synthetic Tardy L2. The entry card lists code AB.",
+              "prompt": "Which code matches the entry card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Tardy L2. The practice card lists code CD.",
+              "prompt": "Which code matches the practice card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Tardy L2. The review card lists code EF.",
+              "prompt": "Which code matches the review card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists code AB. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0,
+              "explanation": "Compare the code on the partner card with each choice. The matching value is AB."
+            },
+            {
+              "prompt": "A backup card lists code CD. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1,
+              "explanation": "Compare the code on the backup card with each choice. The matching value is CD."
+            }
+          ]
+        }
+      ],
+      "reflection": null
+    },
+    {
+      "catalogId": "fixture-0-3",
+      "category": "Tardy",
+      "level": 3,
+      "title": "Synthetic Tardy L3",
+      "objectives": [
+        {
+          "title": "Read the key",
+          "variants": [
+            {
+              "context": "Synthetic Tardy L3. The entry card lists key oak.",
+              "prompt": "Which key matches the entry card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Tardy L3. The practice card lists key elm.",
+              "prompt": "Which key matches the practice card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Tardy L3. The review card lists key fir.",
+              "prompt": "Which key matches the review card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists key oak. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0,
+              "explanation": "Compare the key on the partner card with each choice. The matching value is oak."
+            },
+            {
+              "prompt": "A backup card lists key elm. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1,
+              "explanation": "Compare the key on the backup card with each choice. The matching value is elm."
+            }
+          ]
+        },
+        {
+          "title": "Match the symbol",
+          "variants": [
+            {
+              "context": "Synthetic Tardy L3. The entry card lists symbol star.",
+              "prompt": "Which symbol matches the entry card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Tardy L3. The practice card lists symbol circle.",
+              "prompt": "Which symbol matches the practice card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Tardy L3. The review card lists symbol square.",
+              "prompt": "Which symbol matches the review card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists symbol star. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0,
+              "explanation": "Compare the symbol on the partner card with each choice. The matching value is star."
+            },
+            {
+              "prompt": "A backup card lists symbol circle. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1,
+              "explanation": "Compare the symbol on the backup card with each choice. The matching value is circle."
+            }
+          ]
+        },
+        {
+          "title": "Check the color",
+          "variants": [
+            {
+              "context": "Synthetic Tardy L3. The entry card lists color blue.",
+              "prompt": "Which color matches the entry card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Tardy L3. The practice card lists color red.",
+              "prompt": "Which color matches the practice card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Tardy L3. The review card lists color yellow.",
+              "prompt": "Which color matches the review card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists color blue. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0,
+              "explanation": "Compare the color on the partner card with each choice. The matching value is blue."
+            },
+            {
+              "prompt": "A backup card lists color red. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1,
+              "explanation": "Compare the color on the backup card with each choice. The matching value is red."
+            }
+          ]
+        },
+        {
+          "title": "Confirm the number",
+          "variants": [
+            {
+              "context": "Synthetic Tardy L3. The entry card lists number 10.",
+              "prompt": "Which number matches the entry card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Tardy L3. The practice card lists number 20.",
+              "prompt": "Which number matches the practice card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Tardy L3. The review card lists number 30.",
+              "prompt": "Which number matches the review card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists number 10. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0,
+              "explanation": "Compare the number on the partner card with each choice. The matching value is 10."
+            },
+            {
+              "prompt": "A backup card lists number 20. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1,
+              "explanation": "Compare the number on the backup card with each choice. The matching value is 20."
+            }
+          ]
+        },
+        {
+          "title": "Verify the final code",
+          "variants": [
+            {
+              "context": "Synthetic Tardy L3. The entry card lists code AB.",
+              "prompt": "Which code matches the entry card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Tardy L3. The practice card lists code CD.",
+              "prompt": "Which code matches the practice card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Tardy L3. The review card lists code EF.",
+              "prompt": "Which code matches the review card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists code AB. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0,
+              "explanation": "Compare the code on the partner card with each choice. The matching value is AB."
+            },
+            {
+              "prompt": "A backup card lists code CD. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1,
+              "explanation": "Compare the code on the backup card with each choice. The matching value is CD."
+            }
+          ]
+        }
+      ],
+      "reflection": null
+    },
+    {
+      "catalogId": "fixture-0-4",
+      "category": "Tardy",
+      "level": 4,
+      "title": "Synthetic Tardy L4",
+      "objectives": null,
+      "reflection": "Synthetic Tardy reflection. What keeps happening, what could affect it, what might you try and what support would help? You may ask to talk privately."
+    },
+    {
+      "catalogId": "fixture-1-1",
+      "category": "Unauthorized Device/Cell Phone",
+      "level": 1,
+      "title": "Synthetic Unauthorized Device/Cell Phone L1",
+      "objectives": [
+        {
+          "title": "Read the key",
+          "variants": [
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L1. The entry card lists key oak.",
+              "prompt": "Which key matches the entry card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L1. The practice card lists key elm.",
+              "prompt": "Which key matches the practice card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L1. The review card lists key fir.",
+              "prompt": "Which key matches the review card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists key oak. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0,
+              "explanation": "Compare the key on the partner card with each choice. The matching value is oak."
+            },
+            {
+              "prompt": "A backup card lists key elm. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1,
+              "explanation": "Compare the key on the backup card with each choice. The matching value is elm."
+            }
+          ]
+        },
+        {
+          "title": "Match the symbol",
+          "variants": [
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L1. The entry card lists symbol star.",
+              "prompt": "Which symbol matches the entry card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L1. The practice card lists symbol circle.",
+              "prompt": "Which symbol matches the practice card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L1. The review card lists symbol square.",
+              "prompt": "Which symbol matches the review card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists symbol star. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0,
+              "explanation": "Compare the symbol on the partner card with each choice. The matching value is star."
+            },
+            {
+              "prompt": "A backup card lists symbol circle. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1,
+              "explanation": "Compare the symbol on the backup card with each choice. The matching value is circle."
+            }
+          ]
+        },
+        {
+          "title": "Check the color",
+          "variants": [
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L1. The entry card lists color blue.",
+              "prompt": "Which color matches the entry card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L1. The practice card lists color red.",
+              "prompt": "Which color matches the practice card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L1. The review card lists color yellow.",
+              "prompt": "Which color matches the review card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists color blue. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0,
+              "explanation": "Compare the color on the partner card with each choice. The matching value is blue."
+            },
+            {
+              "prompt": "A backup card lists color red. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1,
+              "explanation": "Compare the color on the backup card with each choice. The matching value is red."
+            }
+          ]
+        },
+        {
+          "title": "Confirm the number",
+          "variants": [
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L1. The entry card lists number 10.",
+              "prompt": "Which number matches the entry card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L1. The practice card lists number 20.",
+              "prompt": "Which number matches the practice card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L1. The review card lists number 30.",
+              "prompt": "Which number matches the review card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists number 10. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0,
+              "explanation": "Compare the number on the partner card with each choice. The matching value is 10."
+            },
+            {
+              "prompt": "A backup card lists number 20. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1,
+              "explanation": "Compare the number on the backup card with each choice. The matching value is 20."
+            }
+          ]
+        },
+        {
+          "title": "Verify the final code",
+          "variants": [
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L1. The entry card lists code AB.",
+              "prompt": "Which code matches the entry card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L1. The practice card lists code CD.",
+              "prompt": "Which code matches the practice card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L1. The review card lists code EF.",
+              "prompt": "Which code matches the review card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists code AB. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0,
+              "explanation": "Compare the code on the partner card with each choice. The matching value is AB."
+            },
+            {
+              "prompt": "A backup card lists code CD. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1,
+              "explanation": "Compare the code on the backup card with each choice. The matching value is CD."
+            }
+          ]
+        }
+      ],
+      "reflection": null
+    },
+    {
+      "catalogId": "fixture-1-2",
+      "category": "Unauthorized Device/Cell Phone",
+      "level": 2,
+      "title": "Synthetic Unauthorized Device/Cell Phone L2",
+      "objectives": [
+        {
+          "title": "Read the key",
+          "variants": [
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L2. The entry card lists key oak.",
+              "prompt": "Which key matches the entry card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L2. The practice card lists key elm.",
+              "prompt": "Which key matches the practice card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L2. The review card lists key fir.",
+              "prompt": "Which key matches the review card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists key oak. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0,
+              "explanation": "Compare the key on the partner card with each choice. The matching value is oak."
+            },
+            {
+              "prompt": "A backup card lists key elm. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1,
+              "explanation": "Compare the key on the backup card with each choice. The matching value is elm."
+            }
+          ]
+        },
+        {
+          "title": "Match the symbol",
+          "variants": [
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L2. The entry card lists symbol star.",
+              "prompt": "Which symbol matches the entry card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L2. The practice card lists symbol circle.",
+              "prompt": "Which symbol matches the practice card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L2. The review card lists symbol square.",
+              "prompt": "Which symbol matches the review card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists symbol star. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0,
+              "explanation": "Compare the symbol on the partner card with each choice. The matching value is star."
+            },
+            {
+              "prompt": "A backup card lists symbol circle. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1,
+              "explanation": "Compare the symbol on the backup card with each choice. The matching value is circle."
+            }
+          ]
+        },
+        {
+          "title": "Check the color",
+          "variants": [
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L2. The entry card lists color blue.",
+              "prompt": "Which color matches the entry card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L2. The practice card lists color red.",
+              "prompt": "Which color matches the practice card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L2. The review card lists color yellow.",
+              "prompt": "Which color matches the review card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists color blue. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0,
+              "explanation": "Compare the color on the partner card with each choice. The matching value is blue."
+            },
+            {
+              "prompt": "A backup card lists color red. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1,
+              "explanation": "Compare the color on the backup card with each choice. The matching value is red."
+            }
+          ]
+        },
+        {
+          "title": "Confirm the number",
+          "variants": [
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L2. The entry card lists number 10.",
+              "prompt": "Which number matches the entry card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L2. The practice card lists number 20.",
+              "prompt": "Which number matches the practice card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L2. The review card lists number 30.",
+              "prompt": "Which number matches the review card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists number 10. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0,
+              "explanation": "Compare the number on the partner card with each choice. The matching value is 10."
+            },
+            {
+              "prompt": "A backup card lists number 20. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1,
+              "explanation": "Compare the number on the backup card with each choice. The matching value is 20."
+            }
+          ]
+        },
+        {
+          "title": "Verify the final code",
+          "variants": [
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L2. The entry card lists code AB.",
+              "prompt": "Which code matches the entry card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L2. The practice card lists code CD.",
+              "prompt": "Which code matches the practice card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L2. The review card lists code EF.",
+              "prompt": "Which code matches the review card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists code AB. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0,
+              "explanation": "Compare the code on the partner card with each choice. The matching value is AB."
+            },
+            {
+              "prompt": "A backup card lists code CD. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1,
+              "explanation": "Compare the code on the backup card with each choice. The matching value is CD."
+            }
+          ]
+        }
+      ],
+      "reflection": null
+    },
+    {
+      "catalogId": "fixture-1-3",
+      "category": "Unauthorized Device/Cell Phone",
+      "level": 3,
+      "title": "Synthetic Unauthorized Device/Cell Phone L3",
+      "objectives": [
+        {
+          "title": "Read the key",
+          "variants": [
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L3. The entry card lists key oak.",
+              "prompt": "Which key matches the entry card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L3. The practice card lists key elm.",
+              "prompt": "Which key matches the practice card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L3. The review card lists key fir.",
+              "prompt": "Which key matches the review card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists key oak. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0,
+              "explanation": "Compare the key on the partner card with each choice. The matching value is oak."
+            },
+            {
+              "prompt": "A backup card lists key elm. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1,
+              "explanation": "Compare the key on the backup card with each choice. The matching value is elm."
+            }
+          ]
+        },
+        {
+          "title": "Match the symbol",
+          "variants": [
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L3. The entry card lists symbol star.",
+              "prompt": "Which symbol matches the entry card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L3. The practice card lists symbol circle.",
+              "prompt": "Which symbol matches the practice card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L3. The review card lists symbol square.",
+              "prompt": "Which symbol matches the review card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists symbol star. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0,
+              "explanation": "Compare the symbol on the partner card with each choice. The matching value is star."
+            },
+            {
+              "prompt": "A backup card lists symbol circle. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1,
+              "explanation": "Compare the symbol on the backup card with each choice. The matching value is circle."
+            }
+          ]
+        },
+        {
+          "title": "Check the color",
+          "variants": [
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L3. The entry card lists color blue.",
+              "prompt": "Which color matches the entry card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L3. The practice card lists color red.",
+              "prompt": "Which color matches the practice card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L3. The review card lists color yellow.",
+              "prompt": "Which color matches the review card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists color blue. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0,
+              "explanation": "Compare the color on the partner card with each choice. The matching value is blue."
+            },
+            {
+              "prompt": "A backup card lists color red. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1,
+              "explanation": "Compare the color on the backup card with each choice. The matching value is red."
+            }
+          ]
+        },
+        {
+          "title": "Confirm the number",
+          "variants": [
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L3. The entry card lists number 10.",
+              "prompt": "Which number matches the entry card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L3. The practice card lists number 20.",
+              "prompt": "Which number matches the practice card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L3. The review card lists number 30.",
+              "prompt": "Which number matches the review card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists number 10. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0,
+              "explanation": "Compare the number on the partner card with each choice. The matching value is 10."
+            },
+            {
+              "prompt": "A backup card lists number 20. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1,
+              "explanation": "Compare the number on the backup card with each choice. The matching value is 20."
+            }
+          ]
+        },
+        {
+          "title": "Verify the final code",
+          "variants": [
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L3. The entry card lists code AB.",
+              "prompt": "Which code matches the entry card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L3. The practice card lists code CD.",
+              "prompt": "Which code matches the practice card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Unauthorized Device/Cell Phone L3. The review card lists code EF.",
+              "prompt": "Which code matches the review card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists code AB. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0,
+              "explanation": "Compare the code on the partner card with each choice. The matching value is AB."
+            },
+            {
+              "prompt": "A backup card lists code CD. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1,
+              "explanation": "Compare the code on the backup card with each choice. The matching value is CD."
+            }
+          ]
+        }
+      ],
+      "reflection": null
+    },
+    {
+      "catalogId": "fixture-1-4",
+      "category": "Unauthorized Device/Cell Phone",
+      "level": 4,
+      "title": "Synthetic Unauthorized Device/Cell Phone L4",
+      "objectives": null,
+      "reflection": "Synthetic Unauthorized Device/Cell Phone reflection. What keeps happening, what could affect it, what might you try and what support would help? You may ask to talk privately."
+    },
+    {
+      "catalogId": "fixture-2-1",
+      "category": "Disruptive Behavior",
+      "level": 1,
+      "title": "Synthetic Disruptive Behavior L1",
+      "objectives": [
+        {
+          "title": "Read the key",
+          "variants": [
+            {
+              "context": "Synthetic Disruptive Behavior L1. The entry card lists key oak.",
+              "prompt": "Which key matches the entry card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L1. The practice card lists key elm.",
+              "prompt": "Which key matches the practice card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L1. The review card lists key fir.",
+              "prompt": "Which key matches the review card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists key oak. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0,
+              "explanation": "Compare the key on the partner card with each choice. The matching value is oak."
+            },
+            {
+              "prompt": "A backup card lists key elm. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1,
+              "explanation": "Compare the key on the backup card with each choice. The matching value is elm."
+            }
+          ]
+        },
+        {
+          "title": "Match the symbol",
+          "variants": [
+            {
+              "context": "Synthetic Disruptive Behavior L1. The entry card lists symbol star.",
+              "prompt": "Which symbol matches the entry card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L1. The practice card lists symbol circle.",
+              "prompt": "Which symbol matches the practice card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L1. The review card lists symbol square.",
+              "prompt": "Which symbol matches the review card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists symbol star. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0,
+              "explanation": "Compare the symbol on the partner card with each choice. The matching value is star."
+            },
+            {
+              "prompt": "A backup card lists symbol circle. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1,
+              "explanation": "Compare the symbol on the backup card with each choice. The matching value is circle."
+            }
+          ]
+        },
+        {
+          "title": "Check the color",
+          "variants": [
+            {
+              "context": "Synthetic Disruptive Behavior L1. The entry card lists color blue.",
+              "prompt": "Which color matches the entry card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L1. The practice card lists color red.",
+              "prompt": "Which color matches the practice card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L1. The review card lists color yellow.",
+              "prompt": "Which color matches the review card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists color blue. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0,
+              "explanation": "Compare the color on the partner card with each choice. The matching value is blue."
+            },
+            {
+              "prompt": "A backup card lists color red. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1,
+              "explanation": "Compare the color on the backup card with each choice. The matching value is red."
+            }
+          ]
+        },
+        {
+          "title": "Confirm the number",
+          "variants": [
+            {
+              "context": "Synthetic Disruptive Behavior L1. The entry card lists number 10.",
+              "prompt": "Which number matches the entry card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L1. The practice card lists number 20.",
+              "prompt": "Which number matches the practice card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L1. The review card lists number 30.",
+              "prompt": "Which number matches the review card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists number 10. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0,
+              "explanation": "Compare the number on the partner card with each choice. The matching value is 10."
+            },
+            {
+              "prompt": "A backup card lists number 20. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1,
+              "explanation": "Compare the number on the backup card with each choice. The matching value is 20."
+            }
+          ]
+        },
+        {
+          "title": "Verify the final code",
+          "variants": [
+            {
+              "context": "Synthetic Disruptive Behavior L1. The entry card lists code AB.",
+              "prompt": "Which code matches the entry card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L1. The practice card lists code CD.",
+              "prompt": "Which code matches the practice card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L1. The review card lists code EF.",
+              "prompt": "Which code matches the review card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists code AB. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0,
+              "explanation": "Compare the code on the partner card with each choice. The matching value is AB."
+            },
+            {
+              "prompt": "A backup card lists code CD. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1,
+              "explanation": "Compare the code on the backup card with each choice. The matching value is CD."
+            }
+          ]
+        }
+      ],
+      "reflection": null
+    },
+    {
+      "catalogId": "fixture-2-2",
+      "category": "Disruptive Behavior",
+      "level": 2,
+      "title": "Synthetic Disruptive Behavior L2",
+      "objectives": [
+        {
+          "title": "Read the key",
+          "variants": [
+            {
+              "context": "Synthetic Disruptive Behavior L2. The entry card lists key oak.",
+              "prompt": "Which key matches the entry card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L2. The practice card lists key elm.",
+              "prompt": "Which key matches the practice card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L2. The review card lists key fir.",
+              "prompt": "Which key matches the review card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists key oak. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0,
+              "explanation": "Compare the key on the partner card with each choice. The matching value is oak."
+            },
+            {
+              "prompt": "A backup card lists key elm. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1,
+              "explanation": "Compare the key on the backup card with each choice. The matching value is elm."
+            }
+          ]
+        },
+        {
+          "title": "Match the symbol",
+          "variants": [
+            {
+              "context": "Synthetic Disruptive Behavior L2. The entry card lists symbol star.",
+              "prompt": "Which symbol matches the entry card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L2. The practice card lists symbol circle.",
+              "prompt": "Which symbol matches the practice card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L2. The review card lists symbol square.",
+              "prompt": "Which symbol matches the review card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists symbol star. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0,
+              "explanation": "Compare the symbol on the partner card with each choice. The matching value is star."
+            },
+            {
+              "prompt": "A backup card lists symbol circle. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1,
+              "explanation": "Compare the symbol on the backup card with each choice. The matching value is circle."
+            }
+          ]
+        },
+        {
+          "title": "Check the color",
+          "variants": [
+            {
+              "context": "Synthetic Disruptive Behavior L2. The entry card lists color blue.",
+              "prompt": "Which color matches the entry card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L2. The practice card lists color red.",
+              "prompt": "Which color matches the practice card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L2. The review card lists color yellow.",
+              "prompt": "Which color matches the review card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists color blue. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0,
+              "explanation": "Compare the color on the partner card with each choice. The matching value is blue."
+            },
+            {
+              "prompt": "A backup card lists color red. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1,
+              "explanation": "Compare the color on the backup card with each choice. The matching value is red."
+            }
+          ]
+        },
+        {
+          "title": "Confirm the number",
+          "variants": [
+            {
+              "context": "Synthetic Disruptive Behavior L2. The entry card lists number 10.",
+              "prompt": "Which number matches the entry card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L2. The practice card lists number 20.",
+              "prompt": "Which number matches the practice card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L2. The review card lists number 30.",
+              "prompt": "Which number matches the review card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists number 10. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0,
+              "explanation": "Compare the number on the partner card with each choice. The matching value is 10."
+            },
+            {
+              "prompt": "A backup card lists number 20. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1,
+              "explanation": "Compare the number on the backup card with each choice. The matching value is 20."
+            }
+          ]
+        },
+        {
+          "title": "Verify the final code",
+          "variants": [
+            {
+              "context": "Synthetic Disruptive Behavior L2. The entry card lists code AB.",
+              "prompt": "Which code matches the entry card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L2. The practice card lists code CD.",
+              "prompt": "Which code matches the practice card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L2. The review card lists code EF.",
+              "prompt": "Which code matches the review card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists code AB. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0,
+              "explanation": "Compare the code on the partner card with each choice. The matching value is AB."
+            },
+            {
+              "prompt": "A backup card lists code CD. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1,
+              "explanation": "Compare the code on the backup card with each choice. The matching value is CD."
+            }
+          ]
+        }
+      ],
+      "reflection": null
+    },
+    {
+      "catalogId": "fixture-2-3",
+      "category": "Disruptive Behavior",
+      "level": 3,
+      "title": "Synthetic Disruptive Behavior L3",
+      "objectives": [
+        {
+          "title": "Read the key",
+          "variants": [
+            {
+              "context": "Synthetic Disruptive Behavior L3. The entry card lists key oak.",
+              "prompt": "Which key matches the entry card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L3. The practice card lists key elm.",
+              "prompt": "Which key matches the practice card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L3. The review card lists key fir.",
+              "prompt": "Which key matches the review card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists key oak. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0,
+              "explanation": "Compare the key on the partner card with each choice. The matching value is oak."
+            },
+            {
+              "prompt": "A backup card lists key elm. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1,
+              "explanation": "Compare the key on the backup card with each choice. The matching value is elm."
+            }
+          ]
+        },
+        {
+          "title": "Match the symbol",
+          "variants": [
+            {
+              "context": "Synthetic Disruptive Behavior L3. The entry card lists symbol star.",
+              "prompt": "Which symbol matches the entry card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L3. The practice card lists symbol circle.",
+              "prompt": "Which symbol matches the practice card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L3. The review card lists symbol square.",
+              "prompt": "Which symbol matches the review card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists symbol star. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0,
+              "explanation": "Compare the symbol on the partner card with each choice. The matching value is star."
+            },
+            {
+              "prompt": "A backup card lists symbol circle. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1,
+              "explanation": "Compare the symbol on the backup card with each choice. The matching value is circle."
+            }
+          ]
+        },
+        {
+          "title": "Check the color",
+          "variants": [
+            {
+              "context": "Synthetic Disruptive Behavior L3. The entry card lists color blue.",
+              "prompt": "Which color matches the entry card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L3. The practice card lists color red.",
+              "prompt": "Which color matches the practice card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L3. The review card lists color yellow.",
+              "prompt": "Which color matches the review card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists color blue. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0,
+              "explanation": "Compare the color on the partner card with each choice. The matching value is blue."
+            },
+            {
+              "prompt": "A backup card lists color red. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1,
+              "explanation": "Compare the color on the backup card with each choice. The matching value is red."
+            }
+          ]
+        },
+        {
+          "title": "Confirm the number",
+          "variants": [
+            {
+              "context": "Synthetic Disruptive Behavior L3. The entry card lists number 10.",
+              "prompt": "Which number matches the entry card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L3. The practice card lists number 20.",
+              "prompt": "Which number matches the practice card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L3. The review card lists number 30.",
+              "prompt": "Which number matches the review card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists number 10. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0,
+              "explanation": "Compare the number on the partner card with each choice. The matching value is 10."
+            },
+            {
+              "prompt": "A backup card lists number 20. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1,
+              "explanation": "Compare the number on the backup card with each choice. The matching value is 20."
+            }
+          ]
+        },
+        {
+          "title": "Verify the final code",
+          "variants": [
+            {
+              "context": "Synthetic Disruptive Behavior L3. The entry card lists code AB.",
+              "prompt": "Which code matches the entry card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L3. The practice card lists code CD.",
+              "prompt": "Which code matches the practice card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Disruptive Behavior L3. The review card lists code EF.",
+              "prompt": "Which code matches the review card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists code AB. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0,
+              "explanation": "Compare the code on the partner card with each choice. The matching value is AB."
+            },
+            {
+              "prompt": "A backup card lists code CD. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1,
+              "explanation": "Compare the code on the backup card with each choice. The matching value is CD."
+            }
+          ]
+        }
+      ],
+      "reflection": null
+    },
+    {
+      "catalogId": "fixture-2-4",
+      "category": "Disruptive Behavior",
+      "level": 4,
+      "title": "Synthetic Disruptive Behavior L4",
+      "objectives": null,
+      "reflection": "Synthetic Disruptive Behavior reflection. What keeps happening, what could affect it, what might you try and what support would help? You may ask to talk privately."
+    },
+    {
+      "catalogId": "phase3b3-infraction-7",
+      "category": "Horseplay",
+      "level": 1,
+      "title": "Synthetic Horseplay L1",
+      "objectives": [
+        {
+          "title": "Read the key",
+          "variants": [
+            {
+              "context": "Synthetic Horseplay L1. The entry card lists key oak.",
+              "prompt": "Which key matches the entry card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Horseplay L1. The practice card lists key elm.",
+              "prompt": "Which key matches the practice card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Horseplay L1. The review card lists key fir.",
+              "prompt": "Which key matches the review card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists key oak. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0,
+              "explanation": "Compare the key on the partner card with each choice. The matching value is oak."
+            },
+            {
+              "prompt": "A backup card lists key elm. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1,
+              "explanation": "Compare the key on the backup card with each choice. The matching value is elm."
+            }
+          ]
+        },
+        {
+          "title": "Match the symbol",
+          "variants": [
+            {
+              "context": "Synthetic Horseplay L1. The entry card lists symbol star.",
+              "prompt": "Which symbol matches the entry card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Horseplay L1. The practice card lists symbol circle.",
+              "prompt": "Which symbol matches the practice card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Horseplay L1. The review card lists symbol square.",
+              "prompt": "Which symbol matches the review card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists symbol star. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0,
+              "explanation": "Compare the symbol on the partner card with each choice. The matching value is star."
+            },
+            {
+              "prompt": "A backup card lists symbol circle. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1,
+              "explanation": "Compare the symbol on the backup card with each choice. The matching value is circle."
+            }
+          ]
+        },
+        {
+          "title": "Check the color",
+          "variants": [
+            {
+              "context": "Synthetic Horseplay L1. The entry card lists color blue.",
+              "prompt": "Which color matches the entry card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Horseplay L1. The practice card lists color red.",
+              "prompt": "Which color matches the practice card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Horseplay L1. The review card lists color yellow.",
+              "prompt": "Which color matches the review card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists color blue. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0,
+              "explanation": "Compare the color on the partner card with each choice. The matching value is blue."
+            },
+            {
+              "prompt": "A backup card lists color red. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1,
+              "explanation": "Compare the color on the backup card with each choice. The matching value is red."
+            }
+          ]
+        },
+        {
+          "title": "Confirm the number",
+          "variants": [
+            {
+              "context": "Synthetic Horseplay L1. The entry card lists number 10.",
+              "prompt": "Which number matches the entry card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Horseplay L1. The practice card lists number 20.",
+              "prompt": "Which number matches the practice card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Horseplay L1. The review card lists number 30.",
+              "prompt": "Which number matches the review card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists number 10. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0,
+              "explanation": "Compare the number on the partner card with each choice. The matching value is 10."
+            },
+            {
+              "prompt": "A backup card lists number 20. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1,
+              "explanation": "Compare the number on the backup card with each choice. The matching value is 20."
+            }
+          ]
+        },
+        {
+          "title": "Verify the final code",
+          "variants": [
+            {
+              "context": "Synthetic Horseplay L1. The entry card lists code AB.",
+              "prompt": "Which code matches the entry card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Horseplay L1. The practice card lists code CD.",
+              "prompt": "Which code matches the practice card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Horseplay L1. The review card lists code EF.",
+              "prompt": "Which code matches the review card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists code AB. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0,
+              "explanation": "Compare the code on the partner card with each choice. The matching value is AB."
+            },
+            {
+              "prompt": "A backup card lists code CD. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1,
+              "explanation": "Compare the code on the backup card with each choice. The matching value is CD."
+            }
+          ]
+        }
+      ],
+      "reflection": null
+    },
+    {
+      "catalogId": "fixture-3-2",
+      "category": "Horseplay",
+      "level": 2,
+      "title": "Synthetic Horseplay L2",
+      "objectives": [
+        {
+          "title": "Read the key",
+          "variants": [
+            {
+              "context": "Synthetic Horseplay L2. The entry card lists key oak.",
+              "prompt": "Which key matches the entry card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Horseplay L2. The practice card lists key elm.",
+              "prompt": "Which key matches the practice card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Horseplay L2. The review card lists key fir.",
+              "prompt": "Which key matches the review card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists key oak. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0,
+              "explanation": "Compare the key on the partner card with each choice. The matching value is oak."
+            },
+            {
+              "prompt": "A backup card lists key elm. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1,
+              "explanation": "Compare the key on the backup card with each choice. The matching value is elm."
+            }
+          ]
+        },
+        {
+          "title": "Match the symbol",
+          "variants": [
+            {
+              "context": "Synthetic Horseplay L2. The entry card lists symbol star.",
+              "prompt": "Which symbol matches the entry card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Horseplay L2. The practice card lists symbol circle.",
+              "prompt": "Which symbol matches the practice card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Horseplay L2. The review card lists symbol square.",
+              "prompt": "Which symbol matches the review card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists symbol star. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0,
+              "explanation": "Compare the symbol on the partner card with each choice. The matching value is star."
+            },
+            {
+              "prompt": "A backup card lists symbol circle. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1,
+              "explanation": "Compare the symbol on the backup card with each choice. The matching value is circle."
+            }
+          ]
+        },
+        {
+          "title": "Check the color",
+          "variants": [
+            {
+              "context": "Synthetic Horseplay L2. The entry card lists color blue.",
+              "prompt": "Which color matches the entry card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Horseplay L2. The practice card lists color red.",
+              "prompt": "Which color matches the practice card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Horseplay L2. The review card lists color yellow.",
+              "prompt": "Which color matches the review card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists color blue. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0,
+              "explanation": "Compare the color on the partner card with each choice. The matching value is blue."
+            },
+            {
+              "prompt": "A backup card lists color red. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1,
+              "explanation": "Compare the color on the backup card with each choice. The matching value is red."
+            }
+          ]
+        },
+        {
+          "title": "Confirm the number",
+          "variants": [
+            {
+              "context": "Synthetic Horseplay L2. The entry card lists number 10.",
+              "prompt": "Which number matches the entry card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Horseplay L2. The practice card lists number 20.",
+              "prompt": "Which number matches the practice card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Horseplay L2. The review card lists number 30.",
+              "prompt": "Which number matches the review card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists number 10. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0,
+              "explanation": "Compare the number on the partner card with each choice. The matching value is 10."
+            },
+            {
+              "prompt": "A backup card lists number 20. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1,
+              "explanation": "Compare the number on the backup card with each choice. The matching value is 20."
+            }
+          ]
+        },
+        {
+          "title": "Verify the final code",
+          "variants": [
+            {
+              "context": "Synthetic Horseplay L2. The entry card lists code AB.",
+              "prompt": "Which code matches the entry card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Horseplay L2. The practice card lists code CD.",
+              "prompt": "Which code matches the practice card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Horseplay L2. The review card lists code EF.",
+              "prompt": "Which code matches the review card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists code AB. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0,
+              "explanation": "Compare the code on the partner card with each choice. The matching value is AB."
+            },
+            {
+              "prompt": "A backup card lists code CD. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1,
+              "explanation": "Compare the code on the backup card with each choice. The matching value is CD."
+            }
+          ]
+        }
+      ],
+      "reflection": null
+    },
+    {
+      "catalogId": "fixture-3-3",
+      "category": "Horseplay",
+      "level": 3,
+      "title": "Synthetic Horseplay L3",
+      "objectives": [
+        {
+          "title": "Read the key",
+          "variants": [
+            {
+              "context": "Synthetic Horseplay L3. The entry card lists key oak.",
+              "prompt": "Which key matches the entry card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Horseplay L3. The practice card lists key elm.",
+              "prompt": "Which key matches the practice card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Horseplay L3. The review card lists key fir.",
+              "prompt": "Which key matches the review card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists key oak. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0,
+              "explanation": "Compare the key on the partner card with each choice. The matching value is oak."
+            },
+            {
+              "prompt": "A backup card lists key elm. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1,
+              "explanation": "Compare the key on the backup card with each choice. The matching value is elm."
+            }
+          ]
+        },
+        {
+          "title": "Match the symbol",
+          "variants": [
+            {
+              "context": "Synthetic Horseplay L3. The entry card lists symbol star.",
+              "prompt": "Which symbol matches the entry card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Horseplay L3. The practice card lists symbol circle.",
+              "prompt": "Which symbol matches the practice card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Horseplay L3. The review card lists symbol square.",
+              "prompt": "Which symbol matches the review card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists symbol star. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0,
+              "explanation": "Compare the symbol on the partner card with each choice. The matching value is star."
+            },
+            {
+              "prompt": "A backup card lists symbol circle. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1,
+              "explanation": "Compare the symbol on the backup card with each choice. The matching value is circle."
+            }
+          ]
+        },
+        {
+          "title": "Check the color",
+          "variants": [
+            {
+              "context": "Synthetic Horseplay L3. The entry card lists color blue.",
+              "prompt": "Which color matches the entry card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Horseplay L3. The practice card lists color red.",
+              "prompt": "Which color matches the practice card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Horseplay L3. The review card lists color yellow.",
+              "prompt": "Which color matches the review card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists color blue. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0,
+              "explanation": "Compare the color on the partner card with each choice. The matching value is blue."
+            },
+            {
+              "prompt": "A backup card lists color red. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1,
+              "explanation": "Compare the color on the backup card with each choice. The matching value is red."
+            }
+          ]
+        },
+        {
+          "title": "Confirm the number",
+          "variants": [
+            {
+              "context": "Synthetic Horseplay L3. The entry card lists number 10.",
+              "prompt": "Which number matches the entry card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Horseplay L3. The practice card lists number 20.",
+              "prompt": "Which number matches the practice card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Horseplay L3. The review card lists number 30.",
+              "prompt": "Which number matches the review card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists number 10. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0,
+              "explanation": "Compare the number on the partner card with each choice. The matching value is 10."
+            },
+            {
+              "prompt": "A backup card lists number 20. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1,
+              "explanation": "Compare the number on the backup card with each choice. The matching value is 20."
+            }
+          ]
+        },
+        {
+          "title": "Verify the final code",
+          "variants": [
+            {
+              "context": "Synthetic Horseplay L3. The entry card lists code AB.",
+              "prompt": "Which code matches the entry card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Horseplay L3. The practice card lists code CD.",
+              "prompt": "Which code matches the practice card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Horseplay L3. The review card lists code EF.",
+              "prompt": "Which code matches the review card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists code AB. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0,
+              "explanation": "Compare the code on the partner card with each choice. The matching value is AB."
+            },
+            {
+              "prompt": "A backup card lists code CD. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1,
+              "explanation": "Compare the code on the backup card with each choice. The matching value is CD."
+            }
+          ]
+        }
+      ],
+      "reflection": null
+    },
+    {
+      "catalogId": "fixture-3-4",
+      "category": "Horseplay",
+      "level": 4,
+      "title": "Synthetic Horseplay L4",
+      "objectives": null,
+      "reflection": "Synthetic Horseplay reflection. What keeps happening, what could affect it, what might you try and what support would help? You may ask to talk privately."
+    },
+    {
+      "catalogId": "phase3b3-infraction-0",
+      "category": "Dress Code",
+      "level": 1,
+      "title": "Synthetic Dress Code L1",
+      "objectives": [
+        {
+          "title": "Read the key",
+          "variants": [
+            {
+              "context": "Synthetic Dress Code L1. The entry card lists key oak.",
+              "prompt": "Which key matches the entry card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Dress Code L1. The practice card lists key elm.",
+              "prompt": "Which key matches the practice card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Dress Code L1. The review card lists key fir.",
+              "prompt": "Which key matches the review card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists key oak. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0,
+              "explanation": "Compare the key on the partner card with each choice. The matching value is oak."
+            },
+            {
+              "prompt": "A backup card lists key elm. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1,
+              "explanation": "Compare the key on the backup card with each choice. The matching value is elm."
+            }
+          ]
+        },
+        {
+          "title": "Match the symbol",
+          "variants": [
+            {
+              "context": "Synthetic Dress Code L1. The entry card lists symbol star.",
+              "prompt": "Which symbol matches the entry card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Dress Code L1. The practice card lists symbol circle.",
+              "prompt": "Which symbol matches the practice card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Dress Code L1. The review card lists symbol square.",
+              "prompt": "Which symbol matches the review card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists symbol star. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0,
+              "explanation": "Compare the symbol on the partner card with each choice. The matching value is star."
+            },
+            {
+              "prompt": "A backup card lists symbol circle. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1,
+              "explanation": "Compare the symbol on the backup card with each choice. The matching value is circle."
+            }
+          ]
+        },
+        {
+          "title": "Check the color",
+          "variants": [
+            {
+              "context": "Synthetic Dress Code L1. The entry card lists color blue.",
+              "prompt": "Which color matches the entry card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Dress Code L1. The practice card lists color red.",
+              "prompt": "Which color matches the practice card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Dress Code L1. The review card lists color yellow.",
+              "prompt": "Which color matches the review card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists color blue. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0,
+              "explanation": "Compare the color on the partner card with each choice. The matching value is blue."
+            },
+            {
+              "prompt": "A backup card lists color red. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1,
+              "explanation": "Compare the color on the backup card with each choice. The matching value is red."
+            }
+          ]
+        },
+        {
+          "title": "Confirm the number",
+          "variants": [
+            {
+              "context": "Synthetic Dress Code L1. The entry card lists number 10.",
+              "prompt": "Which number matches the entry card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Dress Code L1. The practice card lists number 20.",
+              "prompt": "Which number matches the practice card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Dress Code L1. The review card lists number 30.",
+              "prompt": "Which number matches the review card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists number 10. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0,
+              "explanation": "Compare the number on the partner card with each choice. The matching value is 10."
+            },
+            {
+              "prompt": "A backup card lists number 20. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1,
+              "explanation": "Compare the number on the backup card with each choice. The matching value is 20."
+            }
+          ]
+        },
+        {
+          "title": "Verify the final code",
+          "variants": [
+            {
+              "context": "Synthetic Dress Code L1. The entry card lists code AB.",
+              "prompt": "Which code matches the entry card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Dress Code L1. The practice card lists code CD.",
+              "prompt": "Which code matches the practice card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Dress Code L1. The review card lists code EF.",
+              "prompt": "Which code matches the review card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists code AB. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0,
+              "explanation": "Compare the code on the partner card with each choice. The matching value is AB."
+            },
+            {
+              "prompt": "A backup card lists code CD. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1,
+              "explanation": "Compare the code on the backup card with each choice. The matching value is CD."
+            }
+          ]
+        }
+      ],
+      "reflection": null
+    },
+    {
+      "catalogId": "phase3b3-infraction-1",
+      "category": "Dress Code",
+      "level": 2,
+      "title": "Synthetic Dress Code L2",
+      "objectives": [
+        {
+          "title": "Read the key",
+          "variants": [
+            {
+              "context": "Synthetic Dress Code L2. The entry card lists key oak.",
+              "prompt": "Which key matches the entry card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Dress Code L2. The practice card lists key elm.",
+              "prompt": "Which key matches the practice card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Dress Code L2. The review card lists key fir.",
+              "prompt": "Which key matches the review card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists key oak. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0,
+              "explanation": "Compare the key on the partner card with each choice. The matching value is oak."
+            },
+            {
+              "prompt": "A backup card lists key elm. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1,
+              "explanation": "Compare the key on the backup card with each choice. The matching value is elm."
+            }
+          ]
+        },
+        {
+          "title": "Match the symbol",
+          "variants": [
+            {
+              "context": "Synthetic Dress Code L2. The entry card lists symbol star.",
+              "prompt": "Which symbol matches the entry card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Dress Code L2. The practice card lists symbol circle.",
+              "prompt": "Which symbol matches the practice card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Dress Code L2. The review card lists symbol square.",
+              "prompt": "Which symbol matches the review card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists symbol star. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0,
+              "explanation": "Compare the symbol on the partner card with each choice. The matching value is star."
+            },
+            {
+              "prompt": "A backup card lists symbol circle. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1,
+              "explanation": "Compare the symbol on the backup card with each choice. The matching value is circle."
+            }
+          ]
+        },
+        {
+          "title": "Check the color",
+          "variants": [
+            {
+              "context": "Synthetic Dress Code L2. The entry card lists color blue.",
+              "prompt": "Which color matches the entry card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Dress Code L2. The practice card lists color red.",
+              "prompt": "Which color matches the practice card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Dress Code L2. The review card lists color yellow.",
+              "prompt": "Which color matches the review card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists color blue. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0,
+              "explanation": "Compare the color on the partner card with each choice. The matching value is blue."
+            },
+            {
+              "prompt": "A backup card lists color red. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1,
+              "explanation": "Compare the color on the backup card with each choice. The matching value is red."
+            }
+          ]
+        },
+        {
+          "title": "Confirm the number",
+          "variants": [
+            {
+              "context": "Synthetic Dress Code L2. The entry card lists number 10.",
+              "prompt": "Which number matches the entry card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Dress Code L2. The practice card lists number 20.",
+              "prompt": "Which number matches the practice card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Dress Code L2. The review card lists number 30.",
+              "prompt": "Which number matches the review card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists number 10. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0,
+              "explanation": "Compare the number on the partner card with each choice. The matching value is 10."
+            },
+            {
+              "prompt": "A backup card lists number 20. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1,
+              "explanation": "Compare the number on the backup card with each choice. The matching value is 20."
+            }
+          ]
+        },
+        {
+          "title": "Verify the final code",
+          "variants": [
+            {
+              "context": "Synthetic Dress Code L2. The entry card lists code AB.",
+              "prompt": "Which code matches the entry card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Dress Code L2. The practice card lists code CD.",
+              "prompt": "Which code matches the practice card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Dress Code L2. The review card lists code EF.",
+              "prompt": "Which code matches the review card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists code AB. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0,
+              "explanation": "Compare the code on the partner card with each choice. The matching value is AB."
+            },
+            {
+              "prompt": "A backup card lists code CD. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1,
+              "explanation": "Compare the code on the backup card with each choice. The matching value is CD."
+            }
+          ]
+        }
+      ],
+      "reflection": null
+    },
+    {
+      "catalogId": "phase3b3-infraction-2",
+      "category": "Dress Code",
+      "level": 3,
+      "title": "Synthetic Dress Code L3",
+      "objectives": [
+        {
+          "title": "Read the key",
+          "variants": [
+            {
+              "context": "Synthetic Dress Code L3. The entry card lists key oak.",
+              "prompt": "Which key matches the entry card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Dress Code L3. The practice card lists key elm.",
+              "prompt": "Which key matches the practice card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Dress Code L3. The review card lists key fir.",
+              "prompt": "Which key matches the review card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists key oak. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0,
+              "explanation": "Compare the key on the partner card with each choice. The matching value is oak."
+            },
+            {
+              "prompt": "A backup card lists key elm. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1,
+              "explanation": "Compare the key on the backup card with each choice. The matching value is elm."
+            }
+          ]
+        },
+        {
+          "title": "Match the symbol",
+          "variants": [
+            {
+              "context": "Synthetic Dress Code L3. The entry card lists symbol star.",
+              "prompt": "Which symbol matches the entry card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Dress Code L3. The practice card lists symbol circle.",
+              "prompt": "Which symbol matches the practice card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Dress Code L3. The review card lists symbol square.",
+              "prompt": "Which symbol matches the review card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists symbol star. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0,
+              "explanation": "Compare the symbol on the partner card with each choice. The matching value is star."
+            },
+            {
+              "prompt": "A backup card lists symbol circle. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1,
+              "explanation": "Compare the symbol on the backup card with each choice. The matching value is circle."
+            }
+          ]
+        },
+        {
+          "title": "Check the color",
+          "variants": [
+            {
+              "context": "Synthetic Dress Code L3. The entry card lists color blue.",
+              "prompt": "Which color matches the entry card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Dress Code L3. The practice card lists color red.",
+              "prompt": "Which color matches the practice card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Dress Code L3. The review card lists color yellow.",
+              "prompt": "Which color matches the review card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists color blue. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0,
+              "explanation": "Compare the color on the partner card with each choice. The matching value is blue."
+            },
+            {
+              "prompt": "A backup card lists color red. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1,
+              "explanation": "Compare the color on the backup card with each choice. The matching value is red."
+            }
+          ]
+        },
+        {
+          "title": "Confirm the number",
+          "variants": [
+            {
+              "context": "Synthetic Dress Code L3. The entry card lists number 10.",
+              "prompt": "Which number matches the entry card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Dress Code L3. The practice card lists number 20.",
+              "prompt": "Which number matches the practice card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Dress Code L3. The review card lists number 30.",
+              "prompt": "Which number matches the review card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists number 10. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0,
+              "explanation": "Compare the number on the partner card with each choice. The matching value is 10."
+            },
+            {
+              "prompt": "A backup card lists number 20. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1,
+              "explanation": "Compare the number on the backup card with each choice. The matching value is 20."
+            }
+          ]
+        },
+        {
+          "title": "Verify the final code",
+          "variants": [
+            {
+              "context": "Synthetic Dress Code L3. The entry card lists code AB.",
+              "prompt": "Which code matches the entry card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Dress Code L3. The practice card lists code CD.",
+              "prompt": "Which code matches the practice card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Dress Code L3. The review card lists code EF.",
+              "prompt": "Which code matches the review card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists code AB. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0,
+              "explanation": "Compare the code on the partner card with each choice. The matching value is AB."
+            },
+            {
+              "prompt": "A backup card lists code CD. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1,
+              "explanation": "Compare the code on the backup card with each choice. The matching value is CD."
+            }
+          ]
+        }
+      ],
+      "reflection": null
+    },
+    {
+      "catalogId": "phase3b3-infraction-3",
+      "category": "Dress Code",
+      "level": 4,
+      "title": "Synthetic Dress Code L4",
+      "objectives": null,
+      "reflection": "Synthetic Dress Code reflection. What keeps happening, what could affect it, what might you try and what support would help? You may ask to talk privately."
+    },
+    {
+      "catalogId": "fixture-5-1",
+      "category": "Inappropriate Language",
+      "level": 1,
+      "title": "Synthetic Inappropriate Language L1",
+      "objectives": [
+        {
+          "title": "Read the key",
+          "variants": [
+            {
+              "context": "Synthetic Inappropriate Language L1. The entry card lists key oak.",
+              "prompt": "Which key matches the entry card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Inappropriate Language L1. The practice card lists key elm.",
+              "prompt": "Which key matches the practice card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Inappropriate Language L1. The review card lists key fir.",
+              "prompt": "Which key matches the review card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists key oak. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0,
+              "explanation": "Compare the key on the partner card with each choice. The matching value is oak."
+            },
+            {
+              "prompt": "A backup card lists key elm. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1,
+              "explanation": "Compare the key on the backup card with each choice. The matching value is elm."
+            }
+          ]
+        },
+        {
+          "title": "Match the symbol",
+          "variants": [
+            {
+              "context": "Synthetic Inappropriate Language L1. The entry card lists symbol star.",
+              "prompt": "Which symbol matches the entry card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Inappropriate Language L1. The practice card lists symbol circle.",
+              "prompt": "Which symbol matches the practice card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Inappropriate Language L1. The review card lists symbol square.",
+              "prompt": "Which symbol matches the review card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists symbol star. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0,
+              "explanation": "Compare the symbol on the partner card with each choice. The matching value is star."
+            },
+            {
+              "prompt": "A backup card lists symbol circle. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1,
+              "explanation": "Compare the symbol on the backup card with each choice. The matching value is circle."
+            }
+          ]
+        },
+        {
+          "title": "Check the color",
+          "variants": [
+            {
+              "context": "Synthetic Inappropriate Language L1. The entry card lists color blue.",
+              "prompt": "Which color matches the entry card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Inappropriate Language L1. The practice card lists color red.",
+              "prompt": "Which color matches the practice card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Inappropriate Language L1. The review card lists color yellow.",
+              "prompt": "Which color matches the review card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists color blue. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0,
+              "explanation": "Compare the color on the partner card with each choice. The matching value is blue."
+            },
+            {
+              "prompt": "A backup card lists color red. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1,
+              "explanation": "Compare the color on the backup card with each choice. The matching value is red."
+            }
+          ]
+        },
+        {
+          "title": "Confirm the number",
+          "variants": [
+            {
+              "context": "Synthetic Inappropriate Language L1. The entry card lists number 10.",
+              "prompt": "Which number matches the entry card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Inappropriate Language L1. The practice card lists number 20.",
+              "prompt": "Which number matches the practice card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Inappropriate Language L1. The review card lists number 30.",
+              "prompt": "Which number matches the review card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists number 10. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0,
+              "explanation": "Compare the number on the partner card with each choice. The matching value is 10."
+            },
+            {
+              "prompt": "A backup card lists number 20. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1,
+              "explanation": "Compare the number on the backup card with each choice. The matching value is 20."
+            }
+          ]
+        },
+        {
+          "title": "Verify the final code",
+          "variants": [
+            {
+              "context": "Synthetic Inappropriate Language L1. The entry card lists code AB.",
+              "prompt": "Which code matches the entry card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Inappropriate Language L1. The practice card lists code CD.",
+              "prompt": "Which code matches the practice card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Inappropriate Language L1. The review card lists code EF.",
+              "prompt": "Which code matches the review card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists code AB. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0,
+              "explanation": "Compare the code on the partner card with each choice. The matching value is AB."
+            },
+            {
+              "prompt": "A backup card lists code CD. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1,
+              "explanation": "Compare the code on the backup card with each choice. The matching value is CD."
+            }
+          ]
+        }
+      ],
+      "reflection": null
+    },
+    {
+      "catalogId": "fixture-5-2",
+      "category": "Inappropriate Language",
+      "level": 2,
+      "title": "Synthetic Inappropriate Language L2",
+      "objectives": [
+        {
+          "title": "Read the key",
+          "variants": [
+            {
+              "context": "Synthetic Inappropriate Language L2. The entry card lists key oak.",
+              "prompt": "Which key matches the entry card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Inappropriate Language L2. The practice card lists key elm.",
+              "prompt": "Which key matches the practice card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Inappropriate Language L2. The review card lists key fir.",
+              "prompt": "Which key matches the review card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists key oak. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0,
+              "explanation": "Compare the key on the partner card with each choice. The matching value is oak."
+            },
+            {
+              "prompt": "A backup card lists key elm. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1,
+              "explanation": "Compare the key on the backup card with each choice. The matching value is elm."
+            }
+          ]
+        },
+        {
+          "title": "Match the symbol",
+          "variants": [
+            {
+              "context": "Synthetic Inappropriate Language L2. The entry card lists symbol star.",
+              "prompt": "Which symbol matches the entry card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Inappropriate Language L2. The practice card lists symbol circle.",
+              "prompt": "Which symbol matches the practice card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Inappropriate Language L2. The review card lists symbol square.",
+              "prompt": "Which symbol matches the review card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists symbol star. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0,
+              "explanation": "Compare the symbol on the partner card with each choice. The matching value is star."
+            },
+            {
+              "prompt": "A backup card lists symbol circle. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1,
+              "explanation": "Compare the symbol on the backup card with each choice. The matching value is circle."
+            }
+          ]
+        },
+        {
+          "title": "Check the color",
+          "variants": [
+            {
+              "context": "Synthetic Inappropriate Language L2. The entry card lists color blue.",
+              "prompt": "Which color matches the entry card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Inappropriate Language L2. The practice card lists color red.",
+              "prompt": "Which color matches the practice card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Inappropriate Language L2. The review card lists color yellow.",
+              "prompt": "Which color matches the review card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists color blue. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0,
+              "explanation": "Compare the color on the partner card with each choice. The matching value is blue."
+            },
+            {
+              "prompt": "A backup card lists color red. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1,
+              "explanation": "Compare the color on the backup card with each choice. The matching value is red."
+            }
+          ]
+        },
+        {
+          "title": "Confirm the number",
+          "variants": [
+            {
+              "context": "Synthetic Inappropriate Language L2. The entry card lists number 10.",
+              "prompt": "Which number matches the entry card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Inappropriate Language L2. The practice card lists number 20.",
+              "prompt": "Which number matches the practice card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Inappropriate Language L2. The review card lists number 30.",
+              "prompt": "Which number matches the review card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists number 10. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0,
+              "explanation": "Compare the number on the partner card with each choice. The matching value is 10."
+            },
+            {
+              "prompt": "A backup card lists number 20. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1,
+              "explanation": "Compare the number on the backup card with each choice. The matching value is 20."
+            }
+          ]
+        },
+        {
+          "title": "Verify the final code",
+          "variants": [
+            {
+              "context": "Synthetic Inappropriate Language L2. The entry card lists code AB.",
+              "prompt": "Which code matches the entry card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Inappropriate Language L2. The practice card lists code CD.",
+              "prompt": "Which code matches the practice card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Inappropriate Language L2. The review card lists code EF.",
+              "prompt": "Which code matches the review card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists code AB. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0,
+              "explanation": "Compare the code on the partner card with each choice. The matching value is AB."
+            },
+            {
+              "prompt": "A backup card lists code CD. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1,
+              "explanation": "Compare the code on the backup card with each choice. The matching value is CD."
+            }
+          ]
+        }
+      ],
+      "reflection": null
+    },
+    {
+      "catalogId": "fixture-5-3",
+      "category": "Inappropriate Language",
+      "level": 3,
+      "title": "Synthetic Inappropriate Language L3",
+      "objectives": [
+        {
+          "title": "Read the key",
+          "variants": [
+            {
+              "context": "Synthetic Inappropriate Language L3. The entry card lists key oak.",
+              "prompt": "Which key matches the entry card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Inappropriate Language L3. The practice card lists key elm.",
+              "prompt": "Which key matches the practice card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Inappropriate Language L3. The review card lists key fir.",
+              "prompt": "Which key matches the review card?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists key oak. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 0,
+              "explanation": "Compare the key on the partner card with each choice. The matching value is oak."
+            },
+            {
+              "prompt": "A backup card lists key elm. Which matches?",
+              "choices": [
+                "oak",
+                "elm",
+                "fir",
+                "ash"
+              ],
+              "correct": 1,
+              "explanation": "Compare the key on the backup card with each choice. The matching value is elm."
+            }
+          ]
+        },
+        {
+          "title": "Match the symbol",
+          "variants": [
+            {
+              "context": "Synthetic Inappropriate Language L3. The entry card lists symbol star.",
+              "prompt": "Which symbol matches the entry card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Inappropriate Language L3. The practice card lists symbol circle.",
+              "prompt": "Which symbol matches the practice card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Inappropriate Language L3. The review card lists symbol square.",
+              "prompt": "Which symbol matches the review card?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists symbol star. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 0,
+              "explanation": "Compare the symbol on the partner card with each choice. The matching value is star."
+            },
+            {
+              "prompt": "A backup card lists symbol circle. Which matches?",
+              "choices": [
+                "star",
+                "circle",
+                "square",
+                "triangle"
+              ],
+              "correct": 1,
+              "explanation": "Compare the symbol on the backup card with each choice. The matching value is circle."
+            }
+          ]
+        },
+        {
+          "title": "Check the color",
+          "variants": [
+            {
+              "context": "Synthetic Inappropriate Language L3. The entry card lists color blue.",
+              "prompt": "Which color matches the entry card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Inappropriate Language L3. The practice card lists color red.",
+              "prompt": "Which color matches the practice card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Inappropriate Language L3. The review card lists color yellow.",
+              "prompt": "Which color matches the review card?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists color blue. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 0,
+              "explanation": "Compare the color on the partner card with each choice. The matching value is blue."
+            },
+            {
+              "prompt": "A backup card lists color red. Which matches?",
+              "choices": [
+                "blue",
+                "red",
+                "yellow",
+                "green"
+              ],
+              "correct": 1,
+              "explanation": "Compare the color on the backup card with each choice. The matching value is red."
+            }
+          ]
+        },
+        {
+          "title": "Confirm the number",
+          "variants": [
+            {
+              "context": "Synthetic Inappropriate Language L3. The entry card lists number 10.",
+              "prompt": "Which number matches the entry card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Inappropriate Language L3. The practice card lists number 20.",
+              "prompt": "Which number matches the practice card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Inappropriate Language L3. The review card lists number 30.",
+              "prompt": "Which number matches the review card?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists number 10. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 0,
+              "explanation": "Compare the number on the partner card with each choice. The matching value is 10."
+            },
+            {
+              "prompt": "A backup card lists number 20. Which matches?",
+              "choices": [
+                "10",
+                "20",
+                "30",
+                "40"
+              ],
+              "correct": 1,
+              "explanation": "Compare the number on the backup card with each choice. The matching value is 20."
+            }
+          ]
+        },
+        {
+          "title": "Verify the final code",
+          "variants": [
+            {
+              "context": "Synthetic Inappropriate Language L3. The entry card lists code AB.",
+              "prompt": "Which code matches the entry card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0
+            },
+            {
+              "context": "Synthetic Inappropriate Language L3. The practice card lists code CD.",
+              "prompt": "Which code matches the practice card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1
+            },
+            {
+              "context": "Synthetic Inappropriate Language L3. The review card lists code EF.",
+              "prompt": "Which code matches the review card?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 2
+            }
+          ],
+          "corrections": [
+            {
+              "prompt": "A partner card lists code AB. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 0,
+              "explanation": "Compare the code on the partner card with each choice. The matching value is AB."
+            },
+            {
+              "prompt": "A backup card lists code CD. Which matches?",
+              "choices": [
+                "AB",
+                "CD",
+                "EF",
+                "GH"
+              ],
+              "correct": 1,
+              "explanation": "Compare the code on the backup card with each choice. The matching value is CD."
+            }
+          ]
+        }
+      ],
+      "reflection": null
+    },
+    {
+      "catalogId": "fixture-5-4",
+      "category": "Inappropriate Language",
+      "level": 4,
+      "title": "Synthetic Inappropriate Language L4",
+      "objectives": null,
+      "reflection": "Synthetic Inappropriate Language reflection. What keeps happening, what could affect it, what might you try and what support would help? You may ask to talk privately."
+    }
+  ]
+}

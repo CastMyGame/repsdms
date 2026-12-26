@@ -23,6 +23,13 @@ public class AssignmentResolver {
     @org.springframework.beans.factory.annotation.Autowired(required=false)
     public void setCanonicalWorkflowAccess(com.reps.demogcloud.services.tenancy.CanonicalWorkflowAccess value){canonical=value;}
     @org.springframework.beans.factory.annotation.Autowired(required=false) private org.springframework.data.mongodb.core.MongoTemplate mongo;
+    private CurriculumStore curriculum;
+
+    private synchronized CurriculumStore releases() {
+        if (curriculum == null) curriculum = new CurriculumStore(mongo.getDb());
+        return curriculum;
+    }
+
     private static String key(String s) { return s==null?"":s.trim().replaceAll("\\s+"," ").toLowerCase(Locale.ROOT); }
     public boolean belongs(AssignmentTemplate t, String school) {
         if(canonical!=null)return canonical.templateOwner(t);
@@ -36,7 +43,9 @@ public class AssignmentResolver {
     }
     public AssignmentTemplate pinned(String id, Object record) {
         AssignmentTemplate t;
-        try{t=canonical==null?templates.findById(id).orElseThrow(()->new IllegalArgumentException("The assigned template is unavailable; staff must review this case")):canonical.template(id);}
+        if (id != null && id.startsWith(CurriculumPackage.PREFIX)) {
+            t = releases().pinned(id);
+        } else try{t=canonical==null?templates.findById(id).orElseThrow(()->new IllegalArgumentException("The assigned template is unavailable; staff must review this case")):canonical.template(id);}
         catch(org.springframework.security.access.AccessDeniedException unavailable){throw new IllegalArgumentException("The assigned template is unavailable; staff must review this case");}
         boolean owned=record instanceof String label?belongs(t,label):belongs(t,record);
         if (!t.isActive() || !owned) throw new IllegalArgumentException("The assigned template is unavailable; staff must review this case");
@@ -74,6 +83,10 @@ public class AssignmentResolver {
         if (customAuthoringEnabled && level != 4) {
             var schoolDefaults=candidates.stream().filter(t -> t.getScope()==AssignmentTemplate.Scope.SCHOOL_DEFAULT).toList();
             if(!schoolDefaults.isEmpty()) return unique(schoolDefaults);
+        }
+        if (mongo != null && CurriculumPackage.CATEGORIES.contains(infraction)) {
+            var released = releases().active(infraction, level);
+            if (released != null) return released;
         }
         var defaults=candidates.stream().filter(AssignmentResolver::isRepsDefault).toList();
         if(!defaults.isEmpty()) return unique(defaults);
