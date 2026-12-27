@@ -1,5 +1,7 @@
 package com.reps.demogcloud.services.email;
 
+import com.reps.demogcloud.models.DisciplinePolicy;
+
 import com.reps.demogcloud.services.translation.TranslationService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -337,11 +339,16 @@ public class EmailTemplateBuilderService {
     public boolean positive(String name) {
         return com.reps.demogcloud.models.enums.InfractionType.POSITIVE.getLabel().equalsIgnoreCase(name);
     }
+    private static boolean officeEvent(String kind, java.util.Map<String,String> content) {
+        return "office".equals(kind) || ("punishment".equals(kind) && "CLOSED".equals(content.get("status"))
+                && DisciplinePolicy.escalation(content.get("infractionName"), content.get("infractionLevel"), false));
+    }
+
     public String buildManagedSubject(String kind,java.util.Map<String,String> content,String lang) {
         boolean es="es".equals(normalizeLanguage(lang));
         if(positive(content.get("infractionName")) || "SO".equals(content.get("status")))
             return es ? "Reconocimiento positivo" : "Positive recognition";
-        if("office".equals(kind)) return es ? "Actualización de referencia a la dirección" : "Office referral update";
+        if(officeEvent(kind, content)) return es ? "Actualización de referencia a la dirección" : "Office referral update";
         if("guidance".equals(kind) || com.reps.demogcloud.models.enums.InfractionType.isSpecialCase(content.get("infractionName")))
             return es ? "Actualización escolar" : "School update";
         return es ? "Actualización de referencia escolar" : "School referral update";
@@ -360,7 +367,7 @@ public class EmailTemplateBuilderService {
         if("guidance".equals(kind) || "Academic Concern".equalsIgnoreCase(name) || "Behavioral Concern".equalsIgnoreCase(name))
             return fillSubject(es ? "{{schoolName}} Actualización escolar para {{studentFullName}}" : "{{schoolName}} School update for {{studentFullName}}",
                     java.util.Map.of("schoolName",school,"studentFullName",first+" "+last));
-        return buildSubject(school,first,last,lang,"office".equals(kind));
+        return buildSubject(school,first,last,lang,officeEvent(kind, content));
     }
     public String buildCaseMessage(String kind,String event,java.util.Map<String,String> content,
                                    String first,String last,String contact,String lang) {
@@ -372,6 +379,8 @@ public class EmailTemplateBuilderService {
             String description=content.get("description");
             if(positive(name) || "SO".equals(content.get("status"))) return buildPositiveMessage(first,last,description,lang);
             fields.put("description",translateUserInput(description,lang));
+            if (("punishment".equals(kind) && officeEvent(kind, content)) || "true".equals(content.get("requiredReflection")))
+                return buildOfficeReferralMessage(first, last, name, fields.get("description"), lang);
             if("office".equals(kind)) return fillTemplate(es ? OFFICE_CREATED_ES : OFFICE_CREATED_EN,fields);
             if("guidance".equals(kind) || com.reps.demogcloud.models.enums.InfractionType.isSpecialCase(name))
                 return fillTemplate(es ? SCHOOL_UPDATE_ES : SCHOOL_UPDATE_EN,fields);

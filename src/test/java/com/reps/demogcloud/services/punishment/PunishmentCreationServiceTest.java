@@ -125,12 +125,12 @@ class PunishmentCreationServiceTest {
     }
 
     @Test
-    void createNewPunishForm_shouldHandleLevelFourReferral_whenClosedTimesAtLeastFour() throws MessagingException {
+    void createNewPunishForm_shouldHandleLevelFourReferral_whenEventIsLevelFour() throws MessagingException {
         PunishmentFormRequest request = baseRequest(false);
         Student student = baseStudent();
         School school = baseSchool(4);
         Infraction infraction = baseInfraction("Tardy");
-        Punishment punishment = basePunishment("2", 4);
+        Punishment punishment = basePunishment("4", 4);
 
         PunishmentResponse response = mock(PunishmentResponse.class);
 
@@ -277,11 +277,11 @@ class PunishmentCreationServiceTest {
         when(punishmentUtils.fetchStudent("student1@school.com")).thenReturn(student1);
         when(punishmentUtils.fetchStudent("student2@school.com")).thenReturn(student2);
         when(punishmentUtils.fetchSchool("Test School")).thenReturn(Optional.of(school));
-        when(punishmentUtils.resolveInfraction(request1, school, 4)).thenReturn(infraction1);
-        when(punishmentUtils.resolveInfraction(request2, school, 4)).thenReturn(infraction2);
-        when(punishmentUtils.buildPunishment(eq(request1), eq(infraction1), eq(student1), eq(4), any(LocalDate.class)))
+        when(punishmentUtils.resolveInfraction(request1, school)).thenReturn(infraction1);
+        when(punishmentUtils.resolveInfraction(request2, school)).thenReturn(infraction2);
+        when(punishmentUtils.buildPunishment(eq(request1), eq(infraction1), eq(student1), any(LocalDate.class)))
                 .thenReturn(punishment1);
-        when(punishmentUtils.buildPunishment(eq(request2), eq(infraction2), eq(student2), eq(4), any(LocalDate.class)))
+        when(punishmentUtils.buildPunishment(eq(request2), eq(infraction2), eq(student2), any(LocalDate.class)))
                 .thenReturn(punishment2);
         when(assignmentService.resolveForCase(anyString(), anyString(), anyString(), anyInt()))
                 .thenThrow(new RuntimeException("ignore template"));
@@ -307,8 +307,8 @@ class PunishmentCreationServiceTest {
     ) {
         when(punishmentUtils.fetchStudent(request.getStudentEmail())).thenReturn(student);
         when(punishmentUtils.fetchSchool(student.getSchool())).thenReturn(Optional.of(school));
-        when(punishmentUtils.resolveInfraction(request, school, school.getMaxPunishLevel())).thenReturn(infraction);
-        when(punishmentUtils.buildPunishment(eq(request), eq(infraction), eq(student), eq(school.getMaxPunishLevel()), any(LocalDate.class)))
+        when(punishmentUtils.resolveInfraction(request, school)).thenReturn(infraction);
+        when(punishmentUtils.buildPunishment(eq(request), eq(infraction), eq(student), any(LocalDate.class)))
                 .thenReturn(punishment);
     }
 

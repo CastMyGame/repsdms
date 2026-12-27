@@ -1,5 +1,7 @@
 package com.reps.demogcloud.services.punishment;
 
+import com.reps.demogcloud.models.DisciplinePolicy;
+
 import com.reps.demogcloud.models.assignments.AssignmentTemplate;
 import com.reps.demogcloud.models.enums.InfractionType;
 import com.reps.demogcloud.models.infraction.Infraction;
@@ -74,18 +76,18 @@ public class PunishmentCreationService {
         School school = schoolOpt.orElseThrow(() ->
                 new IllegalStateException("School not found: " + student.getSchool())
         );
-        int maxLevel = school.getMaxPunishLevel();
 
-        Infraction infraction = punishmentUtils.resolveInfraction(formRequest, school, maxLevel);
-        Punishment punishment = punishmentUtils.buildPunishment(formRequest, infraction, student, maxLevel, now);
+        Infraction infraction = punishmentUtils.resolveInfraction(formRequest, school);
+        Punishment punishment = punishmentUtils.buildPunishment(formRequest, infraction, student, now);
+        boolean ordinary = DisciplinePolicy.ordinary(infraction.getInfractionName(), formRequest.isAdminReferral());
+        boolean escalation = DisciplinePolicy.escalation(infraction.getInfractionName(), punishment.getInfractionLevel(), formRequest.isAdminReferral());
         if (managedId != null) punishment.setPunishmentId(managedId);
         if(canonical!=null){
-            if(formRequest.isAdminReferral() || punishment.getClosedTimes()>=4)canonical.prepare(com.reps.demogcloud.services.tenancy.CanonicalCoreWorkflows.Kind.OFFICE,student);
+            if(formRequest.isAdminReferral() || escalation)canonical.prepare(com.reps.demogcloud.services.tenancy.CanonicalCoreWorkflows.Kind.OFFICE,student);
             if(formRequest.getGuidanceDescription()!=null && !formRequest.getGuidanceDescription().isBlank())canonical.prepare(com.reps.demogcloud.services.tenancy.CanonicalCoreWorkflows.Kind.GUIDANCE,student);
         }
 
-        if (!InfractionType.isSpecialCase(infraction.getInfractionName()) && !formRequest.isAdminReferral()
-                && punishment.getClosedTimes()<4) try {
+        if (ordinary && !escalation) try {
             int level = Integer.parseInt(punishment.getInfractionLevel());
             if(level<1) throw new IllegalArgumentException("Invalid assignment level");
 
@@ -108,8 +110,7 @@ public class PunishmentCreationService {
             log.info("Assignment could not be attached; case creation continues with assignment unavailable");
         }
 
-        if (reflectionsEnabled && !formRequest.isAdminReferral() && !InfractionType.isSpecialCase(infraction.getInfractionName())
-                && punishment.getClosedTimes() == 4 && "4".equals(punishment.getInfractionLevel())) {
+        if (reflectionsEnabled && escalation) {
             if (managedId == null) {
                 String id = requiredNotifications.creationId("reflection", student.getStudentEmail(),
                         java.util.Arrays.asList(formRequest.getInfractionName(), formRequest.getInfractionPeriod(),
@@ -158,7 +159,7 @@ public class PunishmentCreationService {
             return punishmentUtils.handleBasicClose("PENDING", formRequest, punishment, student, now);
         }
 
-        if (punishment.getClosedTimes() >= 4) {
+        if (DisciplinePolicy.escalation(infractionName, punishment.getInfractionLevel(), isAdminReferral)) {
             return punishmentUtils.handleLevelFourReferral(formRequest, punishment, student);
         }
 

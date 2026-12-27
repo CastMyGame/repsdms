@@ -35,23 +35,12 @@ public class SchoolService {
         if (canonical==null && !access.sameSchool(schoolName))
             throw new org.springframework.security.access.AccessDeniedException("Access denied");
         // Validate the complete allowlist before any mutation. Identity/location remain maintenance-only.
-        if (updates == null || updates.isEmpty() || !java.util.Set.of("currency", "maxPunishLevel").containsAll(updates.keySet()))
-            throw new IllegalArgumentException("Only currency and maxPunishLevel may be edited.");
-        var update = new org.springframework.data.mongodb.core.query.Update();
-        for (var entry : updates.entrySet()) {
-            if ("currency".equals(entry.getKey())) {
-                String label = entry.getValue() == null ? "" : entry.getValue().trim();
-                if (label.isEmpty() || label.length() > 80 || label.chars().anyMatch(Character::isISOControl))
-                    throw new IllegalArgumentException("Currency label must contain 1 to 80 printable characters.");
-                update.set("currency", label);
-            } else {
-                int level;
-                try { level = Integer.parseInt(entry.getValue()); }
-                catch (Exception invalid) { throw new IllegalArgumentException("maxPunishLevel must be a whole number from 1 to 4."); }
-                if (level < 1 || level > 4) throw new IllegalArgumentException("maxPunishLevel must be a whole number from 1 to 4.");
-                update.set("maxPunishLevel", level);
-            }
-        }
+        if (updates == null || !updates.keySet().equals(java.util.Set.of("currency")))
+            throw new IllegalArgumentException("Only currency may be edited.");
+        String label = updates.get("currency") == null ? "" : updates.get("currency").trim();
+        if (label.isEmpty() || label.length() > 80 || label.chars().anyMatch(Character::isISOControl))
+            throw new IllegalArgumentException("Currency label must contain 1 to 80 printable characters.");
+        var update = new org.springframework.data.mongodb.core.query.Update().set("currency", label);
         School school;
         try { school = canonical==null?schoolRepository.findBySchoolNameIgnoreCase(users.getCurrentUserSchool()).orElse(null):canonical.school(); }
         catch (org.springframework.dao.IncorrectResultSizeDataAccessException ambiguous) {

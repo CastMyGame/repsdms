@@ -30,12 +30,12 @@ class SchoolServiceTest {
         admin();var school=new School();school.setSchoolName("Testing");school.setSchoolIdNumber("trusted");
         when(schoolRepository.findBySchoolNameIgnoreCase("Testing")).thenReturn(Optional.of(school));
         when(mongo.findAndModify(any(Query.class),any(Update.class),any(FindAndModifyOptions.class),eq(School.class))).thenReturn(school);
-        assertSame(school,schoolService.editSchool("Testing",Map.of("currency"," Points ","maxPunishLevel","4")).getSchool());
+        assertSame(school,schoolService.editSchool("Testing",Map.of("currency"," Points ")).getSchool());
         var query=ArgumentCaptor.forClass(Query.class);var update=ArgumentCaptor.forClass(Update.class);
         verify(mongo).findAndModify(query.capture(),update.capture(),any(FindAndModifyOptions.class),eq(School.class));
         assertEquals("trusted",query.getValue().getQueryObject().getString("_id"));
         assertEquals("Testing",query.getValue().getQueryObject().getString("schoolName"));
-        assertEquals(new org.bson.Document("$set",new org.bson.Document("currency","Points").append("maxPunishLevel",4)),update.getValue().getUpdateObject());
+        assertEquals(new org.bson.Document("$set",new org.bson.Document("currency","Points")),update.getValue().getUpdateObject());
         verify(schoolRepository,never()).save(any());
     }
     @Test void missingSchoolCannotBeCreatedBySettings() {
