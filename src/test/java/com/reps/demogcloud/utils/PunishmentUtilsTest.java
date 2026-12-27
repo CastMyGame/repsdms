@@ -36,6 +36,12 @@ import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class PunishmentUtilsTest {
+    private School testingSchool() {
+        School school = new School();
+        school.setSchoolName("Testing");
+        return school;
+    }
+
     @org.mockito.Mock
     private com.reps.demogcloud.services.email.RequiredNotificationService requiredNotifications;
 
@@ -136,7 +142,7 @@ class PunishmentUtilsTest {
                 "student@test.com", "Tardy", "CLOSED"
         )).thenReturn(List.of());
 
-        String result = punishmentUtils.getClosedLevel("student@test.com", "Tardy", 4);
+        String result = punishmentUtils.getClosedLevel("student@test.com", "Tardy", testingSchool());
 
         assertEquals("1", result);
     }
@@ -144,16 +150,18 @@ class PunishmentUtilsTest {
     @Test
     void getClosedLevel_shouldReturnHighestClosedTimes_cappedAtMaxLevel() {
         Punishment p1 = new Punishment();
+        p1.setSchool("Testing");
         p1.setClosedTimes(2);
 
         Punishment p2 = new Punishment();
+        p2.setSchool("Testing");
         p2.setClosedTimes(7);
 
         when(punishRepository.findByStudentEmailIgnoreCaseAndInfractionNameAndStatus(
                 "student@test.com", "Tardy", "CLOSED"
         )).thenReturn(List.of(p1, p2));
 
-        String result = punishmentUtils.getClosedLevel("student@test.com", "Tardy", 4);
+        String result = punishmentUtils.getClosedLevel("student@test.com", "Tardy", testingSchool());
 
         assertEquals("4", result);
     }
@@ -166,6 +174,7 @@ class PunishmentUtilsTest {
         request.setAdminReferral(false);
 
         Punishment closed = new Punishment();
+        closed.setSchool("Testing");
         closed.setClosedTimes(2);
 
         Infraction infraction = new Infraction("tardy-2", "Tardy", "2");
@@ -176,7 +185,7 @@ class PunishmentUtilsTest {
         when(infractionRepository.findByInfractionNameAndInfractionLevel("Tardy", "2"))
                 .thenReturn(infraction);
 
-        Infraction result = punishmentUtils.resolveInfraction(request, new School(), 4);
+        Infraction result = punishmentUtils.resolveInfraction(request, testingSchool());
 
         assertSame(infraction, result);
         verify(infractionRepository).findByInfractionNameAndInfractionLevel("Tardy", "2");
@@ -193,7 +202,7 @@ class PunishmentUtilsTest {
         Infraction infraction = new Infraction("tardy-1", "Tardy", "1");
         when(infractionRepository.findByInfractionName("Tardy")).thenReturn(infraction);
 
-        Infraction result = punishmentUtils.resolveInfraction(request, new School(), 4);
+        Infraction result = punishmentUtils.resolveInfraction(request, testingSchool());
 
         assertSame(infraction, result);
         verify(infractionRepository).findByInfractionName("Tardy");
@@ -209,7 +218,7 @@ class PunishmentUtilsTest {
 
         for (int attempt = 0; attempt < 2; attempt++) {
             var failure = assertThrows(org.springframework.web.server.ResponseStatusException.class,
-                    () -> punishmentUtils.resolveInfraction(request, new School(), 4));
+                    () -> punishmentUtils.resolveInfraction(request, testingSchool()));
             assertEquals(422, failure.getStatusCode().value());
         }
         verifyNoInteractions(punishRepository);
@@ -232,16 +241,8 @@ class PunishmentUtilsTest {
         student.setStudentEmail("student@test.com");
         student.setSchool("Test School");
 
-        Punishment closed = new Punishment();
-        closed.setClosedTimes(2);
-
         LocalDate now = LocalDate.of(2026, 4, 1);
-
-        when(punishRepository.findByStudentEmailIgnoreCaseAndInfractionNameAndStatus(
-                "student@test.com", "Tardy", "CLOSED"
-        )).thenReturn(List.of(closed));
-
-        Punishment result = punishmentUtils.buildPunishment(request, infraction, student, 4, now);
+        Punishment result = punishmentUtils.buildPunishment(request, infraction, student, now);
 
         assertEquals("student@test.com", result.getStudentEmail());
         assertEquals("teacher@test.com", result.getTeacherEmail());
@@ -604,5 +605,36 @@ class PunishmentUtilsTest {
     @Test void positiveRecognitionCannotBypassTransactionBoundary() {
         assertThrows(IllegalStateException.class,()->punishmentUtils.handlePositiveShoutout(new PunishmentFormRequest(),new Punishment(),new Student(),LocalDate.now()));
         verifyNoInteractions(employeeService,punishRepository,emailService);
+    }
+
+    @Test
+    void fixedPolicyAcrossLegacySchoolsAndCategories() {
+        assertEquals(4, new School().getMaxPunishLevel());
+        for (int maximum = 0; maximum <= 6; maximum++) {
+            School school = testingSchool();
+            school.setMaxPunishLevel(maximum);
+            for (String name : List.of("Tardy", "Unauthorized Device/Cell Phone", "Disruptive Behavior",
+                    "Horseplay", "Dress Code", "Inappropriate Language")) {
+                var request = new PunishmentFormRequest();
+                request.setStudentEmail("student@test.com");
+                request.setInfractionName(name);
+                for (int counter : List.of(0, 2, 3, 4, 5, 7)) {
+                    var past = new Punishment();
+                    past.setSchool("Testing");
+                    past.setClosedTimes(counter);
+                    var other = new Punishment();
+                    other.setSchool("Other");
+                    other.setClosedTimes(9);
+                    when(punishRepository.findByStudentEmailIgnoreCaseAndInfractionNameAndStatus(
+                            request.getStudentEmail(), name, "CLOSED")).thenReturn(List.of(past, other));
+                    String level = Integer.toString(counter == 0 ? 1 : Math.min(counter, 4));
+                    var definition = new Infraction("id", name, level);
+                    when(infractionRepository.findByInfractionNameAndInfractionLevel(name, level)).thenReturn(definition);
+                    assertSame(definition, punishmentUtils.resolveInfraction(request, school));
+                    assertEquals(counter, past.getClosedTimes());
+                    assertEquals(maximum, school.getMaxPunishLevel());
+                }
+            }
+        }
     }
 }

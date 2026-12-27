@@ -1,5 +1,7 @@
 package com.reps.demogcloud.models.school;
 
+import com.reps.demogcloud.models.DisciplinePolicy;
+
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Getter;
@@ -18,7 +20,7 @@ public class School {
 
     private String schoolName;
 
-    private int maxPunishLevel = 4;
+    private int maxPunishLevel = DisciplinePolicy.OFFICE_LEVEL;
 
     private String currency;
 

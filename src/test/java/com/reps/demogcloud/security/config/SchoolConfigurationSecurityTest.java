@@ -86,18 +86,18 @@ class SchoolConfigurationSecurityTest {
         account.setSchool("Testing");mvc.perform(edit()).andExpect(status().isForbidden());noWrites();
     }
     @Test void validAdministratorUsesTargetedAllowlistUpdate() throws Exception {
-        mvc.perform(edit().param("maxPunishLevel","4")).andExpect(status().isOk()).andExpect(jsonPath("$.school.schoolIdNumber").value("trusted-school")).andExpect(jsonPath("$.school.normalizedKey").value("original"));
+        mvc.perform(edit()).andExpect(status().isOk()).andExpect(jsonPath("$.school.schoolIdNumber").value("trusted-school")).andExpect(jsonPath("$.school.normalizedKey").value("original"));
         var query=org.mockito.ArgumentCaptor.forClass(org.springframework.data.mongodb.core.query.Query.class);var update=org.mockito.ArgumentCaptor.forClass(org.springframework.data.mongodb.core.query.Update.class);
         verify(mongo).findAndModify(query.capture(),update.capture(),any(org.springframework.data.mongodb.core.FindAndModifyOptions.class),eq(com.reps.demogcloud.models.school.School.class));
         assertEquals("trusted-school",query.getValue().getQueryObject().getString("_id"));
-        assertEquals(new org.bson.Document("$set",new org.bson.Document("currency","Tokens").append("maxPunishLevel",4)),update.getValue().getUpdateObject());verify(schools,never()).save(any());
+        assertEquals(new org.bson.Document("$set",new org.bson.Document("currency","Tokens")),update.getValue().getUpdateObject());verify(schools,never()).save(any());
     }
     @Test void arbitraryIdentityLocationAndSchoolFieldsRejectWholeRequest() throws Exception {
         for(String field:List.of("schoolIdNumber","schoolName","normalizedKey","school","city","state","zip","enabled","roles","class","currency.balance","$set","unknown"))
             mvc.perform(edit().param(field,"forged")).andExpect(status().isBadRequest());noWrites();
     }
     @Test void invalidLevelAndCurrencyCannotPartiallyUpdate() throws Exception {
-        for(String level:List.of("0","-1","5","2147483648","1.5","invalid",""))mvc.perform(edit().param("maxPunishLevel",level)).andExpect(status().isBadRequest());
+        for(String level:List.of("0","1","2","3","4","5","6","-1","2147483648","1.5","invalid",""))mvc.perform(edit().param("maxPunishLevel",level)).andExpect(status().isBadRequest());
         for(String label:List.of("","  ","x".repeat(81),"bad\nlabel"))mvc.perform(put("/school/v1/Testing").with(user(STAFF)).param("currency",label)).andExpect(status().isBadRequest());noWrites();
     }
     @Test void disabledArchivedPendingAndMissingStaffAreDenied() throws Exception {

@@ -1,7 +1,8 @@
 package com.reps.demogcloud.services.email;
 
+import com.reps.demogcloud.models.DisciplinePolicy;
+
 import com.reps.demogcloud.data.InfractionRepository;
-import com.reps.demogcloud.data.PunishRepository;
 import com.reps.demogcloud.data.SchoolRepository;
 import com.reps.demogcloud.data.StudentRepository;
 import com.reps.demogcloud.models.infraction.Infraction;
@@ -18,8 +19,6 @@ import org.springframework.mail.MailException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -29,7 +28,6 @@ public class EmailReferralService {
 
     private final EmailTemplateBuilderService emailTemplateBuilderService;
     private final EmailNotificationService notificationService;
-    private final PunishRepository punishRepository;
     private final StudentRepository studentRepository;
     private final InfractionRepository infractionRepository;
     private final SchoolRepository schoolRepository;
@@ -50,39 +48,11 @@ public class EmailReferralService {
         PunishmentResponse response = setUpPunishmentResponse(punishment, student);
         response.setSubject(ourSchool.getSchoolName() + " Referral for " + student.getFirstName() + " " + student.getLastName());
 
-        if (punishment.getClosedTimes() == ourSchool.getMaxPunishLevel()) {
-            punishment.setTimeClosed(LocalDate.now());
-            punishment.setStatus("REFERRAL");
-            punishRepository.save(punishment);
+        if (DisciplinePolicy.escalation(infraction.getInfractionName(), punishment.getInfractionLevel(), formRequest.isAdminReferral())
+                && !"CFR".equals(punishment.getStatus())) {
 
-            List<Punishment> history = new ArrayList<>();
-            history.addAll(punishRepository.findByStudentEmailIgnoreCaseAndInfractionIdAndStatusAndArchived(
-                    student.getStudentEmail(), infraction.getInfractionName(), "CLOSED", false));
-            history.addAll(punishRepository.findByStudentEmailIgnoreCaseAndInfractionIdAndStatusAndArchived(
-                    student.getStudentEmail(), infraction.getInfractionName(), "REFERRAL", false));
-            history.addAll(punishRepository.findByStudentEmailIgnoreCaseAndInfractionIdAndStatusAndArchived(
-                    student.getStudentEmail(), infraction.getInfractionName(), "CFR", false));
-
-            List<String> summaryLines = new ArrayList<>();
-            for (Punishment past : history) {
-                String timeCreated = String.valueOf(past.getTimeCreated());
-                String timeClosed = String.valueOf(past.getTimeClosed());
-
-                String rawDescription = String.valueOf(past.getInfractionDescription());
-                String translatedDescription = emailTemplateBuilderService.translateUserInput(
-                        rawDescription,
-                        student.getPreferredLanguage()
-                );
-
-                String line = "Infraction took place on " + timeCreated
-                        + ", Description: " + translatedDescription
-                        + ". Assignment completed on " + timeClosed;
-
-                summaryLines.add(emailTemplateBuilderService.replaceString(line));
-            }
-
-            String summary = String.join("\n", summaryLines);
-
+            // Only the current incident belongs in the message. Staff can inspect history in REPS.
+            String summary = emailTemplateBuilderService.translateUserInput(description(punishment), student.getPreferredLanguage());
             response.setSubject(emailTemplateBuilderService.buildSubject(
                     ourSchool.getSchoolName(),
                     student.getFirstName(),
@@ -98,12 +68,12 @@ public class EmailReferralService {
                     student.getPreferredLanguage()
             ));
 
-            emailService.sendEmail(
+            attemptNotification(response, () -> emailService.sendEmail(
                     response.getTeacherToEmail(),
                     response.getSubject(),
                     response.getMessage(),
                     student.getPreferredLanguage()
-            );
+            ));
         } else {
             sendInfractionNotification(punishment, emailService, student, infraction, response);
         }

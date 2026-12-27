@@ -101,13 +101,11 @@ class SchoolControllerTest {
 
         Map<String, String> updateMap = new HashMap<>();
         updateMap.put("currency", "points");
-        updateMap.put("maxPunishLevel", "4");
 
         when(schoolService.editSchool(eq(schoolName), any(Map.class))).thenReturn(response);
 
         mockMvc.perform(put("/school/v1/{schoolName}", schoolName)
-                        .param("currency", "points")
-                        .param("maxPunishLevel", "4"))
+                        .param("currency", "points"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.school.schoolName").value("Test School"));
     }

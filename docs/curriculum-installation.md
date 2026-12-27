@@ -17,7 +17,7 @@ Based on the Phase 3B.3F.1 inventory. No fresh hosted lookup. The three hex IDs 
 
 * For REP-025 require exactly one level "4" record named "Disruprtive Behavior", no competing corrected key and the original ID. Change only its infractionName to "Disruptive Behavior" after approval. Leave past case names, student work, snapshots, references and bindings untouched. Historical queries by the new name alone will not include the old spelling.
 * Reserve REP-026 only after checking for ID and normalized key conflicts. Proposed document is `{"_id":"REP-026","infractionName":"Inappropriate Language","infractionLevel":"4"}`.
-* The installer never edits Infractions. CurriculumPackageTest simulates both repairs. Real corrections need separate approval and a reviewed catalog operation. Confirm the school's configured maximum supports level four. Preserve lower school limits.
+* The installer never edits Infractions. CurriculumPackageTest simulates both repairs. Real corrections need separate approval and a reviewed catalog operation. V1 uses four levels even when historical school settings differ. Preserve the stored values.
 
 ## Data contract and selection
 

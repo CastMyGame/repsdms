@@ -66,7 +66,7 @@ class CanonicalStudentAdminAcceptanceMongoTest extends CanonicalAcceptanceFixtur
   evidence(method,path,"accountAdministrationIsTenantScoped","Same-school persisted ADMIN; cannot administer other tenant","Authorized change retained records","Cross-school admin/teacher denied; no DB/SMTP change","Role sync/deactivation uses real repositories");
  }
  @Test void schoolSettingsAllowlistAndCanonicalIdentity()throws Exception{
-  String path="/school/v1/school-A?currency=Stars&maxPunishLevel=4",body=null;denied("PUT",path,"adminB",body);denied("PUT",path,"teacherA",body);success(call("PUT",path,"adminA",body));assertEquals("Stars",mongo.getCollection("schools").find(new Document("_id","school-A")).first().getString("currency"));
+  String path="/school/v1/school-A?currency=Stars",body=null;denied("PUT",path,"adminB",body);denied("PUT",path,"teacherA",body);success(call("PUT",path,"adminA",body));assertEquals("Stars",mongo.getCollection("schools").find(new Document("_id","school-A")).first().getString("currency"));
   evidence("PUT","/school/v1/{schoolName}","schoolSettingsAllowlistAndCanonicalIdentity","Persisted same-school ADMIN + fixed allowlist","School A label updated","School B admin denied targeting school-A","Same display name cannot select target school");
  }
 

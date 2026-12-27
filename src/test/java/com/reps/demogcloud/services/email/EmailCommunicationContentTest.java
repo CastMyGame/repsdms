@@ -15,6 +15,27 @@ import static org.mockito.ArgumentMatchers.*;
 class EmailCommunicationContentTest {
     TranslationService translations=mock(TranslationService.class);
     EmailTemplateBuilderService builder=new EmailTemplateBuilderService(translations);
+    @Test void managedCreationUsesEventRatherThanNextCounter() {
+        var c = content();
+        c.put("infractionLevel", "4");
+        c.put("status", "CLOSED");
+        assertEquals("Office referral update", builder.buildManagedSubject("punishment", c, "en"));
+        var escalation = builder.buildCaseMessage("punishment", "CREATED", c, "Ana", "Lee", "staff", "en");
+        assertTrue(escalation.contains("requires office review"));
+        assertFalse(escalation.contains("No student assignment"));
+        var linked = new HashMap<>(c);
+        linked.put("requiredReflection", "true");
+        assertEquals(escalation, builder.buildCaseMessage("office", "CREATED", linked, "Ana", "Lee", "staff", "en"));
+        c.put("status", "CFR");
+        assertEquals("School referral update", builder.buildManagedSubject("punishment", c, "en"));
+        c.put("status", "CLOSED");
+        c.put("infractionLevel", "3");
+        assertEquals("School referral update", builder.buildManagedSubject("punishment", c, "en"));
+        c.put("infractionLevel", "4");
+        c.put("infractionName", "Academic Concern");
+        assertEquals("School update", builder.buildManagedSubject("punishment", c, "en"));
+    }
+
     @BeforeEach void setup() {
         ReflectionTestUtils.setField(builder,"accountBaseUrl","https://repsdev.vercel.app");
         when(translations.translate(anyString(),eq("en"),eq("es"))).thenAnswer(i->"Traducción: "+i.getArgument(0));
@@ -94,7 +115,7 @@ class EmailCommunicationContentTest {
     }
     @ParameterizedTest @ValueSource(strings={"Positive Behavior Shout Out!","Academic Concern","Behavioral Concern"})
     void legacySpecialCommunicationsDoNotRequireADisciplinaryLevel(String name) throws Exception {
-        var referrals=new EmailReferralService(builder,mock(EmailNotificationService.class),mock(com.reps.demogcloud.data.PunishRepository.class),
+        var referrals=new EmailReferralService(builder,mock(EmailNotificationService.class),
                 mock(com.reps.demogcloud.data.StudentRepository.class),mock(com.reps.demogcloud.data.InfractionRepository.class),mock(com.reps.demogcloud.data.SchoolRepository.class));
         var student=new com.reps.demogcloud.models.student.Student();student.setFirstName("Ana");student.setLastName("López");student.setSchool("School");student.setPreferredLanguage("es");student.setStudentEmail("student@example.test");
         var infraction=new com.reps.demogcloud.models.infraction.Infraction();infraction.setInfractionName(name);

@@ -1,12 +1,13 @@
 package com.reps.demogcloud.utils;
 
+import com.reps.demogcloud.models.DisciplinePolicy;
+
 import com.reps.demogcloud.data.InfractionRepository;
 import com.reps.demogcloud.data.PunishRepository;
 import com.reps.demogcloud.data.SchoolRepository;
 import com.reps.demogcloud.data.StudentRepository;
 import com.reps.demogcloud.exceptions.ResourceNotFoundException;
 import com.reps.demogcloud.models.employee.CurrencyTransferRequest;
-import com.reps.demogcloud.models.enums.InfractionType;
 import com.reps.demogcloud.models.infraction.Infraction;
 import com.reps.demogcloud.models.officeReferral.OfficeReferralCode;
 import com.reps.demogcloud.models.officeReferral.OfficeReferralRequest;
@@ -51,9 +52,6 @@ public class PunishmentUtils {
 
     private Punishment saveCreatedPunishment(Punishment punishment) {
         if (canonical==null && !requiredNotifications.isEnabled() && punishment.getReflectionWork() == null) return punishRepository.save(punishment);
-        School school = canonical==null?schoolRepository.findBySchoolNameIgnoreCase(punishment.getSchool()).orElseThrow():canonical.school();
-        if (!"CFR".equals(punishment.getStatus()) && punishment.getClosedTimes() == school.getMaxPunishLevel())
-            punishment.setStatus("REFERRAL");
         return (Punishment) requiredNotifications.saveCreated(punishment);
     }
     private com.reps.demogcloud.services.tenancy.CanonicalWorkflowAccess canonical;
@@ -75,25 +73,26 @@ public class PunishmentUtils {
         if(canonical!=null){canonical.label(schoolName);return Optional.of(canonical.school());}return schoolRepository.findBySchoolNameIgnoreCase(schoolName);
     }
 
-    public String getClosedLevel(String email, String name, int maxLevel) {
+    public String getClosedLevel(String email, String name, School school) {
         List<Punishment> closed = canonical==null?punishRepository.findByStudentEmailIgnoreCaseAndInfractionNameAndStatus(email, name, "CLOSED"):
                 mongo.find(canonical.query().addCriteria(org.springframework.data.mongodb.core.query.Criteria.where("studentEmail").regex(com.reps.demogcloud.services.tenancy.CanonicalWorkflowAccess.exact(email)).and("infractionName").is(name).and("status").is("CLOSED")),Punishment.class);
 
         int highest = closed.stream()
+                .filter(p -> canonical != null || (school.getSchoolName() != null && school.getSchoolName().equalsIgnoreCase(p.getSchool())))
                 .mapToInt(Punishment::getClosedTimes)
                 .max()
                 .orElse(0);
 
-        return String.valueOf(Math.min(Math.max(highest, 1), maxLevel));
+        return String.valueOf(DisciplinePolicy.nextLevel(highest));
     }
 
-    public Infraction resolveInfraction(PunishmentFormRequest formRequest, School school, int maxLevel) {
+    public Infraction resolveInfraction(PunishmentFormRequest formRequest, School school) {
         String name = formRequest.getInfractionName();
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("Select an infraction before submitting.");
         }
-        boolean usesDisciplineLevel = !InfractionType.isSpecialCase(name) && !formRequest.isAdminReferral();
-        String level = usesDisciplineLevel ? getClosedLevel(formRequest.getStudentEmail(), name, maxLevel) : null;
+        boolean usesDisciplineLevel = DisciplinePolicy.ordinary(name, formRequest.isAdminReferral());
+        String level = usesDisciplineLevel ? getClosedLevel(formRequest.getStudentEmail(), name, school) : null;
         Infraction infraction;
         try {
             infraction = usesDisciplineLevel
@@ -121,7 +120,6 @@ public class PunishmentUtils {
     public Punishment buildPunishment(PunishmentFormRequest formRequest,
                                       Infraction infraction,
                                       Student student,
-                                      int maxLevel,
                                       LocalDate now) {
         Punishment punishment = new Punishment();
         punishment.setStudentEmail(formRequest.getStudentEmail());
@@ -133,9 +131,8 @@ public class PunishmentUtils {
         punishment.setSchool(student.getSchool());
         punishment.setPunishmentId(UUID.randomUUID().toString());
         punishment.setTimeCreated(now);
-        punishment.setClosedTimes(Integer.parseInt(
-                getClosedLevel(student.getStudentEmail(), infraction.getInfractionName(), maxLevel)
-        ));
+        punishment.setClosedTimes(DisciplinePolicy.ordinary(infraction.getInfractionName(), formRequest.isAdminReferral())
+                ? Integer.parseInt(infraction.getInfractionLevel()) : 1);
 
         List<String> descriptions = new ArrayList<>();
         descriptions.add(formRequest.getInfractionDescription());
