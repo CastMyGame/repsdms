@@ -156,6 +156,9 @@ public class RequiredNotificationService {
     }
     /** Currency recognitions always retain their obligation; dispatch still requires all existing email gates. */
     public Object saveCurrencyCreated(Object entity) {
+        return saveIncident(entity);
+    }
+    public Object saveIncident(Object entity) {
         prepareInternal(entity,"CREATED",actionId(),null,true);
         captureContent(entity);
         return mongo.insert(entity);
@@ -184,6 +187,12 @@ public class RequiredNotificationService {
         if(wrapper.isReadableProperty("answerHistory") && wrapper.getPropertyValue("answerHistory") instanceof Map<?,?> history && !history.isEmpty())
             content.put("feedback",history.entrySet().stream().max(java.util.Comparator.comparing(entry->((Date)entry.getKey())))
                     .map(entry->Objects.toString(entry.getValue(),"")).orElse(""));
+        if (entity instanceof Punishment p && p.getIncidentKind() != null) {
+            content.put("incidentKind", p.getIncidentKind());
+            content.put("incidentDate", p.getTimeCreated().toString());
+            content.put("optional", Boolean.toString(p.isOptionalReflection()));
+            if (p.getOutstandingState() != null) content.put("outstandingState", p.getOutstandingState());
+        }
         if (entity instanceof OfficeReferral office && office.getRequiredReflectionCaseId() != null)
             content.put("requiredReflection", "true");
         if(entity instanceof OfficeReferral office && office.getReferralCode()!=null) content.put("infractionName",Objects.toString(office.getReferralCode().getCodeName(),"School referral"));
@@ -191,8 +200,7 @@ public class RequiredNotificationService {
                 && punishment.getAssignmentWork().getFeedback()!=null)
             content.put("feedback",punishment.getAssignmentWork().getFeedback());
         if(entity instanceof Punishment p && p.getAssignmentWork()!=null) content.put("assignmentState",p.getAssignmentWork().getState());
-        if(entity instanceof OfficeReferral && "CLOSED".equals(list.get(list.size()-1).getEvent()) && value instanceof List<?> entries && entries.size()>1)
-            content.put("closureComment",Objects.toString(entries.get(entries.size()-1),""));
+        // Administrative remediation belongs only in the authorized office record.
         list.get(list.size()-1).setContent(content);
     }
     private String render(Object entity,RequiredNotification notification,Student student) {
@@ -377,6 +385,8 @@ public class RequiredNotificationService {
                     try { users.requireRecordedGuidanceAccess(staff,guidance); }
                     catch(AccessDeniedException denied) { continue; }
                 }
+                if (claimed instanceof Punishment incident && incident.getIncidentKind() != null
+                        && (staff == null || staff.isBlank() || !users.hasIndependentStudentAccess(staff,student))) continue;
                 addStaff(cc,staff,student);
             }
             if(student.getSpotters()!=null) for(String staff:student.getSpotters()) {

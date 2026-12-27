@@ -26,6 +26,9 @@ public class AssignmentResolver {
     private CurriculumStore curriculum;
 
     private synchronized CurriculumStore releases() {
+        // MongoTemplate.getDb() can carry a session that expires at transaction end.
+        if (org.springframework.transaction.support.TransactionSynchronizationManager.isActualTransactionActive())
+            return new CurriculumStore(mongo.getDb());
         if (curriculum == null) curriculum = new CurriculumStore(mongo.getDb());
         return curriculum;
     }

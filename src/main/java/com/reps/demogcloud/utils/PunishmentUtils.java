@@ -78,6 +78,7 @@ public class PunishmentUtils {
                 mongo.find(canonical.query().addCriteria(org.springframework.data.mongodb.core.query.Criteria.where("studentEmail").regex(com.reps.demogcloud.services.tenancy.CanonicalWorkflowAccess.exact(email)).and("infractionName").is(name).and("status").is("CLOSED")),Punishment.class);
 
         int highest = closed.stream()
+                .filter(p -> p.getDisciplineCycle() == null || "legacy".equals(p.getDisciplineCycle()))
                 .filter(p -> canonical != null || (school.getSchoolName() != null && school.getSchoolName().equalsIgnoreCase(p.getSchool())))
                 .mapToInt(Punishment::getClosedTimes)
                 .max()
@@ -93,6 +94,11 @@ public class PunishmentUtils {
         }
         boolean usesDisciplineLevel = DisciplinePolicy.ordinary(name, formRequest.isAdminReferral());
         String level = usesDisciplineLevel ? getClosedLevel(formRequest.getStudentEmail(), name, school) : null;
+        return catalog(name, level);
+    }
+
+    public Infraction catalog(String name, String level) {
+        boolean usesDisciplineLevel = level != null;
         Infraction infraction;
         try {
             infraction = usesDisciplineLevel
@@ -214,6 +220,14 @@ public class PunishmentUtils {
         referral.setCurrency(0);
         referral.setClassPeriod(formRequest.getInfractionPeriod());
 
+        if (punishment.getIncidentKind() != null) {
+            var linked = officeReferralService.recordIncident(referral, punishment);
+            punishment.setReflectionOfficeId(linked.getOfficeReferralId());
+            punishment.setStatus("CLOSED");
+            punishment.setTimeClosed(punishment.getTimeCreated());
+            punishment.setClosedTimes(4);
+            return recordIncident(formRequest, student, punishment);
+        }
         var office = punishment.getReflectionWork() == null
                 ? officeReferralService.createNewOfficeReferral(referral)
                 : officeReferralService.createEscalation(referral, punishment.getPunishmentId());
@@ -228,6 +242,12 @@ public class PunishmentUtils {
         if (canonical!=null || requiredNotifications.isEnabled()) return requiredNotifications.response(saved);
 
         return emailService.sendEmailBasedOnType(formRequest, saved, emailService);
+    }
+
+    public PunishmentResponse recordIncident(PunishmentFormRequest request, Student student, Punishment punishment) {
+        var saved = (Punishment) requiredNotifications.saveIncident(punishment);
+        linkGuidanceIfNeeded(request, student, saved);
+        return requiredNotifications.response(saved);
     }
 
     public PunishmentResponse handleAdminReferral(PunishmentFormRequest formRequest,

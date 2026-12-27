@@ -28,8 +28,8 @@ public final class CanonicalAuthorizationFence {
     }
     public static RuntimeException failure(RuntimeException failure){
         for(Throwable cause=failure;cause!=null;cause=cause.getCause())if(cause instanceof com.mongodb.MongoException mongo){
-            if(mongo.hasErrorLabel("UnknownTransactionCommitResult"))return new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,"Action outcome requires review; reload before retrying");
-            if(mongo.hasErrorLabel("TransientTransactionError"))return new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"Record or authorization changed concurrently; reload before retrying");
+            if(mongo.hasErrorLabel("UnknownTransactionCommitResult"))return new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,"Action outcome requires review; reload before retrying", failure);
+            if(mongo.hasErrorLabel("TransientTransactionError"))return new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,"Record or authorization changed concurrently; reload before retrying", failure);
         }
         return failure;
     }

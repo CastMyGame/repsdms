@@ -218,7 +218,7 @@ class PunishmentCreationServiceTest {
 
         mockCommonFlow(request, student, school, infraction, punishment);
         when(assignmentService.resolveForCase("teacher@school.com", "Test School", "Tardy", 2))
-                .thenThrow(new RuntimeException("template lookup failed"));
+                .thenThrow(new IllegalArgumentException("template lookup failed"));
         when(punishmentUtils.handleDefaultOpen(request, punishment, student)).thenReturn(response);
 
         PunishmentResponse result = punishmentCreationService.createNewPunishForm(request);
@@ -284,7 +284,7 @@ class PunishmentCreationServiceTest {
         when(punishmentUtils.buildPunishment(eq(request2), eq(infraction2), eq(student2), any(LocalDate.class)))
                 .thenReturn(punishment2);
         when(assignmentService.resolveForCase(anyString(), anyString(), anyString(), anyInt()))
-                .thenThrow(new RuntimeException("ignore template"));
+                .thenThrow(new IllegalArgumentException("ignore template"));
         when(punishmentUtils.handleDefaultOpen(request1, punishment1, student1)).thenReturn(response1);
         when(punishmentUtils.handleAdminReferral(eq(request2), eq(punishment2), eq(student2), any(LocalDate.class)))
                 .thenReturn(response2);
