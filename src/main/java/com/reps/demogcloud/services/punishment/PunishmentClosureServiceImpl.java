@@ -86,6 +86,8 @@ public class PunishmentClosureServiceImpl implements PunishmentClosureService {
         Punishment checked = (canonical==null?punishRepository.findByPunishmentId(punishmentId):owned(punishmentId,"CLOSED"));
         if(checked==null) throw new ResourceNotFoundException("Case not found");
         requiredNotifications.requireActionAccess(checked,"CLOSED");
+        if ("CFR".equals(checked.getStatus())) throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.CONFLICT, "A repeat incident has no independent closure.");
         if (checked.getReflectionWork() != null) throw new org.springframework.web.server.ResponseStatusException(
                 org.springframework.http.HttpStatus.CONFLICT, "Review the reflection and office referral separately");
         if("CLOSED".equals(checked.getStatus())) {
@@ -144,6 +146,8 @@ public class PunishmentClosureServiceImpl implements PunishmentClosureService {
         Punishment checked=(canonical==null?punishRepository.findByPunishmentId(punishmentId):owned(punishmentId,"CLOSED"));
         if(checked==null) throw new ResourceNotFoundException("Case not found");
         requiredNotifications.requireActionAccess(checked,"REJECTED");
+        if ("CFR".equals(checked.getStatus())) throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.CONFLICT, "A repeat incident has no independent closure.");
         throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.CONFLICT,
                 "Review or explicitly recover this assignment through its case page; existing history is preserved");
     }

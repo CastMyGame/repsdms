@@ -339,6 +339,27 @@ public class EmailTemplateBuilderService {
     public boolean positive(String name) {
         return com.reps.demogcloud.models.enums.InfractionType.POSITIVE.getLabel().equalsIgnoreCase(name);
     }
+    static String incidentMessage(java.util.Map<String,String> c, boolean es) {
+        if ("INITIAL".equals(c.get("incidentKind")))
+            return es ? "El caso se remitió a la administración. Se requiere una reflexión y su aprobación. Consulte REPS o pida ayuda a la escuela."
+                    : "Referred to administration. A written reflection and approval are required. Check REPS or contact school staff for assistance.";
+        if ("SUBSEQUENT".equals(c.get("incidentKind"))) {
+            String message = es ? "El nuevo incidente se remitió a la administración. No hay otra tarea obligatoria."
+                    : "The new incident was referred to administration. There is no new mandatory assignment.";
+            if ("true".equals(c.get("optional"))) message += es
+                    ? " Se ofrece una reflexión opcional en REPS." : " An optional reflection is available in REPS.";
+            return message;
+        }
+        String status = switch (c.getOrDefault("outstandingState", "")) {
+            case "IN_PROGRESS" -> es ? "La tarea está en curso." : "The assignment is in progress.";
+            case "SUBMITTED" -> es ? "La tarea se entregó y espera revisión." : "The work was submitted and is awaiting review.";
+            case "REJECTED" -> es ? "Se solicitó una revisión de la tarea." : "A revision was requested.";
+            case "UNAVAILABLE" -> es ? "La tarea no está disponible. Contacte a la escuela." : "The assignment is unavailable. Contact school staff for assistance.";
+            default -> es ? "Queda pendiente la tarea original." : "The original assignment is outstanding.";
+        };
+        return (es ? "Incidente repetido. No se agregó otra tarea. " : "Repeat incident. No new assignment was added. ") + status;
+    }
+
     private static boolean officeEvent(String kind, java.util.Map<String,String> content) {
         return "office".equals(kind) || ("punishment".equals(kind) && "CLOSED".equals(content.get("status"))
                 && DisciplinePolicy.escalation(content.get("infractionName"), content.get("infractionLevel"), false));
@@ -379,6 +400,15 @@ public class EmailTemplateBuilderService {
             String description=content.get("description");
             if(positive(name) || "SO".equals(content.get("status"))) return buildPositiveMessage(first,last,description,lang);
             fields.put("description",translateUserInput(description,lang));
+            if ("CFR".equals(content.get("incidentKind")) || "SUBSEQUENT".equals(content.get("incidentKind"))
+                    || "INITIAL".equals(content.get("incidentKind"))) {
+                fields.put("level", content.get("infractionLevel"));
+                fields.put("date", content.get("incidentDate"));
+                String header = es
+                        ? "<p>{{studentFullName}} · {{infractionName}} · Nivel {{level}} · {{date}}</p><p>{{description}}</p><p>Contacto: {{teacherEmail}}</p>"
+                        : "<p>{{studentFullName}} · {{infractionName}} · Level {{level}} · {{date}}</p><p>{{description}}</p><p>Reporting staff: {{teacherEmail}}</p>";
+                return fillTemplate(header, fields) + "<p>" + incidentMessage(content, es) + "</p>";
+            }
             if (("punishment".equals(kind) && officeEvent(kind, content)) || "true".equals(content.get("requiredReflection")))
                 return buildOfficeReferralMessage(first, last, name, fields.get("description"), lang);
             if("office".equals(kind)) return fillTemplate(es ? OFFICE_CREATED_ES : OFFICE_CREATED_EN,fields);
@@ -404,8 +434,6 @@ public class EmailTemplateBuilderService {
         if(event.equals("CLOSED") || event.equals("COMPLETED")) {
             if(!"punishment".equals(kind) || com.reps.demogcloud.models.enums.InfractionType.isSpecialCase(name)) {
                 String body=fillTemplate(es ? "<p>La escuela cerró el registro de {{studentFullName}}. Comuníquese con la escuela para obtener detalles; este aviso no confirma la finalización de una tarea.</p>" : "<p>The school closed the record for {{studentFullName}}. Contact the school for details; this notice does not confirm assignment completion.</p>",fields);
-                if(content.get("closureComment")!=null && !content.get("closureComment").isBlank())
-                    body+=fillTemplate("<p>{{comment}}</p>",java.util.Map.of("comment",translateUserInput(content.get("closureComment"),lang)));
                 return body;
             }
             return buildCompletionMessage(first,last,name,contact,lang);

@@ -68,6 +68,8 @@ public class PunishmentQueryService {
         if (punishment == null) {
             throw new ResourceNotFoundException("No Punishment with Id " + id + " exists");
         }
+        if ("CFR".equals(punishment.getStatus())) throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.CONFLICT, "CFR records have no assignment progress.");
         punishment.setMapIndex(index);
         return punishRepository.save(punishment);
     }

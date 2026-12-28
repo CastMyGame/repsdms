@@ -18,6 +18,8 @@ public class AssignmentWork {
     private String lastActionId;
     private String lastActionDigest;
     private Instant savedAt;
+    private String offerDecisionBy;
+    private Instant offerDecisionAt;
     private GuidedAttempt guidedAttempt;
     private List<GuidedAttempt> previousGuidedAttempts = new ArrayList<>();
     private RestorativeResolution restorativeResolution;

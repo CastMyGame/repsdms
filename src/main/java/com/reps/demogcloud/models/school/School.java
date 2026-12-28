@@ -30,5 +30,6 @@ public class School {
 
     @Indexed(unique = true)
     private String normalizedKey;
+    private String disciplineZone;
 
 }

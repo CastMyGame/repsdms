@@ -41,6 +41,26 @@ class PunishmentClosureServiceImplTest {
     // closePunishment
     // -------------------------
 
+    @Test void historicalCfrCanNeverBeClosedOrRejected() {
+        var cfr = new Punishment();
+        cfr.setStatus("CFR");
+        cfr.setInfractionLevel("2");
+        cfr.setClosedTimes(2);
+        when(punishRepository.findByPunishmentId("repeat")).thenReturn(cfr);
+        for (String pin : Arrays.asList(null, "obsolete-template")) {
+            cfr.setAssignmentTemplateId(pin);
+            assertEquals(409, assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                    () -> service.closeByPunishmentId("repeat")).getStatusCode().value());
+            assertEquals(409, assertThrows(org.springframework.web.server.ResponseStatusException.class,
+                    () -> service.rejectLevelThree("repeat")).getStatusCode().value());
+            assertEquals(pin, cfr.getAssignmentTemplateId());
+            assertEquals("CFR", cfr.getStatus());
+            assertEquals(2, cfr.getClosedTimes());
+        }
+        verify(punishRepository, never()).save(any());
+        verifyNoInteractions(emailService);
+    }
+
     @Test void legacySubmissionRequiresAnExplicitCaseAndNeverClosesEmptyWork() {
         assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> service.closePunishment("Horseplay","child@example.test",List.of()));
         assertThrows(org.springframework.web.server.ResponseStatusException.class, () -> service.closePunishment("Horseplay","child@example.test",List.of(new StudentAnswer())));

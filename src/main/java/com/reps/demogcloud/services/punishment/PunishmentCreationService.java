@@ -46,11 +46,36 @@ public class PunishmentCreationService {
     public record Prepared(PunishmentFormRequest request,Student student,Punishment punishment,Infraction infraction,LocalDate now) {}
 
     public PunishmentResponse createNewPunishForm(PunishmentFormRequest formRequest) throws MessagingException {
+        if (incidents != null && ordinary(formRequest)) return record(List.of(formRequest)).get(0);
         if (formRequest!=null && InfractionType.POSITIVE.getLabel().equals(formRequest.getInfractionName()))
             return award(java.util.List.of(formRequest)).get(0);
         if(canonical!=null)return canonical.atomic(()->{try{return persist(prepare(formRequest));}catch(MessagingException failure){throw new IllegalStateException("Canonical case persistence failed",failure);}});
         return persist(prepare(formRequest));
     }
+    @org.springframework.beans.factory.annotation.Autowired
+    private DisciplineIncidents incidents;
+
+    private boolean ordinary(PunishmentFormRequest r) {
+        return r != null && DisciplinePolicy.ordinary(r.getInfractionName(), r.isAdminReferral());
+    }
+
+    private List<PunishmentResponse> record(List<PunishmentFormRequest> requests) {
+        if (!requests.stream().allMatch(this::ordinary))
+            throw new IllegalArgumentException("Submit ordinary incidents separately from other records.");
+        return incidents.execute(userContextService.getCurrentStaffEmail(), requiredNotifications.actionId(), requests, () -> {
+            var results = new ArrayList<PunishmentResponse>();
+            var seen = new java.util.HashSet<String>();
+            for (var request : requests) {
+                var item = prepare(request);
+                if (!seen.add(item.punishment().getPunishmentId()))
+                    throw new IllegalArgumentException("Submit identical incidents with separate action IDs.");
+                try { results.add(persist(item)); }
+                catch (MessagingException failure) { throw new IllegalStateException("Incident failed", failure); }
+            }
+            return results;
+        });
+    }
+
     private Prepared prepare(PunishmentFormRequest formRequest) {
         punishmentUtils.validateFormRequest(formRequest);
         LocalDate now = LocalDate.now();
@@ -63,7 +88,8 @@ public class PunishmentCreationService {
         if(canonical!=null){canonical.staff();if(formRequest.getTeacherEmail()!=null && !formRequest.getTeacherEmail().isBlank() && !actor.equalsIgnoreCase(formRequest.getTeacherEmail()))throw new org.springframework.security.access.AccessDeniedException("Access denied");canonical.prepare(com.reps.demogcloud.services.tenancy.CanonicalCoreWorkflows.Kind.PUNISHMENT,student);}
         formRequest.setTeacherEmail(actor);
         String managedId = null;
-        if (canonical!=null || requiredNotifications.isEnabled() || InfractionType.POSITIVE.getLabel().equals(formRequest.getInfractionName())) {
+        boolean serialized = incidents != null && ordinary(formRequest);
+        if (serialized || canonical!=null || requiredNotifications.isEnabled() || InfractionType.POSITIVE.getLabel().equals(formRequest.getInfractionName())) {
             managedId = requiredNotifications.creationId("punishment", student.getStudentEmail(),java.util.Arrays.asList(
                     formRequest.getInfractionName(),formRequest.getInfractionPeriod(),formRequest.getInfractionDescription(),formRequest.getCurrency(),
                     formRequest.getGuidanceDescription(),formRequest.getPhoneLogDescription(),formRequest.isAdminReferral(),formRequest.isGuidanceReferral()));
@@ -77,7 +103,13 @@ public class PunishmentCreationService {
                 new IllegalStateException("School not found: " + student.getSchool())
         );
 
-        Infraction infraction = punishmentUtils.resolveInfraction(formRequest, school);
+        var decision = serialized ? incidents.decide(school, student.getStudentEmail(), formRequest.getInfractionName()) : null;
+        var original = serialized ? decision.original() : null;
+        if (serialized) now = decision.date();
+        Infraction infraction = original != null
+                ? new Infraction(original.getInfractionId(), original.getInfractionName(), original.getInfractionLevel())
+                : serialized && decision.subsequent() ? punishmentUtils.catalog(formRequest.getInfractionName(), "4")
+                : punishmentUtils.resolveInfraction(formRequest, school);
         Punishment punishment = punishmentUtils.buildPunishment(formRequest, infraction, student, now);
         boolean ordinary = DisciplinePolicy.ordinary(infraction.getInfractionName(), formRequest.isAdminReferral());
         boolean escalation = DisciplinePolicy.escalation(infraction.getInfractionName(), punishment.getInfractionLevel(), formRequest.isAdminReferral());
@@ -87,7 +119,20 @@ public class PunishmentCreationService {
             if(formRequest.getGuidanceDescription()!=null && !formRequest.getGuidanceDescription().isBlank())canonical.prepare(com.reps.demogcloud.services.tenancy.CanonicalCoreWorkflows.Kind.GUIDANCE,student);
         }
 
-        if (ordinary && !escalation) try {
+        if (serialized) {
+            punishment.setDisciplineCycle(DisciplineIncidents.CYCLE);
+            punishment.setIncidentAt(decision.instant());
+            punishment.setStudentEmail(student.getStudentEmail());
+            punishment.setIncidentKind(original != null ? "CFR" : !escalation ? "INTERVENTION"
+                    : decision.subsequent() ? "SUBSEQUENT" : "INITIAL");
+            if (original != null) {
+                punishment.setStatus("CFR");
+                punishment.setOriginalInterventionId(original.getPunishmentId());
+                punishment.setOutstandingState(DisciplineIncidents.progress(original));
+                punishment.setClosedTimes(0);
+            } else if (!escalation) punishment.setStatus("OPEN");
+        }
+        if (ordinary && !escalation && original == null) try {
             int level = Integer.parseInt(punishment.getInfractionLevel());
             if(level<1) throw new IllegalArgumentException("Invalid assignment level");
 
@@ -102,15 +147,17 @@ public class PunishmentCreationService {
                     level
             );
 
+            if (template == null) throw new IllegalArgumentException("Assignment unavailable");
             punishment.setAssignmentTemplateId(template.getId());
             punishment.setAssignmentWork(com.reps.demogcloud.models.assignments.AssignmentWork.assigned(template));
-        } catch (Exception e) {
+        } catch (IllegalArgumentException e) {
             punishment.setAssignmentWork(com.reps.demogcloud.models.assignments.AssignmentWork.unavailable(
                     "No usable assignment could be attached. Staff must review templates and explicitly attach an assignment."));
             log.info("Assignment could not be attached; case creation continues with assignment unavailable");
         }
 
-        if (reflectionsEnabled && escalation) {
+        // Never downgrade the mandatory link when review is temporarily disabled.
+        if (escalation && (serialized ? !decision.subsequent() || (reflectionsEnabled && decision.eligible()) : reflectionsEnabled)) {
             if (managedId == null) {
                 String id = requiredNotifications.creationId("reflection", student.getStudentEmail(),
                         java.util.Arrays.asList(formRequest.getInfractionName(), formRequest.getInfractionPeriod(),
@@ -124,10 +171,14 @@ public class PunishmentCreationService {
                 var template = assignmentService.resolveForCase(actor, canonical == null ? student.getSchool() : canonical.tenant(),
                         infraction.getInfractionName(), 4);
                 var work = com.reps.demogcloud.models.assignments.AssignmentWork.reflection(template);
+                if (serialized && decision.subsequent()) {
+                    punishment.setOptionalReflection(true);
+                    work.setState("OFFERED");
+                }
                 punishment.setReflectionWork(work);
                 punishment.setAssignmentTemplateId(template.getId());
             } catch (IllegalArgumentException unavailable) {
-                punishment.setReflectionWork(com.reps.demogcloud.models.assignments.AssignmentWork.unavailable(
+                if (!serialized || !decision.subsequent()) punishment.setReflectionWork(com.reps.demogcloud.models.assignments.AssignmentWork.unavailable(
                         "No approved Level 4 reflection was available. No assignment was issued. Contact school staff."));
             }
         }
@@ -167,10 +218,13 @@ public class PunishmentCreationService {
             return punishmentUtils.handleAdminReferral(formRequest, punishment, student, now);
         }
 
+        if (punishment.getIncidentKind() != null)
+            return punishmentUtils.recordIncident(formRequest, student, punishment);
         return punishmentUtils.handleDefaultOpen(formRequest, punishment, student);
     }
 
     public List<PunishmentResponse> createNewPunishFormBulk(List<PunishmentFormRequest> listRequest) throws MessagingException {
+        if (incidents != null && listRequest != null && listRequest.stream().anyMatch(this::ordinary)) return record(listRequest);
         if(listRequest!=null && listRequest.stream().anyMatch(r->r!=null && InfractionType.POSITIVE.getLabel().equals(r.getInfractionName())))
             return award(listRequest);
         if(canonical!=null)return canonical.atomic(()->{

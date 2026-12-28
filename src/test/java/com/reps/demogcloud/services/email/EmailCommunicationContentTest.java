@@ -36,6 +36,30 @@ class EmailCommunicationContentTest {
         assertEquals("School update", builder.buildManagedSubject("punishment", c, "en"));
     }
 
+    @Test void repeatNoticesInBothLanguagesUseIncidentSnapshotOnly() {
+        for (String lang : List.of("en", "es")) {
+            var c = content();
+            c.put("incidentKind", "CFR");
+            c.put("incidentDate", "2026-12-27");
+            c.put("status", "CFR");
+            c.put("closureComment", "private note");
+            var messages = new HashSet<String>();
+            for (String state : List.of("ASSIGNED", "IN_PROGRESS", "SUBMITTED", "REJECTED", "UNAVAILABLE")) {
+                c.put("outstandingState", state);
+                String body = builder.buildCaseMessage("punishment","CREATED",c,"Ana","Lee","staff@example.test",lang);
+                assertTrue(messages.add(body));
+                for (String token : List.of("Ana Lee","Horseplay","2026-12-27","staff@example.test","Helped"))
+                    assertTrue(body.contains(token));
+                assertFalse(body.contains("private note"));
+                if ("SUBMITTED".equals(state)) assertTrue(body.contains(lang.equals("en") ? "awaiting review" : "espera revisión"));
+            }
+            c.put("incidentKind", "SUBSEQUENT");
+            c.put("optional","true");
+            assertTrue(builder.buildCaseMessage("punishment","CREATED",c,"Ana","Lee","staff@example.test",lang)
+                    .contains(lang.equals("en") ? "optional reflection" : "reflexión opcional"));
+        }
+    }
+
     @BeforeEach void setup() {
         ReflectionTestUtils.setField(builder,"accountBaseUrl","https://repsdev.vercel.app");
         when(translations.translate(anyString(),eq("en"),eq("es"))).thenAnswer(i->"Traducción: "+i.getArgument(0));

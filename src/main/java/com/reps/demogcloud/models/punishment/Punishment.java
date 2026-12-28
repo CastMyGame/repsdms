@@ -80,6 +80,12 @@ public class Punishment implements Comparable<Punishment>, org.springframework.d
     private com.reps.demogcloud.models.assignments.AssignmentWork reflectionWork;
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private String reflectionOfficeId;
+    private String disciplineCycle;
+    private java.time.Instant incidentAt;
+    private String incidentKind;
+    private String originalInterventionId;
+    private String outstandingState;
+    private boolean optionalReflection;
 
     public String getReflectionStatus() {
         return reflectionWork == null ? null : reflectionWork.getState();

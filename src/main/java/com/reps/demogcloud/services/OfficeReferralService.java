@@ -97,6 +97,19 @@ public class OfficeReferralService {
         return punishmentResponse;
     }
 
+    /** The discipline case owns the single CREATED intent for this incident. */
+    public OfficeReferral recordIncident(OfficeReferralRequest request, Punishment incident) {
+        var office = prepareCreation(request);
+        office.setOfficeReferralId("level4-" + incident.getPunishmentId());
+        office.setTimeCreated(incident.getTimeCreated());
+        office.setInfractionName(incident.getInfractionName());
+        office.setOriginalAuthorEmail(incident.getTeacherEmail());
+        office.setResponsibleStaffEmail(office.getAdminEmail());
+        if ("INITIAL".equals(incident.getIncidentKind()))
+            office.setRequiredReflectionCaseId(incident.getPunishmentId());
+        return mongoTemplate.insert(office);
+    }
+
     public OfficeReferral createEscalation(OfficeReferralRequest request, String punishmentId) {
         var office = prepareCreation(request);
         office.setRequiredReflectionCaseId(punishmentId);
@@ -250,6 +263,7 @@ public class OfficeReferralService {
                 || !java.util.Objects.equals(p.getStudentEmail(), office.getStudentEmail())
                 || !java.util.Objects.equals(p.getTeacherEmail(), office.getTeacherEmail())
                 || !access.canReadCase(p)) return new Requirement(null, CONFIGURATION);
+        if (expected == null && "SUBSEQUENT".equals(p.getIncidentKind())) return new Requirement(p, null);
         if (ReflectionPolicy.approved(p)) return new Requirement(p, null);
         var work = p.getReflectionWork();
         if (p.isArchived() || work == null || work.getTemplate() == null || "UNAVAILABLE".equals(work.getState())
@@ -308,8 +322,8 @@ public class OfficeReferralService {
                 office.getReferralCode() == null ? null : office.getReferralCode().getCodeName(),
                 linked == null ? office.getInfractionName() : linked.getInfractionName(),
                 linked == null ? null : linked.getInfractionLevel(), first(descriptions), extras, history,
-                linked == null ? null : linked.getReflectionStatus(),
-                linked != null && reflectionsEnabled && !linked.isArchived() ? linked.getPunishmentId() : null,
+                linked == null ? null : linked.isOptionalReflection() ? "OPTIONAL_" + linked.getReflectionStatus() : linked.getReflectionStatus(),
+                linked != null && linked.getReflectionWork() != null && reflectionsEnabled && !linked.isArchived() ? linked.getPunishmentId() : null,
                 rule.block(), reviews, office.getStatus(),
                 office.getClosedBy(), office.getTimeClosed(), office.getRemediation(), office.getClosedExplanation());
     }

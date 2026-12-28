@@ -73,7 +73,7 @@ public class AssignmentLifecycleService {
     private boolean reflectionsEnabled;
 
     public record ReflectionTask(String punishmentId, String studentEmail, String infractionName,
-                                 String state, String officeId, String officeStatus, boolean historicalException) {}
+                                 String state, String officeId, String officeStatus, boolean historicalException, boolean optional, long version) {}
 
     private boolean participant(Punishment p) {
         if (!reflectionsEnabled) return false;
@@ -106,10 +106,14 @@ public class AssignmentLifecycleService {
         for (var p : mongo.find(query, Punishment.class)) {
             if (p.getReflectionWork() == null || !participant(p) || !access.canReadCase(p)) continue;
             String status = officeStatus(p);
-            if (history ? !"CLOSED".equals(status) : !Set.of("OPEN", "PENDING").contains(status)) continue;
+            if (!Set.of("OPEN", "PENDING", "CLOSED").contains(status)) continue;
+            boolean finished = p.isOptionalReflection()
+                    ? Set.of("COMPLETED", "DECLINED", "DISMISSED").contains(p.getReflectionWork().getState())
+                    : "CLOSED".equals(status);
+            if (history != finished) continue;
             tasks.add(new ReflectionTask(p.getPunishmentId(), p.getStudentEmail(), p.getInfractionName(),
                     p.getReflectionWork().getState(), p.getReflectionOfficeId(), status,
-                    history && !ReflectionPolicy.approved(p)));
+                    history && !p.isOptionalReflection() && !ReflectionPolicy.approved(p), p.isOptionalReflection(), p.getReflectionWork().getVersion()));
         }
         tasks.sort(java.util.Comparator.comparing(task -> !"SUBMITTED".equals(task.state())));
         return tasks;
@@ -124,7 +128,7 @@ public class AssignmentLifecycleService {
         if (p.getReflectionWork() == null) return p.getStatus();
         return switch (p.getReflectionWork().getState()) {
             case "SUBMITTED" -> "PENDING";
-            case "COMPLETED", "UNAVAILABLE" -> "CLOSED";
+            case "DECLINED", "DISMISSED", "COMPLETED", "UNAVAILABLE" -> "CLOSED";
             default -> "OPEN";
         };
     }
@@ -194,16 +198,18 @@ public class AssignmentLifecycleService {
         boolean reflection = p.getReflectionWork() != null;
         if (reflection) {
             if (!participant(p)) throw new org.springframework.security.access.AccessDeniedException("Access denied");
-            if (!Set.of("save", "submit", "review").contains(operation)) throw conflict();
+            if (!Set.of("save", "submit", "review", "accept", "decline", "dismiss").contains(operation)) throw conflict();
         }
-        if(Set.of("save", "submit", "guided").contains(operation)) access.requireStudent(); else staff(p);
+        boolean offerAction = Set.of("accept", "decline", "dismiss").contains(operation);
+        if (offerAction && (!reflection || !p.isOptionalReflection())) throw conflict();
+        if(Set.of("save", "submit", "guided", "accept", "decline").contains(operation)) access.requireStudent(); else staff(p);
         if ("resolve".equals(operation) && !recordedTeacher(p)) throw new org.springframework.security.access.AccessDeniedException("Only the recorded teacher can resolve this assignment");
         if(c==null || c.getVersion()<0 || c.getActionId()==null || !c.getActionId().matches("[A-Za-z0-9_-]{16,80}"))
             throw new IllegalArgumentException("A valid assignment action identifier and version are required");
         if(c.getFeedback()!=null && c.getFeedback().length()>2000) throw new IllegalArgumentException("Feedback is too long");
         String fingerprint=digest(reflection ? operation + ":" + users.getCurrentUserEmail() : operation,c);
         if(repeated(stored(p),c,fingerprint)) return view(id);
-        if (reflection && !Set.of("OPEN", "PENDING").contains(officeStatus(p)))
+        if (reflection && !(p.isOptionalReflection() ? Set.of("OPEN", "PENDING", "CLOSED") : Set.of("OPEN", "PENDING")).contains(officeStatus(p)))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Only active office referrals allow reflection changes.");
         if(p.isArchived() || "CLOSED".equals(workStatus(p)) || "CFR".equals(p.getStatus())) throw conflict();
         AssignmentWork w;
@@ -214,7 +220,16 @@ public class AssignmentLifecycleService {
         }
         if(w.getVersion()!=c.getVersion()) throw conflict();
         String event=null;
-        if("bind".equals(operation)) {
+        if (offerAction) {
+            if (!"OFFERED".equals(w.getState()) || !w.getAnswers().isEmpty() || !w.getSubmissions().isEmpty()) throw conflict();
+            w.setOfferDecisionBy(users.getCurrentUserEmail());
+            w.setOfferDecisionAt(Instant.now());
+            w.setState(switch (operation) {
+                case "accept" -> "ASSIGNED";
+                case "decline" -> "DECLINED";
+                default -> "DISMISSED";
+            });
+        } else if("bind".equals(operation)) {
             if(com.reps.demogcloud.models.enums.InfractionType.isSpecialCase(p.getInfractionName())) throw conflict();
             if("SUBMITTED".equals(w.getState())) throw conflict();
             if(!c.isConfirmRestart()) throw new IllegalArgumentException("Explicit staff confirmation is required to attach/recover assignment work");
