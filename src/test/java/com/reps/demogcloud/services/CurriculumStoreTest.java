@@ -20,6 +20,9 @@ class CurriculumStoreTest {
             catalog.insertMany(release.entries().stream().map(e -> new Document("_id", e.catalogId())
                     .append("infractionName", e.category()).append("infractionLevel", String.valueOf(e.level()))).toList());
             try {
+                var evidence = Document.parse(DevCurriculumTool.evidence(client, database));
+                assertEquals(24, evidence.get("Infractions",Document.class).getList("rows",Document.class).size());
+                assertFalse(evidence.get("curriculum_selector",Document.class).getBoolean("present"));
                 assertTrue(store.plan(raw, null, null));
                 assertEquals(0, database.getCollection("curriculum_releases").countDocuments());
                 assertThrows(IllegalArgumentException.class, () -> store.plan(raw, "test", "wrong"));

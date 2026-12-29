@@ -1,5 +1,7 @@
 # Official REPS curriculum 1.0.0 · proposed DEV change
 
+**Historical reference.** Follow the [3B.3F.10 runbook](dev-release-readiness.md) for current gates, mail isolation and encrypted evidence. Its deployment order supersedes the steps below.
+
 Owner educational acceptance is complete for all 24 assignments, including the final Inappropriate Language review in Phase 3B.3F.7. Deployment approval is outstanding. The four original REPS draft exports (Dress Code, Tardy/Device, Disruptive/Horseplay and Inappropriate Language) supplied the entries unchanged. All entries matched the accepted local preview after substituting the official IDs. Only the envelope and serialization changed.
 
 [Package](../curriculum/reps-curriculum-1.0.0.json) · [checksum](../curriculum/reps-curriculum-1.0.0.json.sha256) · [schema and ID matrix](curriculum-installation.md)

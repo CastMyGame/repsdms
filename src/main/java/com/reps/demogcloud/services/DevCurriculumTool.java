@@ -70,16 +70,40 @@ public final class DevCurriculumTool {
         System.out.println(store.status().toJson());
     }
 
+    /** Called under the release hold. Read only the three collections in the change set. */
+    static String evidence(com.mongodb.client.MongoClient client, MongoDatabase db) {
+        var names = db.listCollectionNames().into(new HashSet<>());
+        var result = new Document("database", db.getName());
+        try (var session = client.startSession()) {
+            session.startTransaction(com.mongodb.TransactionOptions.builder()
+                    .readConcern(com.mongodb.ReadConcern.SNAPSHOT).build());
+            try {
+                for (String name : List.of("Infractions", "curriculum_selector", "curriculum_releases")) {
+                    var rows = db.getCollection(name).find(session).into(new ArrayList<>());
+                    result.append(name, new Document("present", names.contains(name)).append("rows", rows));
+                }
+            } finally {
+                session.abortTransaction();
+            }
+        }
+        return result.toJson(org.bson.json.JsonWriterSettings.builder()
+                .outputMode(org.bson.json.JsonMode.EXTENDED).build());
+    }
+
     public static void main(String[] args) throws Exception {
-        require(args.length >= 3 && Set.of("preflight", "catalog", "install", "activate", "rollback").contains(args[0]),
+        require(args.length >= 3 && Set.of("evidence", "preflight", "catalog", "install", "activate", "rollback").contains(args[0]),
                 "Expected action, package file, revision and (for writes) DEV confirmation and approval reference");
-        boolean readOnly = args[0].equals("preflight");
+        boolean evidenceOnly = args[0].equals("evidence");
+        boolean readOnly = evidenceOnly || args[0].equals("preflight");
         require(readOnly ? args.length == 3 : args.length == 5 && args[3].equals("CONFIRM-repsdev31")
                 && !args[4].isBlank(), "Missing DEV confirmation or approval");
         String raw = Files.readString(Path.of(args[1]));
         require(SHA.equals(digest(raw)), "Unreviewed package bytes");
         try (var client = DevCurriculumConnection.open()) {
-            execute(client.getDatabase("repsdevdb"), raw, args[0], Integer.parseInt(args[2]), readOnly ? null : args[4]);
+            var db = client.getDatabase("repsdevdb");
+            execute(db, raw, evidenceOnly ? "preflight" : args[0], Integer.parseInt(args[2]), readOnly ? null : args[4]);
+            if (evidenceOnly) System.out.println("DEV_EVIDENCE=" + Base64.getEncoder().encodeToString(
+                    evidence(client, db).getBytes(java.nio.charset.StandardCharsets.UTF_8)));
         }
     }
 }

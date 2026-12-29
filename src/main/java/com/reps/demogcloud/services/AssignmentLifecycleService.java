@@ -49,7 +49,30 @@ public class AssignmentLifecycleService {
     }
     public record View(String caseId, String caseStatus, boolean available, boolean recoveryRequired, AssignmentWork work,
                        List<String> originalRecord, Map<Date,List<String>> legacyAnswerHistory, GuidedLearning.View guided,
-                       boolean canResolveRestoratively) {}
+                       boolean canResolveRestoratively, RecoveryChoice recovery) {}
+    public record RecoveryChoice(String category, String level, String originalId, String releaseId) {}
+
+    private boolean mayRecover(Punishment p) {
+        return !p.isArchived() && "OPEN".equals(p.getStatus()) && p.getReflectionOfficeId() == null
+                && p.getReflectionWork() == null && p.getInfractionLevel() != null
+                && p.getInfractionLevel().matches("[123]") && text(p.getInfractionName())
+                && !com.reps.demogcloud.models.enums.InfractionType.isSpecialCase(p.getInfractionName())
+                && (access.hasCurrentRole("ADMIN") || recordedTeacher(p));
+    }
+
+    private RecoveryChoice choices(Punishment p) {
+        String original = null;
+        if (text(p.getAssignmentTemplateId())) {
+            try {
+                var t = resolver.pinned(p.getAssignmentTemplateId(),p);
+                if (t != null && (customAuthoringEnabled || AssignmentResolver.isRepsDefault(t)) && p.getInfractionName().equals(t.getInfractionName())
+                        && p.getInfractionLevel().equals(Integer.toString(t.getLevel()))) original = t.getId();
+            } catch (IllegalArgumentException unavailable) { /* Never guess an old template by name. */ }
+        }
+        var release = guidedEnabled ? resolver.activeRecovery(p) : null;
+        return new RecoveryChoice(p.getInfractionName(), p.getInfractionLevel(), original,
+                release == null ? null : release.getId());
+    }
     private static ResponseStatusException conflict() { return new ResponseStatusException(HttpStatus.CONFLICT,"Assignment changed. Reload before editing; your draft has not been discarded."); }
     private static boolean text(String value) { return value!=null && !value.isBlank(); }
     private AssignmentWork work(Punishment p) {
@@ -157,7 +180,8 @@ public class AssignmentLifecycleService {
         }
         return new View(id,workStatus(p),available,stored(p)==null && (p.getMapIndex()!=0 || p.getAnswerHistory()!=null && !p.getAnswerHistory().isEmpty()),w,
                 p.getInfractionDescription()==null?List.of():p.getInfractionDescription(),p.getAnswerHistory()==null?Map.of():p.getAnswerHistory(),guided,
-                available && eligibleForResolution(p, w) && recordedTeacher(p));
+                available && eligibleForResolution(p, w) && recordedTeacher(p),
+                !available && (stored(p) == null || "UNAVAILABLE".equals(stored(p).getState())) && !users.isCurrentUserStudent() && mayRecover(p) ? choices(p) : null);
     }
     private void staff(Punishment p) {
         access.requireStaff();
@@ -207,7 +231,7 @@ public class AssignmentLifecycleService {
         if(c==null || c.getVersion()<0 || c.getActionId()==null || !c.getActionId().matches("[A-Za-z0-9_-]{16,80}"))
             throw new IllegalArgumentException("A valid assignment action identifier and version are required");
         if(c.getFeedback()!=null && c.getFeedback().length()>2000) throw new IllegalArgumentException("Feedback is too long");
-        String fingerprint=digest(reflection ? operation + ":" + users.getCurrentUserEmail() : operation,c);
+        String fingerprint=digest(reflection || "bind".equals(operation) ? operation + ":" + users.getCurrentUserEmail() : operation,c);
         if(repeated(stored(p),c,fingerprint)) return view(id);
         if (reflection && !(p.isOptionalReflection() ? Set.of("OPEN", "PENDING", "CLOSED") : Set.of("OPEN", "PENDING")).contains(officeStatus(p)))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Only active office referrals allow reflection changes.");
@@ -220,6 +244,7 @@ public class AssignmentLifecycleService {
         }
         if(w.getVersion()!=c.getVersion()) throw conflict();
         String event=null;
+        Punishment.Recovery recovery = null;
         if (offerAction) {
             if (!"OFFERED".equals(w.getState()) || !w.getAnswers().isEmpty() || !w.getSubmissions().isEmpty()) throw conflict();
             w.setOfferDecisionBy(users.getCurrentUserEmail());
@@ -235,13 +260,26 @@ public class AssignmentLifecycleService {
             if(!c.isConfirmRestart()) throw new IllegalArgumentException("Explicit staff confirmation is required to attach/recover assignment work");
             if((p.getMapIndex()!=0 || p.getAnswerHistory()!=null && !p.getAnswerHistory().isEmpty() || "PENDING".equals(p.getStatus())) && !text(c.getFeedback()))
                 throw new IllegalArgumentException("Explain why this legacy work needs recovery");
-            var template=access.requireTemplate(c.getTemplateId());
+            if (!mayRecover(p)) throw new org.springframework.security.access.AccessDeniedException("Recovery requires the originating teacher or school administrator");
+            if (view(id).available() || (stored(p) != null && !"UNAVAILABLE".equals(stored(p).getState()))) throw conflict();
+            if (!text(c.getTemplateId())) throw new IllegalArgumentException("Select a recovery template");
+            var choice = choices(p);
+            boolean original = c.getTemplateId().equals(choice.originalId());
+            boolean released = c.getTemplateId().startsWith(CurriculumPackage.PREFIX);
+            if (released && !original && !c.getTemplateId().equals(choice.releaseId())) throw conflict();
+            var template = original || released ? resolver.pinned(c.getTemplateId(), p) : access.requireTemplate(c.getTemplateId());
             if (!customAuthoringEnabled && !AssignmentResolver.isRepsDefault(template))
                 throw new org.springframework.security.access.AccessDeniedException("Custom assignment attachment is unavailable in this environment");
+            if (!text(c.getFeedback())) throw new IllegalArgumentException("Explain why a fresh attempt is needed");
+            if (template.getGuidedFormatVersion() != null && !guidedEnabled) throw conflict();
             if(!template.isActive() || !resolver.belongs(template,p)
-                    || !template.getInfractionName().trim().equalsIgnoreCase(p.getInfractionName().trim())
+                    || !p.getInfractionName().equals(template.getInfractionName())
                     || !String.valueOf(template.getLevel()).equals(p.getInfractionLevel()))
                 throw new IllegalArgumentException("Choose an active template for this case's infraction and level");
+            recovery = new Punishment.Recovery(users.getCurrentStaffEmail(), Instant.now(), c.getFeedback().trim(),
+                    c.getActionId(), p.getAssignmentTemplateId(), p.getMapIndex(), p.getAssignmentWork(),
+                    template.getId(), released ? template.getId().substring(CurriculumPackage.PREFIX.length()).split(":",2)[0]
+                            : "legacy:" + template.getId(), true);
             var replacement=AssignmentWork.assigned(template);
             replacement.setVersion(w.getVersion()); replacement.setSubmissions(new ArrayList<>(w.getSubmissions()));
             if(!w.getAnswers().isEmpty()) {
@@ -251,8 +289,7 @@ public class AssignmentLifecycleService {
                 replacement.getSubmissions().add(preserved);
             }
             w=replacement; p.setAssignmentTemplateId(template.getId());
-            w.setFeedback(c.getFeedback());
-            if("PENDING".equals(p.getStatus())) { p.setStatus("OPEN"); w.setState("REJECTED"); event="REJECTED"; }
+            // The staff recovery rationale is separate from student-facing feedback.
         } else {
             if(w.getTemplate()==null) throw new ResponseStatusException(HttpStatus.CONFLICT,w.getUnavailableReason());
             if(!Objects.equals(w.getTemplate().getId(),p.getAssignmentTemplateId()) || !resolver.belongs(w.getTemplate(),p))
@@ -335,6 +372,11 @@ public class AssignmentLifecycleService {
         if(event!=null && notifications.isEnabled()) update.set("requiredNotifications",p.getRequiredNotifications())
                 .set("originalAuthorEmail",p.getOriginalAuthorEmail()).set("responsibleStaffEmail",p.getResponsibleStaffEmail())
                 .set("conversationId",p.getConversationId());
+        if (recovery != null) {
+            query.addCriteria(Criteria.where("status").is("OPEN").and("archived").ne(true)
+                    .and("assignmentRecoveries.actionId").ne(c.getActionId()));
+            update.push("assignmentRecoveries", recovery).set("mapIndex", 0);
+        }
         var saved=mongo.findAndModify(query,update,FindAndModifyOptions.options().returnNew(true),Punishment.class);
         if(saved==null) {
             var latest=canonical==null?cases.findById(id).orElseThrow(AssignmentLifecycleService::conflict):canonical.one(id,Punishment.class);
