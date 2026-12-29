@@ -14,6 +14,9 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class EmailSenderService {
+    @org.springframework.beans.factory.annotation.Value("${reps.email.delivery-hold:false}")
+    private boolean deliveryHold;
+
 
     private final JavaMailSender javaMailSender;
     private final EmailRoutingService emailRoutingService;
@@ -34,6 +37,7 @@ public class EmailSenderService {
     }
 
     public void sendEmail(String toEmail, String subject, String msg) throws MessagingException {
+        if (deliveryHold) return;
         emailRoutingService.sendEmail(toEmail, subject, msg, null);
     }
 
@@ -43,6 +47,7 @@ public class EmailSenderService {
             String msgEn,
             String languageCode
     ) throws MessagingException {
+        if (deliveryHold) return;
         sendEmail(toEmail, subjectEn, msgEn, null, languageCode);
     }
 
@@ -50,10 +55,12 @@ public class EmailSenderService {
      * Send email with optional sender email (for Gmail API)
      */
     public void sendEmail(String toEmail, String subjectEn, String msgEn, String fromEmail, String languageCode) throws MessagingException {
+        if (deliveryHold) return;
         emailRoutingService.sendEmail(toEmail, subjectEn, msgEn, fromEmail);
     }
 
     public void sendBulkEmail(String to, List<String> cc, String subjectEn, String msgEn, List<String> bcc) throws MessagingException {
+        if (deliveryHold) return;
         emailRoutingService.sendBulkEmail(to, cc, subjectEn, msgEn, bcc, null);
     }
 
@@ -61,10 +68,12 @@ public class EmailSenderService {
      * Send bulk email with optional sender email (for Gmail API)
      */
     public void sendBulkEmail(String to, List<String> cc, String subjectEn, String msgEn, List<String> bcc, String fromEmail, String languageCode) throws MessagingException {
+        if (deliveryHold) return;
         emailRoutingService.sendBulkEmail(to, cc, subjectEn, msgEn, bcc, fromEmail);
     }
 
     public void sendContactEmail(String to, String subjectEn, String bodyEn, String languageCode) {
+        if (deliveryHold) return;
 
         EmailContent.requireRendered(subjectEn,bodyEn);
         SimpleMailMessage message = new SimpleMailMessage();
@@ -118,6 +127,7 @@ public class EmailSenderService {
             String subjectEn,
             String languageCode
     ) throws MessagingException {
+        if (deliveryHold) return;
         sendDetailedEmail(parentEmail, teacherEmail, studentEmail, spotters, msgEn, subjectEn, null, languageCode);
     }
 
@@ -135,6 +145,7 @@ public class EmailSenderService {
             String fromEmail,
             String languageCode
     ) throws MessagingException {
+        if (deliveryHold) return;
         emailRoutingService.sendDetailedEmail(parentEmail, teacherEmail, studentEmail, spotters, msgEn, subjectEn, fromEmail);
     }
 
@@ -145,6 +156,7 @@ public class EmailSenderService {
             String msgEn,
             String languageCode
     ) throws MessagingException {
+        if (deliveryHold) return;
         sendGenericEmail(ccEmails, recipientEmail, subjectEn, msgEn, null, languageCode);
     }
     /**
@@ -158,6 +170,7 @@ public class EmailSenderService {
             String fromEmail,
             String languageCode
     ) throws MessagingException {
+        if (deliveryHold) return;
         emailRoutingService.sendGenericEmail(ccEmails, recipientEmail, subjectEn, msgEn, fromEmail);
     }
 

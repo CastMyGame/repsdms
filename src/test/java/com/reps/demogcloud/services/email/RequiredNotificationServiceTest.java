@@ -85,6 +85,13 @@ class RequiredNotificationServiceTest {
         when(router.sendRequiredNotification(anyString(),anyList(),anyString(),anyString(),anyList(),any(),anyBoolean(),anyString(),any(),any()))
                 .thenReturn(Map.of("provider","SMTP","providerMessageId","synthetic-provider-id","gmailThreadId",""));
     }
+    @Test void releaseHoldDoesNotClaimOrReplayPendingHistory() {
+        org.springframework.test.util.ReflectionTestUtils.setField(service,"deliveryHold",true);
+        org.mockito.Mockito.clearInvocations(mongo,router);
+        service.dispatchPending();
+        service.dispatchOne("punishment","existing","pending");
+        org.mockito.Mockito.verifyNoInteractions(mongo,router);
+    }
     @AfterEach void clean() { RequestContextHolder.resetRequestAttributes(); }
     private void action() { var request=new MockHttpServletRequest(); request.addHeader("X-REPS-Action-Id",UUID.randomUUID().toString()); RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request)); }
     private Document write(Object value) { var doc=new Document(); converter.write(value,doc); return doc; }

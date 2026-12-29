@@ -93,6 +93,16 @@ public class Punishment implements Comparable<Punishment>, org.springframework.d
 
     // Pinned catalog reference
     private String assignmentTemplateId;
+
+    // Never return previous drafts or staff reasons through general case responses.
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @lombok.ToString.Exclude
+    private java.util.List<Recovery> assignmentRecoveries;
+
+    public record Recovery(String actor, java.time.Instant at, String reason, String actionId,
+                           String previousPin, int previousIndex,
+                           com.reps.demogcloud.models.assignments.AssignmentWork previousWork,
+                           String selectedPin, String selectedVersion, boolean freshAttempt) {}
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     @lombok.ToString.Exclude
     private com.reps.demogcloud.models.assignments.AssignmentWork assignmentWork;

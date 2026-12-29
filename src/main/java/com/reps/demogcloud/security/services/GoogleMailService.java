@@ -26,6 +26,9 @@ import java.util.List;
 @Service
 @Slf4j
 public class GoogleMailService {
+    @org.springframework.beans.factory.annotation.Value("${reps.email.delivery-hold:false}")
+    private boolean deliveryHold;
+
 
     public enum FailureReason {
         INVALID_AUTHORIZATION, INSUFFICIENT_SCOPE, SERVICE_DISABLED, DOMAIN_POLICY,
@@ -76,6 +79,7 @@ public class GoogleMailService {
     }
 
     public java.util.Map<String,String> sendWithReceipt(String username, GoogleMailSendRequest request) throws Exception {
+        if (deliveryHold) throw new IllegalStateException("External mail is on hold");
         if (username == null || username.isBlank() || request == null
                 || (request.getFrom() != null && !username.equalsIgnoreCase(request.getFrom()))) {
             throw new MessagingException("GMAIL_SENDER_MISMATCH: sending account must match the authorized identity");

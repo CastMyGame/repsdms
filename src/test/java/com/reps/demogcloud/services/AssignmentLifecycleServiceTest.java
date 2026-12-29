@@ -33,6 +33,7 @@ class AssignmentLifecycleServiceTest {
         when(access.requireTemplate("original")).thenReturn(template);
         when(resolver.belongs(any(AssignmentTemplate.class),any(Punishment.class))).thenReturn(true);
         when(resolver.pinned("original",stored)).thenReturn(template);
+        when(access.hasCurrentRole("TEACHER")).thenReturn(true);
         when(users.getCurrentStaffEmail()).thenReturn("teacher@example.test");
         when(repository.findById("case")).thenAnswer(i -> Optional.of(snapshot()));
         when(mongo.findAndModify(any(Query.class),any(Update.class),any(FindAndModifyOptions.class),eq(Punishment.class))).thenAnswer(i -> {
@@ -341,6 +342,46 @@ class AssignmentLifecycleServiceTest {
         stored.setAssignmentWork(null);stored.setAssignmentTemplateId(null);assertFalse(service.view("case").available());verifyNoInteractions(mongo);
     }
 
+    @Test void activeReleaseRecoveryRequiresExactCurrentChoiceAndStartsClean() {
+        stored.setAssignmentWork(null);
+        stored.setAssignmentTemplateId(null);
+        stored.setMapIndex(3);
+        org.springframework.test.util.ReflectionTestUtils.setField(service,"guidedEnabled",true);
+        var id = "reps:curriculum:fixture-1:horseplay-1";
+        template.setId(id);
+        when(resolver.activeRecovery(any())).thenReturn(template);
+        when(resolver.pinned(eq(id),any(Punishment.class))).thenReturn(template);
+        assertEquals(id,service.view("case").recovery().releaseId());
+        var c=command(0,"unused");
+        c.setConfirmRestart(true);
+        c.setFeedback("Verified category and reviewed remaining work");
+        c.setTemplateId("reps:curriculum:old:horseplay-1");
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,()->service.change("case","bind",c));
+        c.setTemplateId(id);
+        service.change("case","bind",c);
+        assertEquals(id,stored.getAssignmentTemplateId());
+        assertTrue(stored.getAssignmentWork().getAnswers().isEmpty());
+        assertNull(stored.getAssignmentWork().getFeedback());
+        service.change("case","bind",c);
+        var changes = org.mockito.ArgumentCaptor.forClass(Update.class);
+        verify(mongo,times(1)).findAndModify(any(Query.class),changes.capture(),any(FindAndModifyOptions.class),eq(Punishment.class));
+        var audit = (Punishment.Recovery) changes.getValue().getUpdateObject().get("$push",org.bson.Document.class).get("assignmentRecoveries");
+        assertEquals("fixture-1",audit.selectedVersion());
+        assertEquals(3,audit.previousIndex());
+        assertEquals("teacher@example.test",audit.actor());
+        assertEquals(c.getFeedback(),audit.reason());
+        assertNotNull(audit.at());
+    }
+
+    @Test void noReplacementForHealthyOrOtherTeachersWork() {
+        var c=command(0,"unused"); c.setConfirmRestart(true); c.setTemplateId("original"); c.setFeedback("Review");
+        assertThrows(org.springframework.web.server.ResponseStatusException.class,()->service.change("case","bind",c));
+        stored.setAssignmentWork(null); stored.setAssignmentTemplateId(null);
+        when(users.getCurrentStaffEmail()).thenReturn("another@example.test");
+        assertThrows(org.springframework.security.access.AccessDeniedException.class,()->service.change("case","bind",c));
+        verifyNoInteractions(mongo);
+    }
+
     @Test void existingCfrSnapshotCannotBeOpenedOrRebound() {
         stored.setStatus("CFR");
 
@@ -378,7 +419,7 @@ class AssignmentLifecycleServiceTest {
     @Test void legacyMissingOriginalCanBeExplicitlyRecoveredWithoutChangingTheCatalog() {
         stored.setAssignmentWork(null);stored.setAssignmentTemplateId("removed");
         when(resolver.pinned("removed",stored)).thenThrow(new IllegalArgumentException("Original removed"));
-        var c=command(0,"unused");c.setTemplateId("original");c.setConfirmRestart(true);
+        var c=command(0,"unused");c.setTemplateId("original");c.setConfirmRestart(true);c.setFeedback("Confirmed missing original");
         service.change("case","bind",c);
         assertEquals("original",stored.getAssignmentTemplateId());
         assertEquals("ASSIGNED",stored.getAssignmentWork().getState());

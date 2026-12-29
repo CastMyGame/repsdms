@@ -54,6 +54,13 @@ public class AssignmentResolver {
         if (!t.isActive() || !owned) throw new IllegalArgumentException("The assigned template is unavailable; staff must review this case");
         return t;
     }
+    AssignmentTemplate activeRecovery(com.reps.demogcloud.models.punishment.Punishment p) {
+        if (mongo == null || !CurriculumPackage.CATEGORIES.contains(p.getInfractionName())
+                || !java.util.Set.of("1","2","3").contains(p.getInfractionLevel())) return null;
+        var t = releases().active(p.getInfractionName(), Integer.parseInt(p.getInfractionLevel()));
+        return t != null && isRepsDefault(t) && belongs(t,p) ? t : null;
+    }
+
     private AssignmentTemplate unique(List<AssignmentTemplate> matches) {
         if(matches.size()!=1) throw new IllegalArgumentException("Multiple applicable assignment templates require staff review");
         return matches.get(0);

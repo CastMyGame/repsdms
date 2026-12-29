@@ -26,6 +26,9 @@ import java.util.*;
 @Service
 @lombok.RequiredArgsConstructor
 public class RequiredNotificationService {
+    @org.springframework.beans.factory.annotation.Value("${reps.email.delivery-hold:false}")
+    private boolean deliveryHold;
+
     private final MongoTemplate mongo;
     private final Environment env;
     private final StudentRepository students;
@@ -298,6 +301,7 @@ public class RequiredNotificationService {
     /** No lease expiry can prove that a provider did not accept a message. */
     @Scheduled(fixedDelayString="${reps.email.notifications.poll-ms:30000}")
     public void dispatchPending() {
+        if (deliveryHold) return;
         if(!isEnabled() || !Boolean.parseBoolean(env.getProperty("reps.email.notifications.dispatch-enabled","false"))) return;
         if(workflow!=null && canonical==null)throw new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,"Canonical worker ownership verification is required");
         if(canonical!=null){
@@ -347,6 +351,7 @@ public class RequiredNotificationService {
             new Update().set("requiredNotifications.$.state","UNCERTAIN").set("requiredNotifications.$.retrySafe",false).set("requiredNotifications.$.reason","WORKER_INTERRUPTED").inc("revision",1),TYPES.get(kind));
     }
     public void dispatchOne(String kind,String caseId,String notificationId) {
+        if (deliveryHold) return;
         requireEnabled();
         if(!Boolean.parseBoolean(env.getProperty("reps.email.notifications.dispatch-enabled","false"))) return;
         if(canonical!=null && canonical.recordedActor()==null){

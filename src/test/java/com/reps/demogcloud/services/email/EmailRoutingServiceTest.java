@@ -48,6 +48,15 @@ class EmailRoutingServiceTest {
 
     private MimeMessage mimeMessage;
 
+    @org.junit.jupiter.api.Test void releaseHoldStopsSynchronousAndManagedMail() throws Exception {
+        org.springframework.test.util.ReflectionTestUtils.setField(emailRoutingService,"deliveryHold",true);
+        emailRoutingService.sendEmail("guardian@example.test","test","private","teacher@example.test");
+        org.junit.jupiter.api.Assertions.assertThrows(IllegalStateException.class, () ->
+                emailRoutingService.sendRequiredNotification("guardian@example.test",List.of(),"test","private",List.of(),
+                        "teacher@example.test",false,"id",null,null));
+        org.mockito.Mockito.verifyNoInteractions(javaMailSender,googleMailService);
+    }
+
     @Test
     void recordedSmtpUsesActingAdministratorReplyToAndStableThreadHeadersWithoutRequestContext() throws Exception {
         phase1();

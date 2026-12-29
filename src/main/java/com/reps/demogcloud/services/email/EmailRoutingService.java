@@ -28,6 +28,9 @@ import org.springframework.security.access.AccessDeniedException;
 @Service
 @RequiredArgsConstructor
 public class EmailRoutingService {
+    @org.springframework.beans.factory.annotation.Value("${reps.email.delivery-hold:false}")
+    private boolean deliveryHold;
+
 
     private static final String PROVIDER_SMTP = "smtp";
     private static final String PROVIDER_GMAIL_API = "gmail-api";
@@ -51,6 +54,7 @@ public class EmailRoutingService {
 
     public java.util.Map<String,String> sendRequiredNotification(String to,List<String> cc,String subject,String body,
             List<String> bcc,String actor,boolean system,String messageId,String parent,String gmailThread) throws MessagingException {
+        if (deliveryHold) throw new IllegalStateException("External mail is on hold");
         if(!isPhase1RoutingEnabled() || !Boolean.parseBoolean(env.getProperty("reps.email.notifications.enabled","false")))
             throw new MessagingException("Managed notifications are disabled");
         return sendPhase1WithReceipt(to,cc,subject,body,bcc,actor,!system,messageId,parent,gmailThread,true);
@@ -177,6 +181,7 @@ public class EmailRoutingService {
 
     public void sendEmail(String toEmail, String subject, String msg, String fromEmail, boolean isUserInitiated)
             throws MessagingException {
+        if (deliveryHold) return;
         EmailContent.requireRendered(subject, msg);
 
         if (isPhase1RoutingEnabled()) {
@@ -209,6 +214,7 @@ public class EmailRoutingService {
     }
 
     public void sendEmail(String toEmail, String subject, String msg, String fromEmail) throws MessagingException {
+        if (deliveryHold) return;
         EmailContent.requireRendered(subject, msg);
         sendEmail(toEmail, subject, msg, fromEmail, false);
     }
@@ -233,6 +239,7 @@ public class EmailRoutingService {
             String fromEmail,
             boolean isUserInitiated
     ) throws MessagingException {
+        if (deliveryHold) return;
         EmailContent.requireRendered(subject, msg);
 
         if (isPhase1RoutingEnabled()) {
@@ -272,6 +279,7 @@ public class EmailRoutingService {
             List<String> bcc,
             String fromEmail
     ) throws MessagingException {
+        if (deliveryHold) return;
         EmailContent.requireRendered(subject, msg);
         sendBulkEmail(to, cc, subject, msg, bcc, fromEmail, true);
     }
@@ -322,6 +330,7 @@ public class EmailRoutingService {
             String fromEmail,
             boolean isUserInitiated
     ) throws MessagingException {
+        if (deliveryHold) return;
         EmailContent.requireRendered(subject, msg);
         if (isPhase1RoutingEnabled()) {
             sendPhase1(parentEmail, List.of(teacherEmail, studentEmail), subject, msg,
@@ -340,6 +349,7 @@ public class EmailRoutingService {
             String subject,
             String fromEmail
     ) throws MessagingException {
+        if (deliveryHold) return;
         EmailContent.requireRendered(subject, msg);
         sendDetailedEmail(parentEmail, teacherEmail, studentEmail, spotters, msg, subject, fromEmail, false);
     }
@@ -379,6 +389,7 @@ public class EmailRoutingService {
             String fromEmail,
             boolean isUserInitiated
     ) throws MessagingException {
+        if (deliveryHold) return;
         EmailContent.requireRendered(subject, msg);
         if (isPhase1RoutingEnabled()) {
             sendPhase1(recipientEmail, null, subject, msg, ccEmails, fromEmail, isUserInitiated);
@@ -394,6 +405,7 @@ public class EmailRoutingService {
             String msg,
             String fromEmail
     ) throws MessagingException {
+        if (deliveryHold) return;
         EmailContent.requireRendered(subject, msg);
         sendGenericEmail(ccEmails, recipientEmail, subject, msg, fromEmail, false);
     }
